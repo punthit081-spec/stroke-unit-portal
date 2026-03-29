@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroke Fast Track (SFT) | Stroke Unit Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-white: #ffffff;
+            --color-bg: #f4f9f9;
+            --color-blue-light: #e0f2fe;
+            --color-blue-main: #0ea5e9;
+            --color-blue-dark: #0284c7;
+            --color-orange-light: #fef3c7;
+            --color-orange-main: #f59e0b;
+            --color-text-dark: #1e293b;
+            --color-text-gray: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Prompt', sans-serif; background: var(--color-bg); color: var(--color-text-dark); }
+
+        nav {
+            background: var(--color-white);
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-size: 1.1rem; font-weight: 600; color: var(--color-blue-dark); display: flex; align-items: center; gap: 8px; }
+        .logo-icon {
+            background: linear-gradient(135deg, var(--color-blue-main), #10b981);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .nav-links a { text-decoration: none; margin-left: 12px; color: var(--color-text-gray); font-size: 0.85rem; }
+        .nav-links a:hover { color: var(--color-blue-main); }
+
+        .hero {
+            background: linear-gradient(135deg, var(--color-blue-light), #d1fae5);
+            padding: 30px 24px;
+            text-align: center;
+        }
+        .hero h1 { color: var(--color-blue-dark); font-size: 1.4rem; margin-bottom: 6px; }
+        .hero p { color: var(--color-text-gray); font-size: 0.8rem; }
+
+        .container { max-width: 680px; margin: 24px auto; padding: 0 12px; }
+        .section-title {
+            font-size: 1rem;
+            margin-bottom: 14px;
+            color: var(--color-text-dark);
+            border-left: 4px solid var(--color-blue-main);
+            padding-left: 8px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 14px;
+        }
+        .card {
+            background: var(--color-white);
+            border-radius: 10px;
+            padding: 18px 14px;
+            border: 1px solid #edf2f7;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--color-orange-main);
+        }
+        .icon-wrapper {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            margin: 0 auto 14px;
+            background: var(--color-orange-light);
+            color: #b45309;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+        .card h3 { font-size: 0.95rem; margin-bottom: 8px; }
+        .card p { font-size: 0.74rem; color: var(--color-text-gray); margin-bottom: 14px; }
+        .btn-card {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-size: 0.72rem;
+            background: var(--color-orange-light);
+            color: #b45309;
+            font-weight: 500;
+        }
+        .btn-card:hover { background: var(--color-orange-main); color: #fff; }
+    </style>
+</head>
+<body>
+<script>
+    (async () => {
+        try {
+            const response = await fetch('/api/session', { credentials: 'same-origin' });
+            if (!response.ok) window.location.href = 'login.html';
+        } catch (err) {
+            window.location.href = 'login.html';
+        }
+    })();
+
+    async function logout() {
+        try {
+            await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+        } finally {
+            window.location.href = 'login.html';
+        }
+    }
+</script>
+
+<nav>
+    <div class="logo">
+        <div class="logo-icon">SU</div>
+        Stroke Unit
+    </div>
+    <div class="nav-links">
+        <a href="index.html">กลับหน้าแรก</a>
+        <a href="#" onclick="logout(); return false;">ออกจากระบบ</a>
+    </div>
+</nav>
+
+<header class="hero">
+    <h1>Stroke Fast Track (SFT)</h1>
+    <p>เมนูสำหรับการบันทึกและแนวทางปฏิบัติทางคลินิกภายในหมวด SFT</p>
+</header>
+
+<main class="container">
+    <h2 class="section-title">เมนู Stroke Fast Track</h2>
+    <div class="grid">
+        <div class="card">
+            <div class="icon-wrapper">⏱️</div>
+            <h3>บันทึกข้อมูล Stroke Fast Track</h3>
+            <p>บันทึกเวลา Door to Needle และข้อมูลประสานงานฉุกเฉิน</p>
+            <a href="https://forms.gle/your-google-form-link" class="btn-card" target="_blank" rel="noopener noreferrer">เข้าสู่ระบบบันทึก</a>
+        </div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:24px;">Clinical Flowcharts</h2>
+    <div class="grid">
+        <div class="card">
+            <div class="icon-wrapper">🔀</div>
+            <h3>Mechanical Thrombectomy Fast Track</h3>
+            <p>เกณฑ์การประเมิน (NIHSS, ASPECT) และแผนผังการส่งต่อผู้ป่วยเพื่อทำการลากลิ่มเลือด</p>
+            <a href="https://drive.google.com/file/d/1IQqB9Yfk-21aUpPTudb1x8dh5bhf--vs/view?usp=sharing" class="btn-card" target="_blank" rel="noopener noreferrer">เปิดดู Flowchart</a>
+        </div>
+
+        <div class="card">
+            <div class="icon-wrapper">🚑</div>
+            <h3>Refer Stroke Fast Track (SFT)</h3>
+            <p>แนวทางการส่งต่อผู้ป่วยจาก รพช. มายัง รพ.สวรรค์ประชารักษ์ และการให้ยา rtPA</p>
+            <a href="https://drive.google.com/file/d/1sZpd9YOMaqmdcbrvd_Hl44UBnmHXVrLj/view?usp=sharing" class="btn-card" target="_blank" rel="noopener noreferrer">เปิดดู Flowchart</a>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>
