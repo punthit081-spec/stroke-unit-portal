@@ -143,6 +143,19 @@
 </head>
 <body>
 
+    <script>
+        (async () => {
+            try {
+                const response = await fetch('/api/session', { credentials: 'same-origin' });
+                if (response.ok) {
+                    window.location.href = 'index.html';
+                }
+            } catch (err) {
+                // ปล่อยผ่านให้ user login ตามปกติ
+            }
+        })();
+    </script>
+
     <div class="login-container">
         <div class="logo-icon">SU</div>
         <h2>Stroke Unit Portal</h2>
@@ -181,8 +194,6 @@
                 });
                 const result = await response.json();
                 if (result.success) {
-                    localStorage.setItem('isLoggedIn', '1');
-                    localStorage.setItem('expires', result.expires);
                     window.location.href = 'index.html';
                 } else {
                     alert(result.message || 'ชื่อผู้ใช้งาน หรือ รหัสผ่าน ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
@@ -191,14 +202,6 @@
             } catch (err) {
                 alert('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
             }
-        }
-
-        // ฟังก์ชันเช็ค session หมดอายุ (ใช้ใน index.html ด้วย)
-        function isSessionValid() {
-            const isLoggedIn = localStorage.getItem('isLoggedIn');
-            const expires = localStorage.getItem('expires');
-            if (!isLoggedIn || !expires) return false;
-            return Date.now() < Number(expires);
         }
     </script>
 
