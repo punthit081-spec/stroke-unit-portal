@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroke Unit Portal | ศูนย์ข้อมูลหอผู้ป่วยโรคหลอดเลือดสมอง</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           ส่วนที่ 1: การตั้งค่าสี (Theme Colors)
+           วิธีใช้: หากต้องการเปลี่ยนสีธีมของเว็บ ให้เปลี่ยนรหัสสี (Hex code) ในนี้ที่เดียว
+           ========================================= */
+        :root {
+            --color-white: #ffffff;
+            --color-bg: #f4f9f9; /* สีพื้นหลังเว็บ (ขาวอมฟ้าอ่อน) */
+            --color-blue-light: #e0f2fe;
+            --color-blue-main: #0ea5e9; /* สีฟ้าหลัก */
+            --color-blue-dark: #0284c7;
+            --color-green-light: #d1fae5;
+            --color-green-main: #10b981; /* สีเขียวหลัก */
+            --color-text-dark: #1e293b; /* สีตัวอักษรหลัก (เทาเข้ม) */
+            --color-text-gray: #64748b; /* สีตัวอักษรรอง (เทาอ่อน) */
+        }
+
+        /* =========================================
+           ส่วนที่ 2: โครงสร้างและ CSS พื้นฐาน
+           ========================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text-dark);
+            line-height: 1.6;
+        }
+
+        /* ส่วน Navigation Bar บนสุด */
+        nav {
+            background-color: var(--color-white);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky; /* ทำให้แถบเมนูลอยติดขอบจอบนเสมอ */
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--color-blue-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--color-blue-main), var(--color-green-main));
+            color: white;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--color-text-gray);
+            margin-left: 20px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-blue-main);
+        }
+
+        /* ส่วนต้อนรับ (Hero Section) */
+        .hero {
+            background: linear-gradient(135deg, var(--color-blue-light) 0%, var(--color-green-light) 100%);
+            padding: 60px 40px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            color: var(--color-blue-dark);
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--color-text-gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ส่วนเมนูหลักแบบ Grid (Cards) */
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--color-text-dark);
+            border-left: 4px solid var(--color-blue-main);
+            padding-left: 10px;
+        }
+
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        /* =========================================
+           ส่วนที่ 3: การออกแบบ Card แต่ละใบ
+           ========================================= */
+        .card {
+            background-color: var(--color-white);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 1px solid #edf2f7;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        /* แถบสีด้านบน Card */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .card.fast-track::before { background-color: #ef4444; } /* สีแดงเตือนสำหรับ Fast Track */
+        .card.stats::before { background-color: var(--color-blue-main); }
+        .card.research::before { background-color: var(--color-green-main); }
+        .card.others::before { background-color: #8b5cf6; } /* สีม่วงสำหรับงานทั่วไป */
+
+        .icon-wrapper {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px auto;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+        }
+
+        .card.fast-track .icon-wrapper { background-color: #fee2e2; color: #ef4444; }
+        .card.stats .icon-wrapper { background-color: var(--color-blue-light); color: var(--color-blue-main); }
+        .card.research .icon-wrapper { background-color: var(--color-green-light); color: var(--color-green-main); }
+        .card.others .icon-wrapper { background-color: #ede9fe; color: #8b5cf6; }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--color-text-dark);
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: var(--color-text-gray);
+            margin-bottom: 20px;
+        }
+
+        .btn-card {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .card.fast-track .btn-card { background-color: #fee2e2; color: #ef4444; }
+        .card.fast-track .btn-card:hover { background-color: #ef4444; color: white; }
+
+        .card.stats .btn-card { background-color: var(--color-blue-light); color: var(--color-blue-dark); }
+        .card.stats .btn-card:hover { background-color: var(--color-blue-main); color: white; }
+
+        .card.research .btn-card { background-color: var(--color-green-light); color: var(--color-green-dark); }
+        .card.research .btn-card:hover { background-color: var(--color-green-main); color: white; }
+
+        .card.others .btn-card { background-color: #ede9fe; color: #6d28d9; }
+        .card.others .btn-card:hover { background-color: #8b5cf6; color: white; }
+
+        footer {
+            background-color: var(--color-white);
+            text-align: center;
+            padding: 20px;
+            color: var(--color-text-gray);
+            font-size: 0.9rem;
+            margin-top: 50px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* =========================================
+           ส่วนที่เพิ่มใหม่: CSS สำหรับ Clinical Flowcharts
+           ========================================= */
+        .grid-flow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+        
+        .card.flow-card::before { background-color: #f59e0b; } /* สีเหลืองอมส้ม */
+        .card.flow-card .icon-wrapper { background-color: #fef3c7; color: #d97706; }
+        .card.flow-card .btn-card { background-color: #fef3c7; color: #b45309; }
+        .card.flow-card .btn-card:hover { background-color: #f59e0b; color: white; }
+        .mt-40 { margin-top: 40px; }
+
+    </style>
+</head>
+<body>
+<script>
+    // ถ้าไม่มี flag "isLoggedIn" ใน localStorage ให้ redirect ไปหน้า login.html
+    if (!localStorage.getItem('isLoggedIn')) {
+        window.location.href = 'login.html';
+    }
+</script>
+    <nav>
+        <div class="logo">
+            <div class="logo-icon">SU</div>
+            Stroke Unit
+        </div>
+        <div class="nav-links">
+            <a href="#">หน้าแรก</a>
+            <a href="http://hosxp-server/patient">ข้อมูลผู้ป่วย (HosXP)</a> <a href="#">แจ้งซ่อม/IT</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>ระบบข้อมูลสารสนเทศ หอผู้ป่วยโรคหลอดเลือดสมอง</h1>
+        <p>ศูนย์รวมแนวปฏิบัติ ข้อมูลตัวชี้วัด และผลงานนวัตกรรมทางการพยาบาล เพื่อการดูแลระยะเปลี่ยนผ่านที่ไร้รอยต่อ</p>
+    </header>
+
+    <main class="container">
+        <h2 class="section-title">เมนูหลักในการปฏิบัติงาน (Main Dashboard)</h2>
+        
+        <div class="grid-dashboard">
+            
+            <div class="card fast-track">
+                <div class="icon-wrapper">⏱️</div>
+                <h3>Stroke Fast Track</h3>
+                <p>บันทึกเวลา Door to Needle, Flow Chart การคัดกรอง, และการประสานงานฉุกเฉิน</p>
+                <a href="https://forms.gle/your-google-form-link" class="btn-card" target="_blank">เข้าสู่ระบบบันทึก</a>
+            </div>
+
+            <div class="card stats">
+                <div class="icon-wrapper">📊</div>
+                <h3>สถิติและตัวชี้วัด (KPI)</h3>
+                <p>ข้อมูล LOS, อัตรา Readmission ภายใน 28 วัน, Barthel Index และรายงานประจำเดือน</p>
+                <a href="https://docs.google.com/spreadsheets/d/1FEceUZFfpBzSeHIPbbDbQ2nDwitZdLiBJXzKemVF5gQ/edit?usp=sharing" class="btn-card" target="_blank">ดูรายงานตัวชี้วัด</a>
+            </div>
+
+            <div class="card research">
+                <div class="icon-wrapper">🏆</div>
+                <h3>ผลงานวิจัยและนวัตกรรม</h3>
+                <p>รวบรวมงาน R&D, แนวปฏิบัติ (CPG), งานประกวดคุณภาพ (CQI) และคู่มือการดูแลระยะเปลี่ยนผ่าน</p>
+                <a href="https://drive.google.com/drive/folders/..." class="btn-card" target="_blank">คลังผลงานวิชาการ</a>
+            </div>
+
+            <div class="card others">
+                <div class="icon-wrapper">📂</div>
+                <h3>เอกสารและทรัพยากรอื่นๆ</h3>
+                <p>แบบฟอร์มเบิกของ, ตารางเวรปฏิบัติงาน, นโยบายโรงพยาบาล, และประกาศแจ้งเพื่อทราบ</p>
+                <a href="#" class="btn-card">ดูเอกสารทั้งหมด</a>
+            </div>
+
+            <div class="card stats">
+                <div class="icon-wrapper">🛡️</div>
+                <h3>Monitor Fall Score (PN)</h3>
+                <p>ตรวจสอบและติดตามคะแนนความเสี่ยงต่อการพลัดตกหกล้มของผู้ป่วยในวอร์ด</p>
+                <a href="https://punthit081-spec.github.io/stroke-fall-dashboard/" class="btn-card" target="_blank">เข้าสู่ระบบ Fall Score</a>
+            </div>
+
+        </div>
+
+        <h2 class="section-title mt-40">แนวทางปฏิบัติทางคลินิก (Clinical Flowcharts)</h2>
+        
+        <div class="grid-flow">
+            <div class="card flow-card">
+                <div class="icon-wrapper">🔀</div>
+                <h3>Mechanical Thrombectomy Fast Track</h3>
+                <p>เกณฑ์การประเมิน (NIHSS, ASPECT) และแผนผังการส่งต่อผู้ป่วยเพื่อทำการลากลิ่มเลือด</p>
+                <a href="https://drive.google.com/file/d/1IQqB9Yfk-21aUpPTudb1x8dh5bhf--vs/view?usp=sharing" class="btn-card" target="_blank">เปิดดู Flowchart</a>
+            </div>
+
+            <div class="card flow-card">
+                <div class="icon-wrapper">🚑</div>
+                <h3>Refer Stroke Fast Track (SFT)</h3>
+                <p>แนวทางการส่งต่อผู้ป่วยจาก รพช. มายัง รพ.สวรรค์ประชารักษ์ และการให้ยา rtPA</p>
+                <a href="https://drive.google.com/file/d/1sZpd9YOMaqmdcbrvd_Hl44UBnmHXVrLj/view?usp=sharing" class="btn-card" target="_blank">เปิดดู Flowchart</a>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Stroke Unit Portal | พัฒนาเพื่อสนับสนุนการพยาบาลอิงหลักฐานเชิงประจักษ์ (Evidence-Based Practice)</p>
+    </footer>
+
+</body>
+</html>

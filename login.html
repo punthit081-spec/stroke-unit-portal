@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ | Stroke Unit Portal</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ตั้งค่าสี Theme ให้ตรงกับหน้าเว็บหลัก */
+        :root {
+            --color-white: #ffffff;
+            --color-bg: #f4f9f9; 
+            --color-blue-light: #e0f2fe;
+            --color-blue-main: #0ea5e9; 
+            --color-blue-dark: #0284c7;
+            --color-green-main: #10b981; 
+            --color-text-dark: #1e293b;
+            --color-text-gray: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* จัดให้หน้าจอ Login อยู่กึ่งกลางเสมอ */
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, var(--color-blue-light) 0%, var(--color-green-light) 100%);
+            background-color: var(--color-bg);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--color-text-dark);
+        }
+
+        /* กล่อง Login */
+        .login-container {
+            background-color: var(--color-white);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        /* โลโก้ */
+        .logo-icon {
+            background: linear-gradient(135deg, var(--color-blue-main), var(--color-green-main));
+            color: white;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin: 0 auto 15px auto;
+        }
+
+        h2 {
+            color: var(--color-blue-dark);
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: var(--color-text-gray);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        /* ฟอร์มกรอกข้อมูล */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--color-blue-main);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        /* ปุ่มเข้าสู่ระบบ */
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--color-blue-main);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            background-color: var(--color-blue-dark);
+        }
+
+        /* ลิงก์ลืมรหัสผ่าน */
+        .footer-links {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--color-text-gray);
+        }
+
+        .footer-links a {
+            color: var(--color-blue-main);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="logo-icon">SU</div>
+        <h2>Stroke Unit Portal</h2>
+        <p class="subtitle">ระบบข้อมูลสารสนเทศ หอผู้ป่วยโรคหลอดเลือดสมอง</p>
+
+        <form id="loginForm" onsubmit="return handleLogin(event)">
+            <div class="input-group">
+                <label for="username">ชื่อผู้ใช้งาน (Username)</label>
+                <input type="text" id="username" placeholder="กรอกชื่อผู้ใช้งาน" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">รหัสผ่าน (Password)</label>
+                <input type="password" id="password" placeholder="กรอกรหัสผ่าน" required>
+            </div>
+
+            <button type="submit" class="btn-login">เข้าสู่ระบบ</button>
+        </form>
+
+        <div class="footer-links">
+            <p>ลืมรหัสผ่านหรือพบปัญหา? <a href="#">ติดต่อศูนย์ IT</a></p>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    localStorage.setItem('isLoggedIn', '1');
+                    localStorage.setItem('expires', result.expires);
+                    window.location.href = 'index.html';
+                } else {
+                    alert(result.message || 'ชื่อผู้ใช้งาน หรือ รหัสผ่าน ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
+                    document.getElementById('password').value = '';
+                }
+            } catch (err) {
+                alert('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
+            }
+        }
+
+        // ฟังก์ชันเช็ค session หมดอายุ (ใช้ใน index.html ด้วย)
+        function isSessionValid() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const expires = localStorage.getItem('expires');
+            if (!isLoggedIn || !expires) return false;
+            return Date.now() < Number(expires);
+        }
+    </script>
+
+</body>
+</html>
