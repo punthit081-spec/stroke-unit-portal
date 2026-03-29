@@ -243,9 +243,23 @@
 </head>
 <body>
 <script>
-    // ถ้าไม่มี flag "isLoggedIn" ใน localStorage ให้ redirect ไปหน้า login.html
-    if (!localStorage.getItem('isLoggedIn')) {
-        window.location.href = 'login.html';
+    (async () => {
+        try {
+            const response = await fetch('/api/session', { credentials: 'same-origin' });
+            if (!response.ok) {
+                window.location.href = 'login.html';
+            }
+        } catch (err) {
+            window.location.href = 'login.html';
+        }
+    })();
+
+    async function logout() {
+        try {
+            await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+        } finally {
+            window.location.href = 'login.html';
+        }
     }
 </script>
     <nav>
@@ -255,7 +269,7 @@
         </div>
         <div class="nav-links">
             <a href="#">หน้าแรก</a>
-            <a href="http://hosxp-server/patient">ข้อมูลผู้ป่วย (HosXP)</a> <a href="#">แจ้งซ่อม/IT</a>
+            <a href="https://hosxp-server/patient">ข้อมูลผู้ป่วย (HosXP)</a> <a href="#">แจ้งซ่อม/IT</a> <a href="#" onclick="logout(); return false;">ออกจากระบบ</a>
         </div>
     </nav>
 
@@ -273,21 +287,21 @@
                 <div class="icon-wrapper">⏱️</div>
                 <h3>Stroke Fast Track</h3>
                 <p>บันทึกเวลา Door to Needle, Flow Chart การคัดกรอง, และการประสานงานฉุกเฉิน</p>
-                <a href="https://forms.gle/your-google-form-link" class="btn-card" target="_blank">เข้าสู่ระบบบันทึก</a>
+                <a href="https://forms.gle/your-google-form-link" class="btn-card" target="_blank" rel="noopener noreferrer">เข้าสู่ระบบบันทึก</a>
             </div>
 
             <div class="card stats">
                 <div class="icon-wrapper">📊</div>
                 <h3>สถิติและตัวชี้วัด (KPI)</h3>
                 <p>ข้อมูล LOS, อัตรา Readmission ภายใน 28 วัน, Barthel Index และรายงานประจำเดือน</p>
-                <a href="https://docs.google.com/spreadsheets/d/1FEceUZFfpBzSeHIPbbDbQ2nDwitZdLiBJXzKemVF5gQ/edit?usp=sharing" class="btn-card" target="_blank">ดูรายงานตัวชี้วัด</a>
+                <a href="https://docs.google.com/spreadsheets/d/1FEceUZFfpBzSeHIPbbDbQ2nDwitZdLiBJXzKemVF5gQ/edit?usp=sharing" class="btn-card" target="_blank" rel="noopener noreferrer">ดูรายงานตัวชี้วัด</a>
             </div>
 
             <div class="card research">
                 <div class="icon-wrapper">🏆</div>
                 <h3>ผลงานวิจัยและนวัตกรรม</h3>
                 <p>รวบรวมงาน R&D, แนวปฏิบัติ (CPG), งานประกวดคุณภาพ (CQI) และคู่มือการดูแลระยะเปลี่ยนผ่าน</p>
-                <a href="https://drive.google.com/drive/folders/..." class="btn-card" target="_blank">คลังผลงานวิชาการ</a>
+                <a href="https://drive.google.com/drive/folders/..." class="btn-card" target="_blank" rel="noopener noreferrer">คลังผลงานวิชาการ</a>
             </div>
 
             <div class="card others">
@@ -301,7 +315,7 @@
                 <div class="icon-wrapper">🛡️</div>
                 <h3>Monitor Fall Score (PN)</h3>
                 <p>ตรวจสอบและติดตามคะแนนความเสี่ยงต่อการพลัดตกหกล้มของผู้ป่วยในวอร์ด</p>
-                <a href="https://punthit081-spec.github.io/stroke-fall-dashboard/" class="btn-card" target="_blank">เข้าสู่ระบบ Fall Score</a>
+                <a href="https://punthit081-spec.github.io/stroke-fall-dashboard/" class="btn-card" target="_blank" rel="noopener noreferrer">เข้าสู่ระบบ Fall Score</a>
             </div>
 
         </div>
@@ -313,14 +327,14 @@
                 <div class="icon-wrapper">🔀</div>
                 <h3>Mechanical Thrombectomy Fast Track</h3>
                 <p>เกณฑ์การประเมิน (NIHSS, ASPECT) และแผนผังการส่งต่อผู้ป่วยเพื่อทำการลากลิ่มเลือด</p>
-                <a href="https://drive.google.com/file/d/1IQqB9Yfk-21aUpPTudb1x8dh5bhf--vs/view?usp=sharing" class="btn-card" target="_blank">เปิดดู Flowchart</a>
+                <a href="https://drive.google.com/file/d/1IQqB9Yfk-21aUpPTudb1x8dh5bhf--vs/view?usp=sharing" class="btn-card" target="_blank" rel="noopener noreferrer">เปิดดู Flowchart</a>
             </div>
 
             <div class="card flow-card">
                 <div class="icon-wrapper">🚑</div>
                 <h3>Refer Stroke Fast Track (SFT)</h3>
                 <p>แนวทางการส่งต่อผู้ป่วยจาก รพช. มายัง รพ.สวรรค์ประชารักษ์ และการให้ยา rtPA</p>
-                <a href="https://drive.google.com/file/d/1sZpd9YOMaqmdcbrvd_Hl44UBnmHXVrLj/view?usp=sharing" class="btn-card" target="_blank">เปิดดู Flowchart</a>
+                <a href="https://drive.google.com/file/d/1sZpd9YOMaqmdcbrvd_Hl44UBnmHXVrLj/view?usp=sharing" class="btn-card" target="_blank" rel="noopener noreferrer">เปิดดู Flowchart</a>
             </div>
         </div>
 
