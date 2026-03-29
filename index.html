@@ -226,14 +226,6 @@
             border-top: 1px solid #e2e8f0;
         }
 
-        /* =========================================
-           ส่วนที่เพิ่มใหม่: CSS สำหรับ Clinical Flowcharts
-           ========================================= */
-        .grid-flow {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 14px;
-        }
         .grid-ic {
             display: grid;
             grid-template-columns: minmax(220px, 320px);
@@ -241,10 +233,6 @@
             gap: 14px;
         }
         
-        .card.flow-card::before { background-color: #f59e0b; } /* สีเหลืองอมส้ม */
-        .card.flow-card .icon-wrapper { background-color: #fef3c7; color: #d97706; }
-        .card.flow-card .btn-card { background-color: #fef3c7; color: #b45309; }
-        .card.flow-card .btn-card:hover { background-color: #f59e0b; color: white; }
         .card.ic::before { background-color: #14b8a6; }
         .card.ic .icon-wrapper { background-color: #ccfbf1; color: #0f766e; }
         .card.ic .btn-card { background-color: #ccfbf1; color: #0f766e; }
@@ -299,7 +287,7 @@
                 <div class="icon-wrapper">⏱️</div>
                 <h3>Stroke Fast Track</h3>
                 <p>บันทึกเวลา Door to Needle, Flow Chart การคัดกรอง, และการประสานงานฉุกเฉิน</p>
-                <a href="https://forms.gle/your-google-form-link" class="btn-card" target="_blank" rel="noopener noreferrer">เข้าสู่ระบบบันทึก</a>
+                <a href="sft.html" class="btn-card">เข้าสู่เมนู SFT</a>
             </div>
 
             <div class="card stats">
@@ -339,24 +327,6 @@
                 <h3>การเก็บข้อมูล VAP-CAP</h3>
                 <p>ระบบบันทึกและติดตามข้อมูลการติดเชื้อที่เกี่ยวข้องกับการรักษาในหอผู้ป่วย</p>
                 <a href="https://vap-cauti.onrender.com/cauti-vap/" class="btn-card" target="_blank" rel="noopener noreferrer">เปิดระบบ VAP-CAP</a>
-            </div>
-        </div>
-
-        <h2 class="section-title mt-40">แนวทางปฏิบัติทางคลินิก (Clinical Flowcharts)</h2>
-        
-        <div class="grid-flow">
-            <div class="card flow-card">
-                <div class="icon-wrapper">🔀</div>
-                <h3>Mechanical Thrombectomy Fast Track</h3>
-                <p>เกณฑ์การประเมิน (NIHSS, ASPECT) และแผนผังการส่งต่อผู้ป่วยเพื่อทำการลากลิ่มเลือด</p>
-                <a href="https://drive.google.com/file/d/1IQqB9Yfk-21aUpPTudb1x8dh5bhf--vs/view?usp=sharing" class="btn-card" target="_blank" rel="noopener noreferrer">เปิดดู Flowchart</a>
-            </div>
-
-            <div class="card flow-card">
-                <div class="icon-wrapper">🚑</div>
-                <h3>Refer Stroke Fast Track (SFT)</h3>
-                <p>แนวทางการส่งต่อผู้ป่วยจาก รพช. มายัง รพ.สวรรค์ประชารักษ์ และการให้ยา rtPA</p>
-                <a href="https://drive.google.com/file/d/1sZpd9YOMaqmdcbrvd_Hl44UBnmHXVrLj/view?usp=sharing" class="btn-card" target="_blank" rel="noopener noreferrer">เปิดดู Flowchart</a>
             </div>
         </div>
 
