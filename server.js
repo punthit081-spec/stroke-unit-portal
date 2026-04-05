@@ -109,9 +109,6 @@ app.get('/sft.html', requireAuth, (req, res) => {
     return res.sendFile(path.join(__dirname, 'sft.html'));
 });
 
-app.get('/ward-food.html', requireAuth, (req, res) => {
-    return res.sendFile(path.join(__dirname, 'ward-food.html'));
-});
 
 app.get('/api/session', (req, res) => {
     const sessionData = getSessionFromRequest(req);
