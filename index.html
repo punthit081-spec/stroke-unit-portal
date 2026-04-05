@@ -144,6 +144,10 @@
             border: 1px solid #edf2f7;
             position: relative;
             overflow: hidden;
+            min-height: 255px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         .card:hover {
@@ -192,6 +196,7 @@
             font-size: 0.74rem;
             color: var(--color-text-gray);
             margin-bottom: 14px;
+            flex-grow: 1;
         }
 
         .btn-card {
@@ -226,13 +231,6 @@
             border-top: 1px solid #e2e8f0;
         }
 
-        .grid-ic {
-            display: grid;
-            grid-template-columns: minmax(220px, 320px);
-            justify-content: center;
-            gap: 14px;
-        }
-        
         .card.ic::before { background-color: #14b8a6; }
         .card.ic .icon-wrapper { background-color: #ccfbf1; color: #0f766e; }
         .card.ic .btn-card { background-color: #ccfbf1; color: #0f766e; }
@@ -318,7 +316,7 @@
         </div>
 
         <h2 class="section-title mt-40">หัวข้อ IC (Infection Control)</h2>
-        <div class="grid-ic">
+        <div class="grid-dashboard">
             <div class="card ic">
                 <div class="icon-wrapper">🧪</div>
                 <h3>การเก็บข้อมูล VAP-CAP</h3>
@@ -328,7 +326,7 @@
         </div>
 
         <h2 class="section-title mt-40">หัวข้องาน Ward</h2>
-        <div class="grid-ic">
+        <div class="grid-dashboard">
             <div class="card ward">
                 <div class="icon-wrapper">🍱</div>
                 <h3>เบิกยอดอาหาร</h3>
