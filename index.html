@@ -247,6 +247,12 @@
             gap: 12px;
         }
 
+        .quick-actions-section {
+            width: min(680px, calc(100vw - 24px));
+            margin-left: calc(-1 * ((100vw - 100%) / 2) + 12px);
+            margin-right: auto;
+        }
+
         .quick-action-btn {
             border: none;
             border-radius: 14px;
@@ -296,6 +302,11 @@
         @media (max-width: 560px) {
             .quick-actions {
                 grid-template-columns: 1fr;
+            }
+
+            .quick-actions-section {
+                margin-left: 0;
+                width: 100%;
             }
         }
 
@@ -390,30 +401,32 @@
 
         </div>
 
-        <h2 class="section-title mt-40">Quick Action Buttons</h2>
-        <div class="quick-actions">
-            <button type="button" class="quick-action-btn quick-action-consult" onclick="callConsult()">
-                <span class="quick-action-icon">📞</span>
-                <span class="quick-action-title">โทร consult</span>
-            </button>
+        <div class="quick-actions-section">
+            <h2 class="section-title mt-40">Quick Action Buttons</h2>
+            <div class="quick-actions">
+                <button type="button" class="quick-action-btn quick-action-consult" onclick="callConsult()">
+                    <span class="quick-action-icon">📞</span>
+                    <span class="quick-action-title">โทร consult</span>
+                </button>
 
-            <button type="button" class="quick-action-btn quick-action-flow" onclick="openFlowPage()">
-                <span class="quick-action-icon">🧠</span>
-                <span class="quick-action-title">Flow ทั้งหมด</span>
-            </button>
+                <button type="button" class="quick-action-btn quick-action-flow" onclick="openFlowPage()">
+                    <span class="quick-action-icon">🧠</span>
+                    <span class="quick-action-title">Flow ทั้งหมด</span>
+                </button>
 
-            <button type="button" class="quick-action-btn quick-action-bed" onclick="openBedStatusPage()">
-                <span class="quick-action-icon">🛏️</span>
-                <span class="quick-action-title">
-                    ผู้ป่วย stroke วันนี้ / เตียงว่าง
-                    <span class="quick-action-note" id="stroke-bed-count">ข้อมูลพร้อมแสดงตัวเลขในอนาคต</span>
-                </span>
-            </button>
+                <button type="button" class="quick-action-btn quick-action-bed" onclick="openBedStatusPage()">
+                    <span class="quick-action-icon">🛏️</span>
+                    <span class="quick-action-title">
+                        ผู้ป่วย stroke วันนี้ / เตียงว่าง
+                        <span class="quick-action-note" id="stroke-bed-count">ข้อมูลพร้อมแสดงตัวเลขในอนาคต</span>
+                    </span>
+                </button>
 
-            <button type="button" class="quick-action-btn quick-action-add" onclick="openAddCasePage()">
-                <span class="quick-action-icon">➕</span>
-                <span class="quick-action-title">เพิ่มเคสใหม่</span>
-            </button>
+                <button type="button" class="quick-action-btn quick-action-add" onclick="openAddCasePage()">
+                    <span class="quick-action-icon">➕</span>
+                    <span class="quick-action-title">เพิ่มเคสใหม่</span>
+                </button>
+            </div>
         </div>
 
         <h2 class="section-title mt-40">หัวข้อ IC (Infection Control)</h2>
