@@ -241,6 +241,75 @@
         .card.ward .btn-card:hover { background-color: #6366f1; color: white; }
         .mt-40 { margin-top: 24px; }
 
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .quick-actions-section {
+            width: min(680px, calc(100vw - 24px));
+            margin-left: calc(-1 * ((100vw - 100%) / 2) + 12px);
+            margin-right: auto;
+        }
+
+        .quick-action-btn {
+            border: none;
+            border-radius: 14px;
+            color: #ffffff;
+            padding: 16px 14px;
+            min-height: 96px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 26px rgba(15, 23, 42, 0.18);
+            filter: brightness(1.03);
+        }
+
+        .quick-action-icon {
+            font-size: 1.5rem;
+            line-height: 1;
+            width: 32px;
+            text-align: center;
+        }
+
+        .quick-action-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .quick-action-note {
+            display: block;
+            font-size: 0.72rem;
+            opacity: 0.92;
+        }
+
+        .quick-action-consult { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .quick-action-flow { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .quick-action-bed { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .quick-action-add { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+
+        @media (max-width: 560px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions-section {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -262,6 +331,23 @@
         } finally {
             window.location.href = 'login.html';
         }
+    }
+
+    function callConsult() {
+        const consultNumber = '1669';
+        window.location.href = `tel:${consultNumber}`;
+    }
+
+    function openFlowPage() {
+        window.location.href = '/flow.html';
+    }
+
+    function openBedStatusPage() {
+        window.location.href = '/bed-status.html';
+    }
+
+    function openAddCasePage() {
+        window.location.href = '/add-case.html';
     }
 </script>
     <nav>
@@ -313,6 +399,34 @@
                 <a href="#" class="btn-card">ดูเอกสารทั้งหมด</a>
             </div>
 
+        </div>
+
+        <div class="quick-actions-section">
+            <h2 class="section-title mt-40">Quick Action Buttons</h2>
+            <div class="quick-actions">
+                <button type="button" class="quick-action-btn quick-action-consult" onclick="callConsult()">
+                    <span class="quick-action-icon">📞</span>
+                    <span class="quick-action-title">โทร consult</span>
+                </button>
+
+                <button type="button" class="quick-action-btn quick-action-flow" onclick="openFlowPage()">
+                    <span class="quick-action-icon">🧠</span>
+                    <span class="quick-action-title">Flow ทั้งหมด</span>
+                </button>
+
+                <button type="button" class="quick-action-btn quick-action-bed" onclick="openBedStatusPage()">
+                    <span class="quick-action-icon">🛏️</span>
+                    <span class="quick-action-title">
+                        ผู้ป่วย stroke วันนี้ / เตียงว่าง
+                        <span class="quick-action-note" id="stroke-bed-count">ข้อมูลพร้อมแสดงตัวเลขในอนาคต</span>
+                    </span>
+                </button>
+
+                <button type="button" class="quick-action-btn quick-action-add" onclick="openAddCasePage()">
+                    <span class="quick-action-icon">➕</span>
+                    <span class="quick-action-title">เพิ่มเคสใหม่</span>
+                </button>
+            </div>
         </div>
 
         <h2 class="section-title mt-40">หัวข้อ IC (Infection Control)</h2>
