@@ -241,6 +241,83 @@
         .card.ward .btn-card:hover { background-color: #6366f1; color: white; }
         .mt-40 { margin-top: 24px; }
 
+        .dashboard-with-quick {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 220px;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .quick-actions-sidebar {
+            background-color: var(--color-white);
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+        }
+
+        .quick-actions-sidebar h3 {
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+            color: var(--color-text-dark);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .quick-action-btn {
+            border: none;
+            border-radius: 9px;
+            color: #ffffff;
+            padding: 8px 9px;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: left;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(15, 23, 42, 0.14);
+        }
+
+        .quick-action-icon {
+            font-size: 1rem;
+            line-height: 1;
+            width: 20px;
+            text-align: center;
+        }
+
+        .quick-action-title {
+            font-size: 0.74rem;
+            font-weight: 500;
+            line-height: 1.25;
+        }
+
+        .quick-action-note {
+            display: block;
+            font-size: 0.62rem;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .quick-action-consult { background: #ef4444; }
+        .quick-action-flow { background: #2563eb; }
+        .quick-action-bed { background: #16a34a; }
+        .quick-action-add { background: #8b5cf6; }
+
+        @media (max-width: 560px) {
+            .dashboard-with-quick { grid-template-columns: 1fr; }
+        }
+
     </style>
 </head>
 <body>
@@ -287,37 +364,67 @@
     <main class="container">
         <h2 class="section-title">เมนูหลักในการปฏิบัติงาน (Main Dashboard)</h2>
         
-        <div class="grid-dashboard">
-            
-            <div class="card fast-track">
-                <div class="icon-wrapper">⏱️</div>
-                <h3>Stroke Fast Track</h3>
-                <p>บันทึกเวลา Door to Needle, Flow Chart การคัดกรอง, และการประสานงานฉุกเฉิน</p>
-                <a href="sft.html" class="btn-card">เข้าสู่เมนู SFT</a>
+        <div class="dashboard-with-quick">
+            <div>
+                <div class="grid-dashboard">
+                    <div class="card fast-track">
+                        <div class="icon-wrapper">⏱️</div>
+                        <h3>Stroke Fast Track</h3>
+                        <p>บันทึกเวลา Door to Needle, Flow Chart การคัดกรอง, และการประสานงานฉุกเฉิน</p>
+                        <a href="sft.html" class="btn-card">เข้าสู่เมนู SFT</a>
+                    </div>
+
+                    <div class="card stats">
+                        <div class="icon-wrapper">📊</div>
+                        <h3>สถิติและตัวชี้วัด (KPI)</h3>
+                        <p>ข้อมูล LOS, อัตรา Readmission ภายใน 28 วัน, Barthel Index และรายงานประจำเดือน</p>
+                        <a href="https://docs.google.com/spreadsheets/d/1FEceUZFfpBzSeHIPbbDbQ2nDwitZdLiBJXzKemVF5gQ/edit?usp=sharing" class="btn-card" target="_blank" rel="noopener noreferrer">ดูรายงานตัวชี้วัด</a>
+                    </div>
+
+                    <div class="card research">
+                        <div class="icon-wrapper">🏆</div>
+                        <h3>ผลงานวิจัยและนวัตกรรม</h3>
+                        <p>รวบรวมงาน R&D, แนวปฏิบัติ (CPG), งานประกวดคุณภาพ (CQI) และคู่มือการดูแลระยะเปลี่ยนผ่าน</p>
+                        <a href="https://drive.google.com/drive/folders/..." class="btn-card" target="_blank" rel="noopener noreferrer">คลังผลงานวิชาการ</a>
+                    </div>
+
+                    <div class="card others">
+                        <div class="icon-wrapper">📂</div>
+                        <h3>เอกสารและทรัพยากรอื่นๆ</h3>
+                        <p>แบบฟอร์มเบิกของ, ตารางเวรปฏิบัติงาน, นโยบายโรงพยาบาล, และประกาศแจ้งเพื่อทราบ</p>
+                        <a href="#" class="btn-card">ดูเอกสารทั้งหมด</a>
+                    </div>
+                </div>
             </div>
 
-            <div class="card stats">
-                <div class="icon-wrapper">📊</div>
-                <h3>สถิติและตัวชี้วัด (KPI)</h3>
-                <p>ข้อมูล LOS, อัตรา Readmission ภายใน 28 วัน, Barthel Index และรายงานประจำเดือน</p>
-                <a href="https://docs.google.com/spreadsheets/d/1FEceUZFfpBzSeHIPbbDbQ2nDwitZdLiBJXzKemVF5gQ/edit?usp=sharing" class="btn-card" target="_blank" rel="noopener noreferrer">ดูรายงานตัวชี้วัด</a>
-            </div>
+            <aside class="quick-actions-sidebar">
+                <h3>Quick Action</h3>
+                <div class="quick-actions">
+                    <button type="button" class="quick-action-btn quick-action-consult" onclick="callConsult()">
+                        <span class="quick-action-icon">📞</span>
+                        <span class="quick-action-title">โทร consult</span>
+                    </button>
 
-            <div class="card research">
-                <div class="icon-wrapper">🏆</div>
-                <h3>ผลงานวิจัยและนวัตกรรม</h3>
-                <p>รวบรวมงาน R&D, แนวปฏิบัติ (CPG), งานประกวดคุณภาพ (CQI) และคู่มือการดูแลระยะเปลี่ยนผ่าน</p>
-                <a href="https://drive.google.com/drive/folders/..." class="btn-card" target="_blank" rel="noopener noreferrer">คลังผลงานวิชาการ</a>
-            </div>
+                    <button type="button" class="quick-action-btn quick-action-flow" onclick="openFlowPage()">
+                        <span class="quick-action-icon">🧠</span>
+                        <span class="quick-action-title">Flow ทั้งหมด</span>
+                    </button>
 
-            <div class="card others">
-                <div class="icon-wrapper">📂</div>
-                <h3>เอกสารและทรัพยากรอื่นๆ</h3>
-                <p>แบบฟอร์มเบิกของ, ตารางเวรปฏิบัติงาน, นโยบายโรงพยาบาล, และประกาศแจ้งเพื่อทราบ</p>
-                <a href="#" class="btn-card">ดูเอกสารทั้งหมด</a>
-            </div>
+                    <button type="button" class="quick-action-btn quick-action-bed" onclick="openBedStatusPage()">
+                        <span class="quick-action-icon">🛏️</span>
+                        <span class="quick-action-title">
+                            ผู้ป่วย/เตียงว่าง
+                            <span class="quick-action-note" id="stroke-bed-count">พร้อมแสดงตัวเลขภายหลัง</span>
+                        </span>
+                    </button>
 
-        </div>
+                    <button type="button" class="quick-action-btn quick-action-add" onclick="openAddCasePage()">
+                        <span class="quick-action-icon">➕</span>
+                        <span class="quick-action-title">เพิ่มเคสใหม่</span>
+                    </button>
+                </div>
+            </aside>
+            </div>
 
         <h2 class="section-title mt-40">หัวข้อ IC (Infection Control)</h2>
         <div class="grid-dashboard">
