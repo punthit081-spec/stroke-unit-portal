@@ -30,10 +30,9 @@
     <div class="grid">
       <input id="patientName" placeholder="ชื่อผู้ป่วย" />
       <input id="bed" placeholder="เตียง/ห้อง" />
-      <input id="orderType" placeholder="ประเภท order เช่น DTX" />
-      <input id="scheduleTimes" placeholder="เวลา เช่น 10:00,16:00" />
+      <textarea id="orderItems" placeholder="รายการ order (1 บรรทัด = 1 รายการ)\nตัวอย่าง:\nDTX | 10:00,15:00\nCBC,BUN,Cr,E-lyte | 06:00\nretained foley cath | stat"></textarea>
       <select id="priority"><option value="normal">ปกติ</option><option value="urgent">ด่วน</option></select>
-      <textarea id="note" placeholder="หมายเหตุ"></textarea>
+      <textarea id="note" placeholder="หมายเหตุรวม (ไม่บังคับ)"></textarea>
     </div>
     <button onclick="createOrder()">บันทึก Order</button>
     <button onclick="createShareLink()">สร้างลิงก์ให้ Member ดู</button>
@@ -50,15 +49,25 @@ function toShiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'�
 async function loadOrders(){
   const r=await fetch(`/api/orders?date=${orderDate.value}&shift=${shift.value}`); if(!r.ok){alert('โหลดไม่สำเร็จ');return;}
   const data=await r.json(); rows.innerHTML='';
-  data.orders.forEach(o=>{const tr=document.createElement('tr'); tr.innerHTML=`<td>${new Date(o.createdAt).toLocaleString('th-TH')}<br><small>${o.orderDate} / เวร${toShiftLabel(o.shift)}</small></td><td>${o.patientName}<br><small>${o.bed}</small></td><td>${o.orderType}<br><small>${o.note}</small></td><td>${o.scheduleTimes.join(', ')}<br><small>ทำแล้ว: ${o.completedTimes.join(', ')||'-'}</small></td><td><span class='pill ${o.status}'>${o.status}</span></td><td><select onchange="updateStatus('${o.id}',this.value)"><option ${o.status==='pending'?'selected':''} value='pending'>pending</option><option ${o.status==='in_progress'?'selected':''} value='in_progress'>in_progress</option><option ${o.status==='done'?'selected':''} value='done'>done</option><option ${o.status==='cancelled'?'selected':''} value='cancelled'>cancelled</option></select></td>`; rows.appendChild(tr);});
+  data.orders.forEach(o=>{const tr=document.createElement('tr'); tr.innerHTML=`<td>${new Date(o.createdAt).toLocaleString('th-TH')}<br><small>${o.orderDate} / เวร${toShiftLabel(o.shift)}</small></td><td>${o.patientName}<br><small>${o.bed}</small></td><td>${o.orderType}<br><small>${o.note}</small></td><td>${o.scheduleTimes.join(', ')||'-'}<br><small>ทำแล้ว: ${o.completedTimes.join(', ')||'-'}</small></td><td><span class='pill ${o.status}'>${o.status}</span></td><td><select onchange="updateStatus('${o.id}',this.value)"><option ${o.status==='pending'?'selected':''} value='pending'>pending</option><option ${o.status==='in_progress'?'selected':''} value='in_progress'>in_progress</option><option ${o.status==='done'?'selected':''} value='done'>done</option><option ${o.status==='cancelled'?'selected':''} value='cancelled'>cancelled</option></select></td>`; rows.appendChild(tr);});
 }
 async function createOrder(){
-  const times=scheduleTimesInput();
-  const body={patientName:patientName.value,bed:bed.value,orderType:orderType.value,note:note.value,priority:priority.value,orderDate:orderDate.value,shift:shift.value,scheduleTimes:times};
+  const items=parseOrderItems();
+  if(items.length===0){alert('กรุณาใส่รายการ order อย่างน้อย 1 บรรทัด');return;}
+  const body={patientName:patientName.value,bed:bed.value,note:note.value,priority:priority.value,orderDate:orderDate.value,shift:shift.value,orderItems:items};
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok){alert((await r.json()).message||'บันทึกไม่สำเร็จ');return;} patientName.value='';bed.value='';orderType.value='';document.getElementById('scheduleTimes').value='';note.value='';loadOrders();
+  const payload=await r.json();
+  if(!r.ok){alert(payload.message||'บันทึกไม่สำเร็จ');return;}
+  patientName.value='';bed.value='';orderItems.value='';note.value='';
+  loadOrders();
 }
-function scheduleTimesInput(){return document.getElementById('scheduleTimes').value.split(',').map(x=>x.trim()).filter(Boolean)}
+function parseOrderItems(){
+  return orderItems.value.split('\n').map((line)=>line.trim()).filter(Boolean).map((line)=>{
+    const [orderTypeRaw,timesRaw,noteRaw]=line.split('|').map((x)=>x?x.trim():'');
+    const scheduleTimes=(timesRaw||'').split(',').map((x)=>x.trim()).filter(Boolean);
+    return {orderType:orderTypeRaw,scheduleTimes,lineNote:noteRaw||''};
+  }).filter((x)=>x.orderType);
+}
 async function updateStatus(id,status){await fetch(`/api/orders/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})}); loadOrders();}
 async function createShareLink(){const r=await fetch('/api/orders/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:orderDate.value,shift:shift.value})}); const d=await r.json(); if(!r.ok){alert(d.message||'สร้างลิงก์ไม่สำเร็จ');return;} const full=location.origin+d.shareUrl; share.innerHTML=`ลิงก์สำหรับวันที่ ${d.date} เวร${toShiftLabel(d.shift)}: <a href='${full}' target='_blank'>${full}</a>`;}
 loadOrders(); setInterval(loadOrders,10000);

@@ -134,35 +134,56 @@ app.get('/api/orders', (req, res) => {
 });
 
 app.post('/api/orders', requireAuth, (req, res) => {
-    const { patientName, bed, orderType, note, priority, shift, orderDate, scheduleTimes } = req.body;
-    if (!patientName || !orderType || !orderDate || !isValidShift(shift)) {
-        return res.status(400).json({ success: false, message: 'กรอกชื่อผู้ป่วย, ประเภทออเดอร์, วันที่ และเวร ให้ครบ' });
-    }
-    const normalizedTimes = Array.isArray(scheduleTimes)
-        ? scheduleTimes.map((x) => String(x).trim()).filter(Boolean)
-        : [];
-    if (normalizedTimes.length === 0) {
-        return res.status(400).json({ success: false, message: 'ต้องระบุเวลาในการทำ order อย่างน้อย 1 เวลา' });
+    const { patientName, bed, orderType, note, priority, shift, orderDate, scheduleTimes, orderItems } = req.body;
+    if (!patientName || !orderDate || !isValidShift(shift)) {
+        return res.status(400).json({ success: false, message: 'กรอกชื่อผู้ป่วย, วันที่ และเวร ให้ครบ' });
     }
 
-    const item = {
-        id: crypto.randomUUID(),
-        patientName,
-        bed: bed || '-',
-        orderType,
-        note: note || '-',
-        priority: priority || 'normal',
-        shift,
-        orderDate,
-        scheduleTimes: normalizedTimes,
-        completedTimes: [],
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        createdBy: req.user.username
-    };
-    orders.unshift(item);
-    return res.json({ success: true, order: item });
+    let normalizedItems = [];
+    if (Array.isArray(orderItems) && orderItems.length > 0) {
+        normalizedItems = orderItems
+            .map((x) => ({
+                orderType: String(x.orderType || '').trim(),
+                scheduleTimes: Array.isArray(x.scheduleTimes) ? x.scheduleTimes.map((t) => String(t).trim()).filter(Boolean) : [],
+                lineNote: String(x.lineNote || '').trim()
+            }))
+            .filter((x) => x.orderType);
+    } else if (orderType) {
+        normalizedItems = [{
+            orderType: String(orderType).trim(),
+            scheduleTimes: Array.isArray(scheduleTimes) ? scheduleTimes.map((t) => String(t).trim()).filter(Boolean) : [],
+            lineNote: ''
+        }];
+    }
+
+    if (normalizedItems.length === 0) {
+        return res.status(400).json({ success: false, message: 'ต้องมีรายการ order อย่างน้อย 1 รายการ' });
+    }
+
+    const createdAt = new Date().toISOString();
+    const createdOrders = normalizedItems.map((entry) => {
+        const combinedNote = [entry.lineNote, note].filter(Boolean).join(' | ') || '-';
+        const item = {
+            id: crypto.randomUUID(),
+            patientName,
+            bed: bed || '-',
+            orderType: entry.orderType,
+            note: combinedNote,
+            priority: priority || 'normal',
+            shift,
+            orderDate,
+            scheduleTimes: entry.scheduleTimes,
+            completedTimes: [],
+            status: 'pending',
+            createdAt,
+            updatedAt: createdAt,
+            createdBy: req.user.username
+        };
+        orders.unshift(item);
+        return item;
+    });
+
+    return res.json({ success: true, orders: createdOrders });
 });
 
 app.patch('/api/orders/:id/status', requireAuth, (req, res) => {
