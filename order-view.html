@@ -1,14 +1,19 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Order Member View</title>
-<style>body{font-family:Prompt,sans-serif;margin:0;background:#f8fafc}.wrap{max-width:1000px;margin:20px auto;padding:0 16px}.card{background:#fff;padding:14px;border-radius:12px;border:1px solid #e2e8f0}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #e2e8f0}</style></head>
-<body><div class='wrap'><h1>Member View: Order Dashboard</h1><div class='card'><table><thead><tr><th>เวลา</th><th>ผู้ป่วย</th><th>Order</th><th>สถานะ</th></tr></thead><tbody id='rows'></tbody></table></div></div>
+<style>body{font-family:Prompt,sans-serif;margin:0;background:#f8fafc}.wrap{max-width:1100px;margin:20px auto;padding:0 16px}.card{background:#fff;padding:14px;border-radius:12px;border:1px solid #e2e8f0}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #e2e8f0}label{display:inline-block;margin-right:8px}</style></head>
+<body><div class='wrap'><h1>Member View: Order Dashboard</h1><p id='period'></p><div class='card'><table><thead><tr><th>เวลา</th><th>ผู้ป่วย</th><th>Order</th><th>checkbox เวลาที่ทำแล้ว</th><th>สถานะ</th></tr></thead><tbody id='rows'></tbody></table></div></div>
 <script>
 const token = new URLSearchParams(location.search).get('token');
+function shiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
+async function toggleTime(orderId,time){
+  const r=await fetch(`/api/orders/shared/${token}/${orderId}/times/${encodeURIComponent(time)}/complete`,{method:'PATCH'});
+  if(!r.ok){alert('อัปเดตไม่สำเร็จ');return;} load();
+}
 async function load(){
   const r=await fetch(`/api/orders/shared/${token}`);
   if(!r.ok){document.body.innerHTML='<h2 style="padding:20px">ลิงก์ไม่ถูกต้องหรือหมดอายุ</h2>';return;}
-  const d=await r.json(); rows.innerHTML='';
-  d.orders.forEach(o=>{const tr=document.createElement('tr'); tr.innerHTML=`<td>${new Date(o.createdAt).toLocaleString('th-TH')}</td><td>${o.patientName} (${o.bed})</td><td>${o.orderType}<br><small>${o.note}</small></td><td>${o.status}</td>`; rows.appendChild(tr);});
+  const d=await r.json(); period.textContent=`วันที่ ${d.date} | เวร${shiftLabel(d.shift)}`; rows.innerHTML='';
+  d.orders.forEach(o=>{const tr=document.createElement('tr'); const checks=o.scheduleTimes.map(t=>`<label><input type='checkbox' ${o.completedTimes.includes(t)?'checked':''} ${o.status==='cancelled'?'disabled':''} onchange="toggleTime('${o.id}','${t}')"> ${t}</label>`).join('<br>'); tr.innerHTML=`<td>${new Date(o.createdAt).toLocaleString('th-TH')}</td><td>${o.patientName} (${o.bed})</td><td>${o.orderType}<br><small>${o.note}</small></td><td>${checks}</td><td>${o.status}</td>`; rows.appendChild(tr);});
 }
 load(); setInterval(load,10000);
 </script></body></html>
