@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Dashboard</title>
+  <style>
+    body{font-family:Prompt,system-ui,sans-serif;background:#f5f7fb;margin:0;color:#1f2937}
+    .wrap{max-width:1100px;margin:20px auto;padding:0 16px}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:14px}
+    input,select,textarea,button{padding:10px;border-radius:8px;border:1px solid #d1d5db;font:inherit}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    table{width:100%;border-collapse:collapse} th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left}
+    .pill{padding:4px 8px;border-radius:999px;font-size:.8rem}
+    .pending{background:#fef3c7}.in_progress{background:#dbeafe}.done{background:#dcfce7}
+    @media(max-width:768px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Order Dashboard (Incharge)</h1>
+  <div class="card">
+    <h3>รับ Order ใหม่</h3>
+    <div class="grid">
+      <input id="patientName" placeholder="ชื่อผู้ป่วย" />
+      <input id="bed" placeholder="เตียง/ห้อง" />
+      <input id="orderType" placeholder="ประเภท order เช่น Lab,ยา" />
+      <select id="priority"><option value="normal">ปกติ</option><option value="urgent">ด่วน</option></select>
+      <textarea id="note" placeholder="หมายเหตุ" style="grid-column:1/-1"></textarea>
+    </div>
+    <button onclick="createOrder()">บันทึก Order</button>
+    <button onclick="createShareLink()">สร้างลิงก์ให้ Member ดู</button>
+    <div id="share" style="margin-top:8px;color:#0f766e"></div>
+  </div>
+
+  <div class="card">
+    <h3>รายการ Order ล่าสุด</h3>
+    <table>
+      <thead><tr><th>เวลา</th><th>ผู้ป่วย</th><th>order</th><th>Priority</th><th>สถานะ</th><th>ปรับสถานะ</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+async function loadOrders(){
+  const r=await fetch('/api/orders'); const data=await r.json();
+  const rows=document.getElementById('rows'); rows.innerHTML='';
+  data.orders.forEach(o=>{const tr=document.createElement('tr'); tr.innerHTML=`<td>${new Date(o.createdAt).toLocaleString('th-TH')}</td><td>${o.patientName}<br><small>${o.bed}</small></td><td>${o.orderType}<br><small>${o.note}</small></td><td>${o.priority}</td><td><span class="pill ${o.status}">${o.status}</span></td><td><select onchange="updateStatus('${o.id}',this.value)"><option ${o.status==='pending'?'selected':''} value='pending'>pending</option><option ${o.status==='in_progress'?'selected':''} value='in_progress'>in_progress</option><option ${o.status==='done'?'selected':''} value='done'>done</option></select></td>`; rows.appendChild(tr);});
+}
+async function createOrder(){
+  const body={patientName:patientName.value,bed:bed.value,orderType:orderType.value,note:note.value,priority:priority.value};
+  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){alert('บันทึกไม่สำเร็จ');return;} patientName.value='';bed.value='';orderType.value='';note.value=''; await loadOrders();
+}
+async function updateStatus(id,status){await fetch(`/api/orders/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})}); loadOrders();}
+async function createShareLink(){const r=await fetch('/api/orders/share',{method:'POST'}); const d=await r.json(); const full=location.origin+d.shareUrl; share.innerHTML=`ส่งลิงก์นี้ให้ member: <a href='${full}' target='_blank'>${full}</a>`;}
+loadOrders(); setInterval(loadOrders,10000);
+</script>
+</body>
+</html>
