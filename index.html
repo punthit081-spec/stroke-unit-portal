@@ -42,7 +42,7 @@
         .hero p { max-width: 920px; margin: 10px auto 0; font-size: 1.2rem; color: #334155; }
 
         .container { max-width: 1440px; margin: 28px auto; padding: 0 20px; }
-        .dashboard-layout { display: grid; grid-template-columns: 1.05fr 1.2fr; gap: 20px; align-items: start; }
+        .dashboard-layout { display: block; }
         .section-title { font-size: 2rem; margin-bottom: 16px; padding-left: 12px; border-left: 6px solid var(--blue); }
 
         .main-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
@@ -59,18 +59,6 @@
         .btn { margin-top: 16px; display:inline-block; padding:10px 20px; border-radius:999px; text-decoration:none; font-weight:600; }
         .fast .btn{background:#fee2e2;color:var(--danger);} .kpi .btn{background:#dbeafe;color:#1d4ed8;} .guide .btn{background:#dcfce7;color:#15803d;} .inno .btn{background:#ede9fe;color:#6d28d9;}
 
-        .stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;}
-        .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow);}
-        .stat-title{font-size:1.15rem;color:var(--muted);} .stat-value{font-size:2.1rem;font-weight:700;} .stat-note{font-size:1rem;color:#334155;} .inline-link{display:inline-block;margin-top:8px;font-size:.9rem;color:#1d4ed8;text-decoration:none;font-weight:600;} .inline-link:hover{text-decoration:underline;}
-
-        .overview-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;}
-        .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow);}
-        .panel h4{font-size:1.35rem;margin-bottom:10px;}
-        .donut{width:170px;height:170px;border-radius:50%;background:conic-gradient(#1d93e8 0 61%, #ef4444 61% 84%, #f59e0b 84% 92%, #8b5cf6 92% 100%);margin:12px auto;position:relative;}
-        .donut::after{content:'26\Aราย';white-space:pre;position:absolute;inset:32px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:1.9rem;color:#0f172a;line-height:1.1;}
-        .legend{display:grid;gap:6px;font-size:1rem;color:#334155;}
-        .workflow li,.alerts li,.activity li{list-style:none;padding:8px 0;border-bottom:1px dashed #e2e8f0;display:flex;justify-content:space-between;gap:10px;font-size:1.05rem;} .row-link{text-decoration:none;font-weight:600;} .row-link:hover{text-decoration:underline;}
-        .workflow li:last-child,.alerts li:last-child,.activity li:last-child{border-bottom:none;}
 
         .ward-wrap{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
         .mini-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow);} 
@@ -78,12 +66,8 @@
 
         footer { margin-top:24px; padding:14px; text-align:center; color:#64748b; font-size:.88rem; border-top:1px solid #e2e8f0; background:#fff; }
 
-        @media (max-width: 1200px){
-            .dashboard-layout{grid-template-columns:1fr;}
-            .overview-grid{grid-template-columns:1fr;}
-        }
         @media (max-width: 768px){
-            .main-grid,.stats-row,.ward-wrap{grid-template-columns:1fr;}
+            .main-grid,.ward-wrap{grid-template-columns:1fr;}
             .main-card h3{font-size:1.5rem;} .main-card p{font-size:1.05rem;}
             .section-title{font-size:1.5rem;}
         }
@@ -153,55 +137,7 @@
             </div>
         </section>
 
-        <section>
-            <h2 class="section-title">ภาพรวมสถานการณ์วันนี้ (Overview)</h2>
-            <div class="stats-row">
-                <div class="stat-card"><div class="stat-title">ผู้ป่วยในหอ ทั้งหมด</div><div class="stat-value" style="color:#1d4ed8">26</div><div class="stat-note">ราย</div><a class="inline-link" href="https://docs.google.com/spreadsheets/d/1dc_L7he2jDu64q8OBGbCEnf2gcrJ16nn7-NiwvbOXW4/edit?gid=1002501904#gid=1002501904" target="_blank" rel="noopener noreferrer">เปิดทะเบียนผู้ป่วย</a></div>
-                <div class="stat-card"><div class="stat-title">เตียงว่าง</div><div class="stat-value" style="color:#16a34a">8</div><div class="stat-note">เตียง</div><a class="inline-link" href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer">จัดการเตียง</a></div>
-                <div class="stat-card"><div class="stat-title">รอรับใหม่</div><div class="stat-value" style="color:#f97316">3</div><div class="stat-note">ราย</div><a class="inline-link" href="sft.html">เปิดคัดกรอง SFT</a></div>
-                <div class="stat-card"><div class="stat-title">ส่งตรวจ MRI รอผล</div><div class="stat-value" style="color:#7c3aed">4</div><div class="stat-note">ราย</div><a class="inline-link" href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer">ดูผลตรวจ</a></div>
             </div>
-
-            <div class="overview-grid">
-                <div class="panel">
-                    <h4>ประเภทผู้ป่วย (จำนวน)</h4>
-                    <div class="donut"></div>
-                    <div class="legend">
-                        <div>🟦 Ischemic Stroke 16 (61.5%)</div>
-                        <div>🟥 Hemorrhagic Stroke 6 (23.1%)</div>
-                        <div>🟧 TIA 2 (7.7%)</div>
-                        <div>🟪 Others 2 (7.7%)</div>
-                    </div>
-                </div>
-                <div class="panel">
-                    <h4>เวลาสำคัญเฉลี่ยวันนี้</h4>
-                    <ul class="workflow">
-                        <li><span>Door to CT</span><strong>18 นาที</strong></li>
-                        <li><a class="row-link" href="sft.html">ดูเส้นทาง Fast Track</a><strong>เปิด</strong></li>
-                        <li><span>Door to Needle (IV rtPA)</span><strong>42 นาที</strong></li>
-                        <li><span>Door to Groin (Endovascular)</span><strong>74 นาที</strong></li>
-                    </ul>
-                    <small style="color:#64748b">* อัปเดตล่าสุด 10:30 น.</small>
-                </div>
-                <div class="panel">
-                    <h4>แจ้งเตือนสำคัญ</h4>
-                    <ul class="alerts">
-                        <li><span>ผู้ป่วยรอประเมิน NIHSS</span><a class="row-link" href="sft.html" style="color:#ef4444">เปิดรายการ</a></li>
-                        <li><span>ใกล้ครบกำหนดประเมิน Barthel</span><a class="row-link" href="https://docs.google.com/spreadsheets/d/1FEceUZFfpBzSeHIPbbDbQ2nDwitZdLiBJXzKemVF5gQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer" style="color:#f59e0b">ตรวจสอบ</a></li>
-                        <li><span>รายการนัด/ใกล้หมดอายุ</span><a class="row-link" href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer" style="color:#1d93e8">เปิดติดตาม</a></li>
-                    </ul>
-                </div>
-                <div class="panel">
-                    <h4>กิจกรรมล่าสุด</h4>
-                    <ul class="activity">
-                        <li><span>บันทึกข้อมูลผู้ป่วยใหม่</span><a class="row-link" href="https://docs.google.com/spreadsheets/d/1dc_L7he2jDu64q8OBGbCEnf2gcrJ16nn7-NiwvbOXW4/edit?gid=1002501904#gid=1002501904" target="_blank" rel="noopener noreferrer">บันทึกต่อ</a></li>
-                        <li><span>อัปเดตผลตรวจ MRI</span><a class="row-link" href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer">เปิดระบบ</a></li>
-                        <li><span>รายงาน KPI ประจำเดือน</span><a class="row-link" href="https://docs.google.com/spreadsheets/d/1FEceUZFfpBzSeHIPbbDbQ2nDwitZdLiBJXzKemVF5gQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer">ดูรายงาน</a></li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-    </div>
 
     <h2 class="section-title" style="margin-top:24px;">หัวข้อเพิ่มเติมงาน Ward / IC</h2>
     <div class="ward-wrap">
