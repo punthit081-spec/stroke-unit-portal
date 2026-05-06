@@ -61,7 +61,7 @@
 
         .stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;}
         .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow);}
-        .stat-title{font-size:1.15rem;color:var(--muted);} .stat-value{font-size:2.1rem;font-weight:700;} .stat-note{font-size:1rem;color:#334155;}
+        .stat-title{font-size:1.15rem;color:var(--muted);} .stat-value{font-size:2.1rem;font-weight:700;} .stat-note{font-size:1rem;color:#334155;} .inline-link{display:inline-block;margin-top:8px;font-size:.9rem;color:#1d4ed8;text-decoration:none;font-weight:600;} .inline-link:hover{text-decoration:underline;}
 
         .overview-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;}
         .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow);}
@@ -69,7 +69,7 @@
         .donut{width:170px;height:170px;border-radius:50%;background:conic-gradient(#1d93e8 0 61%, #ef4444 61% 84%, #f59e0b 84% 92%, #8b5cf6 92% 100%);margin:12px auto;position:relative;}
         .donut::after{content:'26\Aราย';white-space:pre;position:absolute;inset:32px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:1.9rem;color:#0f172a;line-height:1.1;}
         .legend{display:grid;gap:6px;font-size:1rem;color:#334155;}
-        .workflow li,.alerts li,.activity li{list-style:none;padding:8px 0;border-bottom:1px dashed #e2e8f0;display:flex;justify-content:space-between;gap:10px;font-size:1.05rem;}
+        .workflow li,.alerts li,.activity li{list-style:none;padding:8px 0;border-bottom:1px dashed #e2e8f0;display:flex;justify-content:space-between;gap:10px;font-size:1.05rem;} .row-link{text-decoration:none;font-weight:600;} .row-link:hover{text-decoration:underline;}
         .workflow li:last-child,.alerts li:last-child,.activity li:last-child{border-bottom:none;}
 
         .ward-wrap{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
@@ -156,10 +156,10 @@
         <section>
             <h2 class="section-title">ภาพรวมสถานการณ์วันนี้ (Overview)</h2>
             <div class="stats-row">
-                <div class="stat-card"><div class="stat-title">ผู้ป่วยในหอ ทั้งหมด</div><div class="stat-value" style="color:#1d4ed8">26</div><div class="stat-note">ราย</div></div>
-                <div class="stat-card"><div class="stat-title">เตียงว่าง</div><div class="stat-value" style="color:#16a34a">8</div><div class="stat-note">เตียง</div></div>
-                <div class="stat-card"><div class="stat-title">รอรับใหม่</div><div class="stat-value" style="color:#f97316">3</div><div class="stat-note">ราย</div></div>
-                <div class="stat-card"><div class="stat-title">ส่งตรวจ MRI รอผล</div><div class="stat-value" style="color:#7c3aed">4</div><div class="stat-note">ราย</div></div>
+                <div class="stat-card"><div class="stat-title">ผู้ป่วยในหอ ทั้งหมด</div><div class="stat-value" style="color:#1d4ed8">26</div><div class="stat-note">ราย</div><a class="inline-link" href="https://docs.google.com/spreadsheets/d/1dc_L7he2jDu64q8OBGbCEnf2gcrJ16nn7-NiwvbOXW4/edit?gid=1002501904#gid=1002501904" target="_blank" rel="noopener noreferrer">เปิดทะเบียนผู้ป่วย</a></div>
+                <div class="stat-card"><div class="stat-title">เตียงว่าง</div><div class="stat-value" style="color:#16a34a">8</div><div class="stat-note">เตียง</div><a class="inline-link" href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer">จัดการเตียง</a></div>
+                <div class="stat-card"><div class="stat-title">รอรับใหม่</div><div class="stat-value" style="color:#f97316">3</div><div class="stat-note">ราย</div><a class="inline-link" href="sft.html">เปิดคัดกรอง SFT</a></div>
+                <div class="stat-card"><div class="stat-title">ส่งตรวจ MRI รอผล</div><div class="stat-value" style="color:#7c3aed">4</div><div class="stat-note">ราย</div><a class="inline-link" href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer">ดูผลตรวจ</a></div>
             </div>
 
             <div class="overview-grid">
@@ -177,6 +177,7 @@
                     <h4>เวลาสำคัญเฉลี่ยวันนี้</h4>
                     <ul class="workflow">
                         <li><span>Door to CT</span><strong>18 นาที</strong></li>
+                        <li><a class="row-link" href="sft.html">ดูเส้นทาง Fast Track</a><strong>เปิด</strong></li>
                         <li><span>Door to Needle (IV rtPA)</span><strong>42 นาที</strong></li>
                         <li><span>Door to Groin (Endovascular)</span><strong>74 นาที</strong></li>
                     </ul>
@@ -185,17 +186,17 @@
                 <div class="panel">
                     <h4>แจ้งเตือนสำคัญ</h4>
                     <ul class="alerts">
-                        <li><span>ผู้ป่วยรอประเมิน NIHSS</span><strong style="color:#ef4444">2 ราย</strong></li>
-                        <li><span>ใกล้ครบกำหนดประเมิน Barthel</span><strong style="color:#f59e0b">3 ราย</strong></li>
-                        <li><span>รายการนัด/ใกล้หมดอายุ</span><strong style="color:#1d93e8">1 ราย</strong></li>
+                        <li><span>ผู้ป่วยรอประเมิน NIHSS</span><a class="row-link" href="sft.html" style="color:#ef4444">เปิดรายการ</a></li>
+                        <li><span>ใกล้ครบกำหนดประเมิน Barthel</span><a class="row-link" href="https://docs.google.com/spreadsheets/d/1FEceUZFfpBzSeHIPbbDbQ2nDwitZdLiBJXzKemVF5gQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer" style="color:#f59e0b">ตรวจสอบ</a></li>
+                        <li><span>รายการนัด/ใกล้หมดอายุ</span><a class="row-link" href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer" style="color:#1d93e8">เปิดติดตาม</a></li>
                     </ul>
                 </div>
                 <div class="panel">
                     <h4>กิจกรรมล่าสุด</h4>
                     <ul class="activity">
-                        <li><span>บันทึกข้อมูลผู้ป่วยใหม่</span><strong>10:15 น.</strong></li>
-                        <li><span>อัปเดตผลตรวจ MRI</span><strong>09:45 น.</strong></li>
-                        <li><span>รายงาน KPI ประจำเดือน</span><strong>09:00 น.</strong></li>
+                        <li><span>บันทึกข้อมูลผู้ป่วยใหม่</span><a class="row-link" href="https://docs.google.com/spreadsheets/d/1dc_L7he2jDu64q8OBGbCEnf2gcrJ16nn7-NiwvbOXW4/edit?gid=1002501904#gid=1002501904" target="_blank" rel="noopener noreferrer">บันทึกต่อ</a></li>
+                        <li><span>อัปเดตผลตรวจ MRI</span><a class="row-link" href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer">เปิดระบบ</a></li>
+                        <li><span>รายงาน KPI ประจำเดือน</span><a class="row-link" href="https://docs.google.com/spreadsheets/d/1FEceUZFfpBzSeHIPbbDbQ2nDwitZdLiBJXzKemVF5gQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer">ดูรายงาน</a></li>
                     </ul>
                 </div>
             </div>
