@@ -9,6 +9,8 @@ const port = process.env.PORT || 3000; // ใช้ค่าที่ Render ก
 const SESSION_COOKIE = 'stroke_portal_sid';
 const SESSION_TTL_MS = 60 * 60 * 1000; // 1 ชั่วโมง
 const sessions = new Map();
+const orders = [];
+const shareTokens = new Map();
 
 app.set('trust proxy', 1);
 app.use(express.json());
@@ -109,6 +111,14 @@ app.get('/sft.html', requireAuth, (req, res) => {
     return res.sendFile(path.join(__dirname, 'sft.html'));
 });
 
+app.get('/order.html', requireAuth, (req, res) => {
+    return res.sendFile(path.join(__dirname, 'order.html'));
+});
+
+app.get('/order-view.html', (req, res) => {
+    return res.sendFile(path.join(__dirname, 'order-view.html'));
+});
+
 
 app.get('/api/session', (req, res) => {
     const sessionData = getSessionFromRequest(req);
@@ -152,6 +162,60 @@ app.post('/api/logout', (req, res) => {
 
     clearSessionCookie(res);
     return res.json({ success: true });
+});
+
+app.get('/api/orders', (req, res) => {
+    return res.json({ orders });
+});
+
+app.post('/api/orders', requireAuth, (req, res) => {
+    const { patientName, bed, orderType, note, priority } = req.body;
+    if (!patientName || !orderType) {
+        return res.status(400).json({ success: false, message: 'กรอกชื่อผู้ป่วยและประเภทออเดอร์' });
+    }
+
+    const item = {
+        id: crypto.randomUUID(),
+        patientName,
+        bed: bed || '-',
+        orderType,
+        note: note || '-',
+        priority: priority || 'normal',
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: req.user.username
+    };
+    orders.unshift(item);
+    return res.json({ success: true, order: item });
+});
+
+app.patch('/api/orders/:id/status', requireAuth, (req, res) => {
+    const { status } = req.body;
+    const order = orders.find((x) => x.id === req.params.id);
+    if (!order) return res.status(404).json({ success: false, message: 'ไม่พบรายการ' });
+    if (!['pending', 'in_progress', 'done'].includes(status)) {
+        return res.status(400).json({ success: false, message: 'สถานะไม่ถูกต้อง' });
+    }
+    order.status = status;
+    order.updatedAt = new Date().toISOString();
+    return res.json({ success: true, order });
+});
+
+app.post('/api/orders/share', requireAuth, (req, res) => {
+    const token = crypto.randomBytes(18).toString('base64url');
+    const expiresAt = Date.now() + (24 * 60 * 60 * 1000);
+    shareTokens.set(token, { createdBy: req.user.username, expiresAt });
+    return res.json({ success: true, token, shareUrl: `/order-view.html?token=${token}`, expiresAt });
+});
+
+app.get('/api/orders/shared/:token', (req, res) => {
+    const share = shareTokens.get(req.params.token);
+    if (!share || share.expiresAt < Date.now()) {
+        shareTokens.delete(req.params.token);
+        return res.status(401).json({ success: false, message: 'ลิงก์หมดอายุหรือไม่ถูกต้อง' });
+    }
+    return res.json({ success: true, orders, expiresAt: share.expiresAt });
 });
 
 app.listen(port, () => {
