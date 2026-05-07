@@ -35,10 +35,17 @@ async function saveTimeNote(orderId,time){
 }
 function cssSafe(v){return v.replace(/[^a-zA-Z0-9]/g,'_');}
 function isDtxOrder(orderType){return (orderType||'').trim().toUpperCase()==='DTX';}
+function normalizeTimes(rawTimes){
+  if(Array.isArray(rawTimes)) return rawTimes.map((t)=>String(t).trim()).filter(Boolean);
+  if(typeof rawTimes==='string') return rawTimes.split(',').map((t)=>t.trim()).filter(Boolean);
+  return [];
+}
 function renderChecks(o){
-  return o.scheduleTimes.map(t=>{
+  const scheduleTimes=normalizeTimes(o.scheduleTimes);
+  const completedTimes=Array.isArray(o.completedTimes)?o.completedTimes:[];
+  return scheduleTimes.map(t=>{
     const safe=cssSafe(t);
-    const checked=o.completedTimes.includes(t);
+    const checked=completedTimes.includes(t);
     const saved=(o.completionNotes&&o.completionNotes[t])?o.completionNotes[t]:'';
     return `<label style='display:flex;flex-direction:column;align-items:flex-start;gap:6px'><span><input type='checkbox' ${checked?'checked':''} ${o.status==='cancelled'?'disabled':''} onchange="toggleTime('${o.id}','${t}')"> ${t}</span><input id='note-${o.id}-${safe}' placeholder='ผล/ค่า เช่น 123 mg%' value='${saved}' ${o.status==='cancelled'?'disabled':''} onblur="saveTimeNote('${o.id}','${t}')" style='width:180px'></label>`;
   }).join('');
