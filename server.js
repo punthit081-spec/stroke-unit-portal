@@ -174,6 +174,7 @@ app.post('/api/orders', requireAuth, (req, res) => {
             orderDate,
             scheduleTimes: entry.scheduleTimes,
             completedTimes: [],
+            completionNotes: {},
             status: 'pending',
             createdAt,
             updatedAt: createdAt,
@@ -218,7 +219,7 @@ app.get('/api/orders/shared/:token', (req, res) => {
     return res.json({ success: true, orders: filterOrdersForPeriod(share.date, share.shift), expiresAt: share.expiresAt, date: share.date, shift: share.shift });
 });
 
-app.patch('/api/orders/shared/:token/:id/times/:time/complete', (req, res) => {
+app.patch('/api/orders/shared/:token/:id/times/:time/complete', express.json(), (req, res) => {
     const share = shareTokens.get(req.params.token);
     if (!share || share.expiresAt < Date.now()) {
         shareTokens.delete(req.params.token);
@@ -234,11 +235,16 @@ app.patch('/api/orders/shared/:token/:id/times/:time/complete', (req, res) => {
         return res.status(400).json({ success: false, message: 'ไม่พบเวลาที่ระบุใน order นี้' });
     }
 
+    const noteText = String(req.body?.note || '').trim();
+    order.completionNotes = order.completionNotes || {};
+
     const hasTime = order.completedTimes.includes(targetTime);
     if (hasTime) {
         order.completedTimes = order.completedTimes.filter((x) => x !== targetTime);
+        delete order.completionNotes[targetTime];
     } else {
         order.completedTimes.push(targetTime);
+        if (noteText) order.completionNotes[targetTime] = noteText;
     }
 
     if (order.completedTimes.length === order.scheduleTimes.length) {
@@ -248,6 +254,31 @@ app.patch('/api/orders/shared/:token/:id/times/:time/complete', (req, res) => {
     } else if (order.status !== 'cancelled') {
         order.status = 'pending';
     }
+
+    order.updatedAt = new Date().toISOString();
+    return res.json({ success: true, order });
+});
+
+
+app.patch('/api/orders/shared/:token/:id/times/:time/note', express.json(), (req, res) => {
+    const share = shareTokens.get(req.params.token);
+    if (!share || share.expiresAt < Date.now()) {
+        shareTokens.delete(req.params.token);
+        return res.status(401).json({ success: false, message: 'ลิงก์หมดอายุหรือไม่ถูกต้อง' });
+    }
+
+    const order = orders.find((x) => x.id === req.params.id && x.orderDate === share.date && x.shift === share.shift);
+    if (!order) return res.status(404).json({ success: false, message: 'ไม่พบรายการ' });
+
+    const targetTime = decodeURIComponent(req.params.time);
+    if (!order.scheduleTimes.includes(targetTime)) {
+        return res.status(400).json({ success: false, message: 'ไม่พบเวลาที่ระบุใน order นี้' });
+    }
+
+    order.completionNotes = order.completionNotes || {};
+    const noteText = String(req.body?.note || '').trim();
+    if (noteText) order.completionNotes[targetTime] = noteText;
+    else delete order.completionNotes[targetTime];
 
     order.updatedAt = new Date().toISOString();
     return res.json({ success: true, order });

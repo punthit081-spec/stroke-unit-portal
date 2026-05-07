@@ -20,9 +20,18 @@ input[type="checkbox"]{width:22px;height:22px;accent-color:#2563eb;cursor:pointe
 const token = new URLSearchParams(location.search).get('token');
 function shiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
 async function toggleTime(orderId,time){
-  const r=await fetch(`/api/orders/shared/${token}/${orderId}/times/${encodeURIComponent(time)}/complete`,{method:'PATCH'});
+  const noteInput=document.getElementById(`note-${orderId}-${cssSafe(time)}`);
+  const note=noteInput?noteInput.value:'';
+  const r=await fetch(`/api/orders/shared/${token}/${orderId}/times/${encodeURIComponent(time)}/complete`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({note})});
   if(!r.ok){alert('อัปเดตไม่สำเร็จ');return;} load();
 }
+async function saveTimeNote(orderId,time){
+  const noteInput=document.getElementById(`note-${orderId}-${cssSafe(time)}`);
+  const note=noteInput?noteInput.value:'';
+  const r=await fetch(`/api/orders/shared/${token}/${orderId}/times/${encodeURIComponent(time)}/note`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({note})});
+  if(!r.ok){alert('บันทึกค่าไม่สำเร็จ');}
+}
+function cssSafe(v){return v.replace(/[^a-zA-Z0-9]/g,'_');}
 async function load(){
   const r=await fetch(`/api/orders/shared/${token}`);
   if(!r.ok){document.body.innerHTML='<h2 style="padding:20px">ลิงก์ไม่ถูกต้องหรือหมดอายุ</h2>';return;}
@@ -37,7 +46,7 @@ async function load(){
   grouped.forEach((g)=>{
     g.items.forEach((o,index)=>{
       const tr=document.createElement('tr');
-      const checks=o.scheduleTimes.map(t=>`<label><input type='checkbox' ${o.completedTimes.includes(t)?'checked':''} ${o.status==='cancelled'?'disabled':''} onchange="toggleTime('${o.id}','${t}')"> ${t}</label>`).join('');
+      const checks=o.scheduleTimes.map(t=>{const safe=cssSafe(t); const checked=o.completedTimes.includes(t); const saved=(o.completionNotes&&o.completionNotes[t])?o.completionNotes[t]:''; return `<label style='display:flex;flex-direction:column;align-items:flex-start;gap:6px'><span><input type='checkbox' ${checked?'checked':''} ${o.status==='cancelled'?'disabled':''} onchange="toggleTime('${o.id}','${t}')"> ${t}</span><input id='note-${o.id}-${safe}' placeholder='ผล/ค่า เช่น 123 mg%' value='${saved}' ${o.status==='cancelled'?'disabled':''} onblur="saveTimeNote('${o.id}','${t}')" style='width:180px'></label>`;}).join('');
       const patientCell=index===0?`<td rowspan='${g.items.length}'><strong>${g.patientName}</strong><br><small>เตียง ${g.bed}</small><br><small>${g.items.length} รายการ</small></td>`:'';
       tr.innerHTML=`${patientCell}<td><strong>${o.orderType}</strong><br><small>${o.note||'-'}</small></td><td>${checks||'-'}</td><td><span class='tag ${o.status}'>${o.status}</span></td>`;
       rows.appendChild(tr);
