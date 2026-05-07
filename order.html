@@ -19,7 +19,6 @@
     input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;transition:.15s border-color,.15s box-shadow}
     input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
     textarea{min-height:76px;resize:vertical}
-    #orderItems{min-height:120px}
     .hint{font-size:.82rem;color:var(--muted);line-height:1.5;white-space:pre-line;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:8px}
     .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
     .btn{padding:10px 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-weight:600}
@@ -27,6 +26,11 @@
     .btn-soft{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe}
     .btn-neutral{background:#f1f5f9;color:#0f172a;border-color:#cbd5e1}
     #share{margin-top:10px;color:#0f766e;word-break:break-all}
+    .order-lines{grid-column:span 3;border:1px solid #dbe4ff;border-radius:12px;padding:10px;background:#f8faff}
+    .line-head,.line-row{display:grid;grid-template-columns:2.4fr 1.6fr 1.6fr auto;gap:8px;align-items:center}
+    .line-head{font-size:.82rem;font-weight:700;color:#334155;padding:0 4px 6px}
+    .line-row{margin-bottom:8px}
+    .line-row button{padding:8px 10px}
     .table-wrap{overflow-x:auto}
     table{width:100%;border-collapse:collapse;background:#fff}
     th,td{padding:12px 10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
@@ -54,10 +58,13 @@
       <div class="field"><label for="patientName">ชื่อผู้ป่วย</label><input id="patientName" placeholder="เช่น พันบัตร" /></div>
       <div class="field"><label for="bed">เตียง/ห้อง</label><input id="bed" placeholder="เช่น 20" /></div>
       <div class="field"><label for="priority">ความเร่งด่วน</label><select id="priority"><option value="normal">ปกติ</option><option value="urgent">ด่วน</option></select></div>
-      <div class="field" style="grid-column:span 2"><label for="orderItems">รายการ Order (1 บรรทัด = 1 รายการ)</label><textarea id="orderItems" placeholder="DTX | 10:00,15:00
-CBC,BUN,Cr,E-lyte | 06:00
-retained foley cath | stat"></textarea><div class="hint">รูปแบบ: ประเภทออเดอร์ | เวลา(คั่นด้วย , ) | หมายเหตุย่อย(ไม่บังคับ)</div></div>
       <div class="field"><label for="note">หมายเหตุรวม (ไม่บังคับ)</label><textarea id="note" placeholder="เช่น keep BP &lt; 180/100"></textarea></div>
+      <div class="order-lines">
+        <div class="line-head"><div>ประเภทออเดอร์</div><div>เวลา (คั่นด้วย ,)</div><div>หมายเหตุย่อย</div><div></div></div>
+        <div id="orderLineRows"></div>
+        <button class="btn btn-soft" type="button" onclick="addOrderLine()">+ เพิ่มรายการ</button>
+        <div class="hint">ตัวอย่าง: DTX | 10:00,15:00 หรือ CBC,BUN,Cr,E-lyte | 06:00</div>
+      </div>
     </div>
     <div class="actions">
       <button class="btn btn-primary" onclick="createOrder()">บันทึก Order</button>
@@ -80,23 +87,37 @@ async function loadOrders(){
 }
 async function createOrder(){
   const items=parseOrderItems();
-  if(items.length===0){alert('กรุณาใส่รายการ order อย่างน้อย 1 บรรทัด');return;}
+  if(items.length===0){alert('กรุณาใส่ประเภทออเดอร์อย่างน้อย 1 รายการ');return;}
   const body={patientName:patientName.value,bed:bed.value,note:note.value,priority:priority.value,orderDate:orderDate.value,shift:shift.value,orderItems:items};
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const payload=await r.json();
   if(!r.ok){alert(payload.message||'บันทึกไม่สำเร็จ');return;}
-  patientName.value='';bed.value='';orderItems.value='';note.value='';
+  patientName.value='';bed.value='';note.value='';
+  orderLineRows.innerHTML=''; addOrderLine();
   loadOrders();
 }
+function addOrderLine(orderType='',times='',lineNote=''){
+  const row=document.createElement('div');
+  row.className='line-row';
+  row.innerHTML=`<input class='line-order' placeholder='เช่น DTX' value='${orderType}'>
+  <input class='line-times' placeholder='เช่น 10:00,15:00 หรือ stat' value='${times}'>
+  <input class='line-note' placeholder='หมายเหตุย่อย' value='${lineNote}'>
+  <button class='btn btn-neutral' type='button'>ลบ</button>`;
+  row.querySelector('button').onclick=()=>{row.remove(); if(!orderLineRows.children.length) addOrderLine();};
+  orderLineRows.appendChild(row);
+}
 function parseOrderItems(){
-  return orderItems.value.split('\n').map((line)=>line.trim()).filter(Boolean).map((line)=>{
-    const [orderTypeRaw,timesRaw,noteRaw]=line.split('|').map((x)=>x?x.trim():'');
-    const scheduleTimes=(timesRaw||'').split(',').map((x)=>x.trim()).filter(Boolean);
-    return {orderType:orderTypeRaw,scheduleTimes,lineNote:noteRaw||''};
+  return [...document.querySelectorAll('#orderLineRows .line-row')].map((row)=>{
+    const orderTypeRaw=row.querySelector('.line-order').value.trim();
+    const timesRaw=row.querySelector('.line-times').value.trim();
+    const noteRaw=row.querySelector('.line-note').value.trim();
+    const scheduleTimes=timesRaw.split(',').map((x)=>x.trim()).filter(Boolean);
+    return {orderType:orderTypeRaw,scheduleTimes,lineNote:noteRaw};
   }).filter((x)=>x.orderType);
 }
 async function updateStatus(id,status){await fetch(`/api/orders/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})}); loadOrders();}
 async function createShareLink(){const r=await fetch('/api/orders/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:orderDate.value,shift:shift.value})}); const d=await r.json(); if(!r.ok){alert(d.message||'สร้างลิงก์ไม่สำเร็จ');return;} const full=location.origin+d.shareUrl; share.innerHTML=`ลิงก์สำหรับวันที่ ${d.date} เวร${toShiftLabel(d.shift)}: <a href='${full}' target='_blank'>${full}</a>`;}
+addOrderLine();
 loadOrders(); setInterval(loadOrders,10000);
 </script>
 </body>
