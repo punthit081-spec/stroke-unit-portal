@@ -53,8 +53,10 @@ async function load(){
     acc[key].items.push(o);
     return acc;
   },{})).sort((a,b)=>{
-    const bedA=parseInt(String(a.bed).match(/\d+/)?.[0]||'9999',10);
-    const bedB=parseInt(String(b.bed).match(/\d+/)?.[0]||'9999',10);
+    const matchA=String(a.bed).match(/\d+/);
+    const matchB=String(b.bed).match(/\d+/);
+    const bedA=parseInt(matchA?matchA[0]:'9999',10);
+    const bedB=parseInt(matchB?matchB[0]:'9999',10);
     return bedA-bedB;
   });
 
@@ -74,16 +76,9 @@ async function load(){
       tr.innerHTML=`${patientCell}<td>${regularOrderCell}</td><td>${regularCheckCell}</td><td>${dtxOrderCell}</td><td>${dtxCheckCell}</td><td><span class='tag ${o.status}'>${o.status}</span></td>`;
       rowsEl.appendChild(tr);
     });
-
-    dtxItems.forEach((o)=>{
-      const tr=document.createElement('tr');
-      const checks=renderChecks(o);
-      tr.innerHTML=`<td><strong>${g.patientName}</strong></td><td>${g.bed}</td><td><strong>${o.orderType}</strong><br><small>${o.note||'-'}</small></td><td>${checks||'-'}</td><td><span class='tag ${o.status}'>${o.status}</span></td>`;
-      dtxRows.appendChild(tr);
-    });
   });
 
   if(!rowsEl.children.length){rowsEl.innerHTML="<tr><td colspan='6' style='text-align:center;color:#64748b'>ไม่มี order ในเวรนี้</td></tr>";}
 }
-load().catch((err)=>{console.error(err); rowsEl.innerHTML="<tr><td colspan='6' style='color:#dc2626'>โหลดข้อมูลไม่สำเร็จ</td></tr>";}); setInterval(load,10000);
+load().catch((err)=>{console.error(err); rowsEl.innerHTML="<tr><td colspan='6' style='color:#dc2626'>โหลดข้อมูลไม่สำเร็จ</td></tr>";}); setInterval(()=>{load().catch((err)=>console.error(err));},10000);
 </script></body></html>
