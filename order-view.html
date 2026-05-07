@@ -18,6 +18,8 @@ input[type="checkbox"]{width:22px;height:22px;accent-color:#2563eb;cursor:pointe
 <body><div class='wrap'><div class='top'><h1>Member Order Dashboard</h1><div id='period' class='period'></div></div><div class='card'><table><thead><tr><th>ข้อมูลผู้ป่วย</th><th>Order</th><th>Checklist เวลา</th><th>Order DTX</th><th>Checklist DTX</th><th>สถานะ</th></tr></thead><tbody id='rows'></tbody></table></div></div>
 <script>
 const token = new URLSearchParams(location.search).get('token');
+const periodEl = document.getElementById('period');
+const rowsEl = document.getElementById('rows');
 function shiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
 async function toggleTime(orderId,time){
   const noteInput=document.getElementById(`note-${orderId}-${cssSafe(time)}`);
@@ -44,7 +46,7 @@ function renderChecks(o){
 async function load(){
   const r=await fetch(`/api/orders/shared/${token}`);
   if(!r.ok){document.body.innerHTML='<h2 style="padding:20px">ลิงก์ไม่ถูกต้องหรือหมดอายุ</h2>';return;}
-  const d=await r.json(); period.textContent=`วันที่ ${d.date} | เวร${shiftLabel(d.shift)}`; rows.innerHTML=''; dtxRows.innerHTML='';
+  const d=await r.json(); periodEl.textContent=`วันที่ ${d.date} | เวร${shiftLabel(d.shift)}`; rowsEl.innerHTML='';
   const grouped=Object.values(d.orders.reduce((acc,o)=>{
     const key=`${o.patientName}__${o.bed}`;
     if(!acc[key]) acc[key]={patientName:o.patientName,bed:o.bed,items:[]};
@@ -70,7 +72,7 @@ async function load(){
       const dtxOrderCell=isDtx?`<strong>${o.orderType}</strong><br><small>${o.note||'-'}</small>`:'-';
       const dtxCheckCell=isDtx?(checks||'-'):'-';
       tr.innerHTML=`${patientCell}<td>${regularOrderCell}</td><td>${regularCheckCell}</td><td>${dtxOrderCell}</td><td>${dtxCheckCell}</td><td><span class='tag ${o.status}'>${o.status}</span></td>`;
-      rows.appendChild(tr);
+      rowsEl.appendChild(tr);
     });
 
     dtxItems.forEach((o)=>{
@@ -81,7 +83,7 @@ async function load(){
     });
   });
 
-  if(!rows.children.length){rows.innerHTML="<tr><td colspan='6' style='text-align:center;color:#64748b'>ไม่มี order ในเวรนี้</td></tr>";}
+  if(!rowsEl.children.length){rowsEl.innerHTML="<tr><td colspan='6' style='text-align:center;color:#64748b'>ไม่มี order ในเวรนี้</td></tr>";}
 }
-load(); setInterval(load,10000);
+load().catch((err)=>{console.error(err); rowsEl.innerHTML="<tr><td colspan='6' style='color:#dc2626'>โหลดข้อมูลไม่สำเร็จ</td></tr>";}); setInterval(load,10000);
 </script></body></html>
