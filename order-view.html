@@ -7,7 +7,8 @@ body{font-family:Prompt,sans-serif;margin:0;background:linear-gradient(180deg,#e
 .wrap{max-width:1100px;margin:18px auto;padding:0 16px}
 .top{background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 8px 20px rgba(15,23,42,.06)}
 h1{margin:0 0 6px 0;font-size:1.45rem;color:#1d4ed8}.period{font-weight:600;color:#334155}
-.card{background:#fff;padding:12px;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 8px 20px rgba(15,23,42,.05);overflow-x:auto}
+.section-title{margin:4px 0 10px 0;font-size:1.1rem;color:#0f172a}
+.card{background:#fff;padding:12px;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 8px 20px rgba(15,23,42,.05);overflow-x:auto;margin-bottom:12px}
 table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #e2e8f0;vertical-align:top}th{background:#f8fafc;text-align:left}
 .tag{padding:3px 8px;border-radius:999px;font-size:.78rem;font-weight:700}.pending{background:#fef3c7}.in_progress{background:#dbeafe}.done{background:#dcfce7}.cancelled{background:#dc2626;color:#fff}
 label{display:inline-flex;align-items:center;gap:8px;margin:2px 10px 4px 0;padding:4px 8px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc}
@@ -60,7 +61,10 @@ async function load(){
   });
 
   grouped.forEach((g)=>{
-    g.items.forEach((o,index)=>{
+    const regularItems=g.items.filter(o=>!isDtxOrder(o.orderType));
+    const dtxItems=g.items.filter(o=>isDtxOrder(o.orderType));
+
+    regularItems.forEach((o,index)=>{
       const tr=document.createElement('tr');
       const checks=renderChecks(o);
       const patientCell=index===0?`<td rowspan='${g.items.length}'><strong>${g.patientName}</strong><br><small>เตียง ${g.bed}</small><br><small>${g.items.length} รายการ</small></td>`:'';
