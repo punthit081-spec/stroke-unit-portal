@@ -15,7 +15,7 @@ input[type="checkbox"]{width:22px;height:22px;accent-color:#2563eb;cursor:pointe
 
 </style>
 </head>
-<body><div class='wrap'><div class='top'><h1>Member Order Dashboard</h1><div id='period' class='period'></div></div><div class='card'><table><thead><tr><th>ข้อมูลผู้ป่วย</th><th>Order</th><th>Checklist เวลา</th><th>สถานะ</th></tr></thead><tbody id='rows'></tbody></table></div></div>
+<body><div class='wrap'><div class='top'><h1>Member Order Dashboard</h1><div id='period' class='period'></div></div><div class='card'><table><thead><tr><th>ข้อมูลผู้ป่วย</th><th>Order</th><th>Checklist เวลา</th><th>Order DTX</th><th>Checklist DTX</th><th>สถานะ</th></tr></thead><tbody id='rows'></tbody></table></div></div>
 <script>
 const token = new URLSearchParams(location.search).get('token');
 function shiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
@@ -32,6 +32,7 @@ async function saveTimeNote(orderId,time){
   if(!r.ok){alert('บันทึกค่าไม่สำเร็จ');}
 }
 function cssSafe(v){return v.replace(/[^a-zA-Z0-9]/g,'_');}
+function isDtxOrder(orderType){return (orderType||'').trim().toUpperCase()==='DTX';}
 async function load(){
   const r=await fetch(`/api/orders/shared/${token}`);
   if(!r.ok){document.body.innerHTML='<h2 style="padding:20px">ลิงก์ไม่ถูกต้องหรือหมดอายุ</h2>';return;}
@@ -48,7 +49,12 @@ async function load(){
       const tr=document.createElement('tr');
       const checks=o.scheduleTimes.map(t=>{const safe=cssSafe(t); const checked=o.completedTimes.includes(t); const saved=(o.completionNotes&&o.completionNotes[t])?o.completionNotes[t]:''; return `<label style='display:flex;flex-direction:column;align-items:flex-start;gap:6px'><span><input type='checkbox' ${checked?'checked':''} ${o.status==='cancelled'?'disabled':''} onchange="toggleTime('${o.id}','${t}')"> ${t}</span><input id='note-${o.id}-${safe}' placeholder='ผล/ค่า เช่น 123 mg%' value='${saved}' ${o.status==='cancelled'?'disabled':''} onblur="saveTimeNote('${o.id}','${t}')" style='width:180px'></label>`;}).join('');
       const patientCell=index===0?`<td rowspan='${g.items.length}'><strong>${g.patientName}</strong><br><small>เตียง ${g.bed}</small><br><small>${g.items.length} รายการ</small></td>`:'';
-      tr.innerHTML=`${patientCell}<td><strong>${o.orderType}</strong><br><small>${o.note||'-'}</small></td><td>${checks||'-'}</td><td><span class='tag ${o.status}'>${o.status}</span></td>`;
+      const isDtx=isDtxOrder(o.orderType);
+      const regularOrderCell=isDtx?'-':`<strong>${o.orderType}</strong><br><small>${o.note||'-'}</small>`;
+      const regularCheckCell=isDtx?'-':(checks||'-');
+      const dtxOrderCell=isDtx?`<strong>${o.orderType}</strong><br><small>${o.note||'-'}</small>`:'-';
+      const dtxCheckCell=isDtx?(checks||'-'):'-';
+      tr.innerHTML=`${patientCell}<td>${regularOrderCell}</td><td>${regularCheckCell}</td><td>${dtxOrderCell}</td><td>${dtxCheckCell}</td><td><span class='tag ${o.status}'>${o.status}</span></td>`;
       rows.appendChild(tr);
     });
   });
