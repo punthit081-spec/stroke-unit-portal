@@ -134,35 +134,57 @@ app.get('/api/orders', (req, res) => {
 });
 
 app.post('/api/orders', requireAuth, (req, res) => {
-    const { patientName, bed, orderType, note, priority, shift, orderDate, scheduleTimes } = req.body;
-    if (!patientName || !orderType || !orderDate || !isValidShift(shift)) {
-        return res.status(400).json({ success: false, message: 'กรอกชื่อผู้ป่วย, ประเภทออเดอร์, วันที่ และเวร ให้ครบ' });
-    }
-    const normalizedTimes = Array.isArray(scheduleTimes)
-        ? scheduleTimes.map((x) => String(x).trim()).filter(Boolean)
-        : [];
-    if (normalizedTimes.length === 0) {
-        return res.status(400).json({ success: false, message: 'ต้องระบุเวลาในการทำ order อย่างน้อย 1 เวลา' });
+    const { patientName, bed, orderType, note, priority, shift, orderDate, scheduleTimes, orderItems } = req.body;
+    if (!patientName || !orderDate || !isValidShift(shift)) {
+        return res.status(400).json({ success: false, message: 'กรอกชื่อผู้ป่วย, วันที่ และเวร ให้ครบ' });
     }
 
-    const item = {
-        id: crypto.randomUUID(),
-        patientName,
-        bed: bed || '-',
-        orderType,
-        note: note || '-',
-        priority: priority || 'normal',
-        shift,
-        orderDate,
-        scheduleTimes: normalizedTimes,
-        completedTimes: [],
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        createdBy: req.user.username
-    };
-    orders.unshift(item);
-    return res.json({ success: true, order: item });
+    let normalizedItems = [];
+    if (Array.isArray(orderItems) && orderItems.length > 0) {
+        normalizedItems = orderItems
+            .map((x) => ({
+                orderType: String(x.orderType || '').trim(),
+                scheduleTimes: Array.isArray(x.scheduleTimes) ? x.scheduleTimes.map((t) => String(t).trim()).filter(Boolean) : [],
+                lineNote: String(x.lineNote || '').trim()
+            }))
+            .filter((x) => x.orderType);
+    } else if (orderType) {
+        normalizedItems = [{
+            orderType: String(orderType).trim(),
+            scheduleTimes: Array.isArray(scheduleTimes) ? scheduleTimes.map((t) => String(t).trim()).filter(Boolean) : [],
+            lineNote: ''
+        }];
+    }
+
+    if (normalizedItems.length === 0) {
+        return res.status(400).json({ success: false, message: 'ต้องมีรายการ order อย่างน้อย 1 รายการ' });
+    }
+
+    const createdAt = new Date().toISOString();
+    const createdOrders = normalizedItems.map((entry) => {
+        const combinedNote = [entry.lineNote, note].filter(Boolean).join(' | ') || '-';
+        const item = {
+            id: crypto.randomUUID(),
+            patientName,
+            bed: bed || '-',
+            orderType: entry.orderType,
+            note: combinedNote,
+            priority: priority || 'normal',
+            shift,
+            orderDate,
+            scheduleTimes: entry.scheduleTimes,
+            completedTimes: [],
+            completionNotes: {},
+            status: 'pending',
+            createdAt,
+            updatedAt: createdAt,
+            createdBy: req.user.username
+        };
+        orders.unshift(item);
+        return item;
+    });
+
+    return res.json({ success: true, orders: createdOrders });
 });
 
 app.patch('/api/orders/:id/status', requireAuth, (req, res) => {
@@ -197,7 +219,7 @@ app.get('/api/orders/shared/:token', (req, res) => {
     return res.json({ success: true, orders: filterOrdersForPeriod(share.date, share.shift), expiresAt: share.expiresAt, date: share.date, shift: share.shift });
 });
 
-app.patch('/api/orders/shared/:token/:id/times/:time/complete', (req, res) => {
+app.patch('/api/orders/shared/:token/:id/times/:time/complete', express.json(), (req, res) => {
     const share = shareTokens.get(req.params.token);
     if (!share || share.expiresAt < Date.now()) {
         shareTokens.delete(req.params.token);
@@ -213,11 +235,16 @@ app.patch('/api/orders/shared/:token/:id/times/:time/complete', (req, res) => {
         return res.status(400).json({ success: false, message: 'ไม่พบเวลาที่ระบุใน order นี้' });
     }
 
+    const noteText = String(req.body?.note || '').trim();
+    order.completionNotes = order.completionNotes || {};
+
     const hasTime = order.completedTimes.includes(targetTime);
     if (hasTime) {
         order.completedTimes = order.completedTimes.filter((x) => x !== targetTime);
+        delete order.completionNotes[targetTime];
     } else {
         order.completedTimes.push(targetTime);
+        if (noteText) order.completionNotes[targetTime] = noteText;
     }
 
     if (order.completedTimes.length === order.scheduleTimes.length) {
@@ -227,6 +254,31 @@ app.patch('/api/orders/shared/:token/:id/times/:time/complete', (req, res) => {
     } else if (order.status !== 'cancelled') {
         order.status = 'pending';
     }
+
+    order.updatedAt = new Date().toISOString();
+    return res.json({ success: true, order });
+});
+
+
+app.patch('/api/orders/shared/:token/:id/times/:time/note', express.json(), (req, res) => {
+    const share = shareTokens.get(req.params.token);
+    if (!share || share.expiresAt < Date.now()) {
+        shareTokens.delete(req.params.token);
+        return res.status(401).json({ success: false, message: 'ลิงก์หมดอายุหรือไม่ถูกต้อง' });
+    }
+
+    const order = orders.find((x) => x.id === req.params.id && x.orderDate === share.date && x.shift === share.shift);
+    if (!order) return res.status(404).json({ success: false, message: 'ไม่พบรายการ' });
+
+    const targetTime = decodeURIComponent(req.params.time);
+    if (!order.scheduleTimes.includes(targetTime)) {
+        return res.status(400).json({ success: false, message: 'ไม่พบเวลาที่ระบุใน order นี้' });
+    }
+
+    order.completionNotes = order.completionNotes || {};
+    const noteText = String(req.body?.note || '').trim();
+    if (noteText) order.completionNotes[targetTime] = noteText;
+    else delete order.completionNotes[targetTime];
 
     order.updatedAt = new Date().toISOString();
     return res.json({ success: true, order });

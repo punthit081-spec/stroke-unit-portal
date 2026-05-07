@@ -5,42 +5,75 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Order Dashboard</title>
   <style>
-    body{font-family:Prompt,system-ui,sans-serif;background:#f5f7fb;margin:0;color:#1f2937}.wrap{max-width:1200px;margin:20px auto;padding:0 16px}
-    .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:14px}
-    input,select,textarea,button{padding:10px;border-radius:8px;border:1px solid #d1d5db;font:inherit}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-    table{width:100%;border-collapse:collapse} th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
-    .pending{background:#fef3c7}.in_progress{background:#dbeafe}.done{background:#dcfce7}.cancelled{background:#dc2626;color:#fff}.pill{padding:4px 8px;border-radius:999px;font-size:.8rem;font-weight:700}
-    @media(max-width:768px){.grid{grid-template-columns:1fr}}
+    :root{--bg:#eef2ff;--card:#ffffff;--line:#dbe4ff;--text:#0f172a;--muted:#475569;--pri:#2563eb;--pri-dark:#1d4ed8}
+    *{box-sizing:border-box}
+    body{font-family:Prompt,system-ui,sans-serif;background:linear-gradient(160deg,#eef2ff,#f8fafc 60%);margin:0;color:var(--text)}
+    .wrap{max-width:1220px;margin:22px auto;padding:0 16px}
+    .title{margin:0 0 14px;font-size:2.1rem;color:#0b2a58}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 10px 26px rgba(30,64,175,.08)}
+    .card h3{margin:0 0 14px;font-size:1.8rem;color:#0b2a58}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:.9rem;font-weight:600;color:#334155}
+    input,select,textarea,button{font:inherit}
+    input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;transition:.15s border-color,.15s box-shadow}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+    textarea{min-height:76px;resize:vertical}
+    .hint{font-size:.82rem;color:var(--muted);line-height:1.5;white-space:pre-line;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:8px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .btn{padding:10px 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-weight:600}
+    .btn-primary{background:linear-gradient(135deg,var(--pri),var(--pri-dark));color:#fff}
+    .btn-soft{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe}
+    .btn-neutral{background:#f1f5f9;color:#0f172a;border-color:#cbd5e1}
+    #share{margin-top:10px;color:#0f766e;word-break:break-all}
+    .order-lines{grid-column:span 3;border:1px solid #dbe4ff;border-radius:12px;padding:10px;background:#f8faff}
+    .line-head,.line-row{display:grid;grid-template-columns:2.4fr 1.6fr 1.6fr auto;gap:8px;align-items:center}
+    .line-head{font-size:.82rem;font-weight:700;color:#334155;padding:0 4px 6px}
+    .line-row{margin-bottom:8px}
+    .line-row button{padding:8px 10px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;background:#fff}
+    th,td{padding:12px 10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
+    th{font-size:1.3rem;color:#0b2a58;background:#f8faff}
+    .pending{background:#fef3c7}.in_progress{background:#dbeafe}.done{background:#dcfce7}.cancelled{background:#dc2626;color:#fff}
+    .pill{padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:700;display:inline-block}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.title{font-size:1.8rem}}
   </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Order Dashboard (Incharge)</h1>
+  <h1 class="title">Order Dashboard (Incharge)</h1>
   <div class="card">
-    <h3>เลือกวันที่/เวร (ข้อมูลแยกต่อเวรและวันที่)</h3>
+    <h3>เลือกวันที่/เวร</h3>
     <div class="grid">
-      <input id="orderDate" type="date" />
-      <select id="shift"><option value="morning">เช้า</option><option value="afternoon">บ่าย</option><option value="night">ดึก</option></select>
-      <button onclick="loadOrders()">โหลดรายการ</button>
+      <div class="field"><label for="orderDate">วันที่</label><input id="orderDate" type="date" /></div>
+      <div class="field"><label for="shift">เวร</label><select id="shift"><option value="morning">เช้า</option><option value="afternoon">บ่าย</option><option value="night">ดึก</option></select></div>
+      <div class="field"><label>&nbsp;</label><button class="btn btn-neutral" onclick="loadOrders()">โหลดรายการ</button></div>
     </div>
   </div>
 
   <div class="card">
     <h3>รับ Order ใหม่</h3>
     <div class="grid">
-      <input id="patientName" placeholder="ชื่อผู้ป่วย" />
-      <input id="bed" placeholder="เตียง/ห้อง" />
-      <input id="orderType" placeholder="ประเภท order เช่น DTX" />
-      <input id="scheduleTimes" placeholder="เวลา เช่น 10:00,16:00" />
-      <select id="priority"><option value="normal">ปกติ</option><option value="urgent">ด่วน</option></select>
-      <textarea id="note" placeholder="หมายเหตุ"></textarea>
+      <div class="field"><label for="patientName">ชื่อผู้ป่วย</label><input id="patientName" placeholder="เช่น พันบัตร" /></div>
+      <div class="field"><label for="bed">เตียง/ห้อง</label><input id="bed" placeholder="เช่น 20" /></div>
+      <div class="field"><label for="priority">ความเร่งด่วน</label><select id="priority"><option value="normal">ปกติ</option><option value="urgent">ด่วน</option></select></div>
+      <div class="field"><label for="note">หมายเหตุรวม (ไม่บังคับ)</label><textarea id="note" placeholder="เช่น keep BP &lt; 180/100"></textarea></div>
+      <div class="order-lines">
+        <div class="line-head"><div>ประเภทออเดอร์</div><div>เวลา (คั่นด้วย ,)</div><div>หมายเหตุย่อย</div><div></div></div>
+        <div id="orderLineRows"></div>
+        <button class="btn btn-soft" type="button" onclick="addOrderLine()">+ เพิ่มรายการ</button>
+        <div class="hint">ตัวอย่าง: DTX | 10:00,15:00 หรือ CBC,BUN,Cr,E-lyte | 06:00</div>
+      </div>
     </div>
-    <button onclick="createOrder()">บันทึก Order</button>
-    <button onclick="createShareLink()">สร้างลิงก์ให้ Member ดู</button>
-    <div id="share" style="margin-top:8px;color:#0f766e"></div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="createOrder()">บันทึก Order</button>
+      <button class="btn btn-soft" onclick="createShareLink()">สร้างลิงก์ให้ Member ดู</button>
+    </div>
+    <div id="share"></div>
   </div>
 
-  <div class="card">
+  <div class="card table-wrap">
     <table><thead><tr><th>เวลา</th><th>ผู้ป่วย</th><th>Order</th><th>เวลาที่ต้องทำ</th><th>สถานะ</th><th>ปรับสถานะ</th></tr></thead><tbody id="rows"></tbody></table>
   </div>
 </div>
@@ -50,17 +83,41 @@ function toShiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'�
 async function loadOrders(){
   const r=await fetch(`/api/orders?date=${orderDate.value}&shift=${shift.value}`); if(!r.ok){alert('โหลดไม่สำเร็จ');return;}
   const data=await r.json(); rows.innerHTML='';
-  data.orders.forEach(o=>{const tr=document.createElement('tr'); tr.innerHTML=`<td>${new Date(o.createdAt).toLocaleString('th-TH')}<br><small>${o.orderDate} / เวร${toShiftLabel(o.shift)}</small></td><td>${o.patientName}<br><small>${o.bed}</small></td><td>${o.orderType}<br><small>${o.note}</small></td><td>${o.scheduleTimes.join(', ')}<br><small>ทำแล้ว: ${o.completedTimes.join(', ')||'-'}</small></td><td><span class='pill ${o.status}'>${o.status}</span></td><td><select onchange="updateStatus('${o.id}',this.value)"><option ${o.status==='pending'?'selected':''} value='pending'>pending</option><option ${o.status==='in_progress'?'selected':''} value='in_progress'>in_progress</option><option ${o.status==='done'?'selected':''} value='done'>done</option><option ${o.status==='cancelled'?'selected':''} value='cancelled'>cancelled</option></select></td>`; rows.appendChild(tr);});
+  data.orders.forEach(o=>{const tr=document.createElement('tr'); const noteSummary=(o.completionNotes&&Object.keys(o.completionNotes).length)?Object.entries(o.completionNotes).map(([t,v])=>`${t}: ${v}`).join(' | '):'-'; tr.innerHTML=`<td>${new Date(o.createdAt).toLocaleString('th-TH')}<br><small>${o.orderDate} / เวร${toShiftLabel(o.shift)}</small></td><td><strong>${o.patientName}</strong><br><small>เตียง ${o.bed}</small></td><td><strong>${o.orderType}</strong><br><small>${o.note}</small></td><td>${o.scheduleTimes.join(', ')||'-'}<br><small>ทำแล้ว: ${o.completedTimes.join(', ')||'-'}</small><br><small>ผลที่รายงาน: ${noteSummary}</small></td><td><span class='pill ${o.status}'>${o.status}</span></td><td><select onchange="updateStatus('${o.id}',this.value)"><option ${o.status==='pending'?'selected':''} value='pending'>pending</option><option ${o.status==='in_progress'?'selected':''} value='in_progress'>in_progress</option><option ${o.status==='done'?'selected':''} value='done'>done</option><option ${o.status==='cancelled'?'selected':''} value='cancelled'>cancelled</option></select></td>`; rows.appendChild(tr);});
 }
 async function createOrder(){
-  const times=scheduleTimesInput();
-  const body={patientName:patientName.value,bed:bed.value,orderType:orderType.value,note:note.value,priority:priority.value,orderDate:orderDate.value,shift:shift.value,scheduleTimes:times};
+  const items=parseOrderItems();
+  if(items.length===0){alert('กรุณาใส่ประเภทออเดอร์อย่างน้อย 1 รายการ');return;}
+  const body={patientName:patientName.value,bed:bed.value,note:note.value,priority:priority.value,orderDate:orderDate.value,shift:shift.value,orderItems:items};
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok){alert((await r.json()).message||'บันทึกไม่สำเร็จ');return;} patientName.value='';bed.value='';orderType.value='';document.getElementById('scheduleTimes').value='';note.value='';loadOrders();
+  const payload=await r.json();
+  if(!r.ok){alert(payload.message||'บันทึกไม่สำเร็จ');return;}
+  patientName.value='';bed.value='';note.value='';
+  orderLineRows.innerHTML=''; addOrderLine();
+  loadOrders();
 }
-function scheduleTimesInput(){return document.getElementById('scheduleTimes').value.split(',').map(x=>x.trim()).filter(Boolean)}
+function addOrderLine(orderType='',times='',lineNote=''){
+  const row=document.createElement('div');
+  row.className='line-row';
+  row.innerHTML=`<input class='line-order' placeholder='เช่น DTX' value='${orderType}'>
+  <input class='line-times' placeholder='เช่น 10:00,15:00 หรือ stat' value='${times}'>
+  <input class='line-note' placeholder='หมายเหตุย่อย' value='${lineNote}'>
+  <button class='btn btn-neutral' type='button'>ลบ</button>`;
+  row.querySelector('button').onclick=()=>{row.remove(); if(!orderLineRows.children.length) addOrderLine();};
+  orderLineRows.appendChild(row);
+}
+function parseOrderItems(){
+  return [...document.querySelectorAll('#orderLineRows .line-row')].map((row)=>{
+    const orderTypeRaw=row.querySelector('.line-order').value.trim();
+    const timesRaw=row.querySelector('.line-times').value.trim();
+    const noteRaw=row.querySelector('.line-note').value.trim();
+    const scheduleTimes=timesRaw.split(',').map((x)=>x.trim()).filter(Boolean);
+    return {orderType:orderTypeRaw,scheduleTimes,lineNote:noteRaw};
+  }).filter((x)=>x.orderType);
+}
 async function updateStatus(id,status){await fetch(`/api/orders/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})}); loadOrders();}
 async function createShareLink(){const r=await fetch('/api/orders/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:orderDate.value,shift:shift.value})}); const d=await r.json(); if(!r.ok){alert(d.message||'สร้างลิงก์ไม่สำเร็จ');return;} const full=location.origin+d.shareUrl; share.innerHTML=`ลิงก์สำหรับวันที่ ${d.date} เวร${toShiftLabel(d.shift)}: <a href='${full}' target='_blank'>${full}</a>`;}
+addOrderLine();
 loadOrders(); setInterval(loadOrders,10000);
 </script>
 </body>
