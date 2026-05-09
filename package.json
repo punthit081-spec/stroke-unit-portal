@@ -1,9 +1,10 @@
 {
-  "name": "index",
+  "name": "stroke-unit-portal",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Stroke Unit Portal - ระบบข้อมูลสารสนเทศ หอผู้ป่วยโรคหลอดเลือดสมอง",
+  "main": "server.js",
   "scripts": {
+    "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -11,6 +12,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@supabase/supabase-js": "^2.49.4",
     "dotenv": "^17.3.1",
     "express": "^5.2.1"
   }

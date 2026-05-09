@@ -8,13 +8,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <style>
-        /* ตั้งค่าสี Theme ให้ตรงกับหน้าเว็บหลัก */
         :root {
             --color-white: #ffffff;
             --color-bg: #f4f9f9; 
             --color-blue-light: #e0f2fe;
             --color-blue-main: #0ea5e9; 
             --color-blue-dark: #0284c7;
+            --color-green-light: #d1fae5; /* แก้ไข: เพิ่ม variable ที่หายไป */
             --color-green-main: #10b981; 
             --color-text-dark: #1e293b;
             --color-text-gray: #64748b;
@@ -26,7 +26,6 @@
             padding: 0;
         }
 
-        /* จัดให้หน้าจอ Login อยู่กึ่งกลางเสมอ */
         body {
             font-family: 'Prompt', sans-serif;
             background: linear-gradient(135deg, var(--color-blue-light) 0%, var(--color-green-light) 100%);
@@ -38,7 +37,6 @@
             color: var(--color-text-dark);
         }
 
-        /* กล่อง Login */
         .login-container {
             background-color: var(--color-white);
             padding: 40px;
@@ -49,7 +47,6 @@
             text-align: center;
         }
 
-        /* โลโก้ */
         .logo-icon {
             background: linear-gradient(135deg, var(--color-blue-main), var(--color-green-main));
             color: white;
@@ -75,7 +72,6 @@
             margin-bottom: 30px;
         }
 
-        /* ฟอร์มกรอกข้อมูล */
         .input-group {
             margin-bottom: 20px;
             text-align: left;
@@ -104,7 +100,6 @@
             box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
         }
 
-        /* ปุ่มเข้าสู่ระบบ */
         .btn-login {
             width: 100%;
             padding: 12px;
@@ -124,7 +119,6 @@
             background-color: var(--color-blue-dark);
         }
 
-        /* ลิงก์ลืมรหัสผ่าน */
         .footer-links {
             margin-top: 20px;
             font-size: 0.85rem;
@@ -164,19 +158,19 @@
         <form id="loginForm" onsubmit="return handleLogin(event)">
             <div class="input-group">
                 <label for="username">ชื่อผู้ใช้งาน (Username)</label>
-                <input type="text" id="username" placeholder="กรอกชื่อผู้ใช้งาน" required>
+                <input type="text" id="username" placeholder="กรอกชื่อผู้ใช้งาน" required autocomplete="username">
             </div>
             
             <div class="input-group">
                 <label for="password">รหัสผ่าน (Password)</label>
-                <input type="password" id="password" placeholder="กรอกรหัสผ่าน" required>
+                <input type="password" id="password" placeholder="กรอกรหัสผ่าน" required autocomplete="current-password">
             </div>
 
             <button type="submit" class="btn-login">เข้าสู่ระบบ</button>
         </form>
 
         <div class="footer-links">
-            <p>ลืมรหัสผ่านหรือพบปัญหา? <a href="#">ติดต่อศูนย์ IT</a></p>
+            <p>ลืมรหัสผ่านหรือพบปัญหา? <a href="https://ict.spr.go.th/phonebook/" target="_blank" rel="noopener noreferrer">ติดต่อศูนย์ IT</a></p>
         </div>
     </div>
 

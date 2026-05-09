@@ -58,10 +58,10 @@
         .main-card h3{font-size:2rem;margin-bottom:10px;} .main-card p{font-size:1.35rem;color:var(--muted);line-height:1.45;flex-grow:1;}
         .btn { margin-top: 16px; display:inline-block; padding:10px 20px; border-radius:999px; text-decoration:none; font-weight:600; }
         .fast .btn{background:#fee2e2;color:var(--danger);} .kpi .btn{background:#dbeafe;color:#1d4ed8;} .guide .btn{background:#dcfce7;color:#15803d;} .inno .btn{background:#ede9fe;color:#6d28d9;}
-
+        .btn-disabled { opacity:0.45; cursor:not-allowed; pointer-events:none; }
 
         .ward-wrap{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
-        .mini-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow);} 
+        .mini-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow);}
         .mini-card h5{font-size:1.1rem;margin-bottom:8px;} .mini-card p{font-size:0.95rem;color:var(--muted);margin-bottom:10px;}
 
         footer { margin-top:24px; padding:14px; text-align:center; color:#64748b; font-size:.88rem; border-top:1px solid #e2e8f0; background:#fff; }
@@ -99,7 +99,6 @@
     <div class="nav-links">
         <a href="#">หน้าแรก</a>
         <a href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer">Digital IPD</a>
-        <a href="#">แจ้งซ่อม/IT</a>
         <a href="#" onclick="logout(); return false;">ออกจากระบบ</a>
     </div>
 </nav>
@@ -128,17 +127,17 @@
                 <div class="main-card guide">
                     <div class="icon">📘</div><h3>แนวปฏิบัติ / คู่มือ</h3>
                     <p>แนวทางการดูแลผู้ป่วย, Clinical Practice Guideline และเอกสารที่เกี่ยวข้อง</p>
-                    <a href="#" class="btn">เปิดคลังเอกสาร</a>
+                    <!-- ยังไม่มี URL: ซ่อนปุ่มไว้ก่อน -->
                 </div>
                 <div class="main-card inno">
                     <div class="icon">💡</div><h3>นวัตกรรมและผลงาน</h3>
                     <p>นวัตกรรมทางการพยาบาล งานวิจัย และ Best Practice ที่พัฒนาขึ้นในหน่วยงาน</p>
-                    <a href="https://drive.google.com/drive/folders/..." class="btn" target="_blank" rel="noopener noreferrer">ดูผลงานทั้งหมด</a>
+                    <!-- ยังไม่มี URL: ซ่อนปุ่มไว้ก่อน -->
                 </div>
             </div>
         </section>
 
-            </div>
+    </div>
 
     <h2 class="section-title" style="margin-top:24px;">หัวข้อเพิ่มเติมงาน Ward / IC</h2>
     <div class="ward-wrap">
