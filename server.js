@@ -418,44 +418,78 @@ app.patch('/api/orders/shared/:token/:id/times/:time/note', async (req, res) => 
 
 // ดึงรายการทั้งหมด (default + ที่บันทึกเพิ่ม)
 app.get('/api/order-templates', requireAuth, async (req, res) => {
-    const { data, error } = await supabase
-        .from('order_templates')
-        .select('*')
-        .order('is_default', { ascending: false })
-        .order('created_at', { ascending: true });
-    if (error) return res.status(500).json({ success: false, message: error.message });
-    return res.json({ success: true, templates: data });
+    try {
+        const r = await fetch(
+            `${process.env.SUPABASE_URL}/rest/v1/order_templates?order=is_default.desc,created_at.asc`,
+            { headers: {
+                'apikey': process.env.SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${process.env.SUPABASE_ANON_KEY}`
+            }}
+        );
+        const data = await r.json();
+        if (!r.ok) return res.status(500).json({ success: false, message: JSON.stringify(data) });
+        return res.json({ success: true, templates: data });
+    } catch(e) { return res.status(500).json({ success: false, message: e.message }); }
 });
 
 app.post('/api/order-templates', requireAuth, async (req, res) => {
     const { name, sub, times } = req.body;
     if (!name || !name.trim()) return res.status(400).json({ success: false, message: 'ต้องระบุชื่อ order' });
-    const { data: existing } = await supabase
-        .from('order_templates')
-        .select('id')
-        .ilike('name', name.trim())
-        .single();
-    if (existing) return res.status(409).json({ success: false, message: 'มีรายการนี้อยู่แล้ว' });
-    const { data, error } = await supabase
-        .from('order_templates')
-        .insert({ name: name.trim(), sub: sub || '', times: times || '', is_default: false })
-        .select()
-        .single();
-    if (error) return res.status(500).json({ success: false, message: error.message });
-    return res.json({ success: true, template: data });
+    try {
+        // เช็คซ้ำ
+        const chk = await fetch(
+            `${process.env.SUPABASE_URL}/rest/v1/order_templates?name=ilike.${encodeURIComponent(name.trim())}&limit=1`,
+            { headers: {
+                'apikey': process.env.SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${process.env.SUPABASE_ANON_KEY}`
+            }}
+        );
+        const existing = await chk.json();
+        if (Array.isArray(existing) && existing.length > 0) return res.status(409).json({ success: false, message: 'มีรายการนี้อยู่แล้ว' });
+
+        const r = await fetch(
+            `${process.env.SUPABASE_URL}/rest/v1/order_templates`,
+            { method: 'POST',
+              headers: {
+                'apikey': process.env.SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${process.env.SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=representation'
+              },
+              body: JSON.stringify({ name: name.trim(), sub: sub || '', times: times || '', is_default: false })
+            }
+        );
+        const data = await r.json();
+        if (!r.ok) return res.status(500).json({ success: false, message: JSON.stringify(data) });
+        return res.json({ success: true, template: Array.isArray(data) ? data[0] : data });
+    } catch(e) { return res.status(500).json({ success: false, message: e.message }); }
 });
 
 app.delete('/api/order-templates/:id', requireAuth, async (req, res) => {
-    const { data: tmpl } = await supabase
-        .from('order_templates')
-        .select('is_default')
-        .eq('id', req.params.id)
-        .single();
-    if (!tmpl) return res.status(404).json({ success: false, message: 'ไม่พบรายการ' });
-    if (tmpl.is_default) return res.status(403).json({ success: false, message: 'ไม่สามารถลบรายการ default ได้' });
-    const { error } = await supabase.from('order_templates').delete().eq('id', req.params.id);
-    if (error) return res.status(500).json({ success: false, message: error.message });
-    return res.json({ success: true });
+    try {
+        const chk = await fetch(
+            `${process.env.SUPABASE_URL}/rest/v1/order_templates?id=eq.${req.params.id}&limit=1`,
+            { headers: {
+                'apikey': process.env.SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${process.env.SUPABASE_ANON_KEY}`
+            }}
+        );
+        const rows = await chk.json();
+        if (!Array.isArray(rows) || rows.length === 0) return res.status(404).json({ success: false, message: 'ไม่พบรายการ' });
+        if (rows[0].is_default) return res.status(403).json({ success: false, message: 'ไม่สามารถลบรายการ default ได้' });
+
+        const r = await fetch(
+            `${process.env.SUPABASE_URL}/rest/v1/order_templates?id=eq.${req.params.id}`,
+            { method: 'DELETE',
+              headers: {
+                'apikey': process.env.SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${process.env.SUPABASE_ANON_KEY}`
+              }
+            }
+        );
+        if (!r.ok) return res.status(500).json({ success: false, message: 'ลบไม่สำเร็จ' });
+        return res.json({ success: true });
+    } catch(e) { return res.status(500).json({ success: false, message: e.message }); }
 });
 
 app.listen(port, () => {
