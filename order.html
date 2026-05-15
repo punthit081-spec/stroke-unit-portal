@@ -94,6 +94,7 @@
   try {
     const r = await fetch('/api/session', { credentials: 'same-origin' });
     if (!r.ok) window.location.href = 'login.html';
+    else loadTemplates(); // โหลด templates หลัง session ยืนยันแล้ว
   } catch (e) {
     window.location.href = 'login.html';
   }
@@ -209,7 +210,7 @@ let ORDER_SUGGESTIONS = [];
 
 async function loadTemplates() {
   try {
-    const r = await fetch('/api/order-templates');
+    const r = await fetch('/api/order-templates', { credentials: 'same-origin' });
     if (!r.ok) return;
     const d = await r.json();
     ORDER_SUGGESTIONS = d.templates.map(t => ({
@@ -226,19 +227,17 @@ async function saveNewTemplate(name, times) {
   try {
     const r = await fetch('/api/order-templates', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, sub: 'บันทึกโดยทีม', times })
     });
     const d = await r.json();
-    if (r.status === 409) return; // มีอยู่แล้ว ไม่ต้องแจ้ง
+    if (r.status === 409) return;
     if (r.ok) {
       ORDER_SUGGESTIONS.push({ id: d.template.id, name: d.template.name, sub: d.template.sub, times: d.template.times, is_default: false });
     }
   } catch(e) { console.error('saveNewTemplate error', e); }
 }
-
-loadTemplates();
-
 
 function highlightMatch(text, query) {
   if (!query) return esc(text);
@@ -257,6 +256,19 @@ function createAutocomplete(inputEl, timesEl) {
   const list = document.createElement('div');
   list.className = 'ac-list';
   wrap.appendChild(list);
+
+  /* ปุ่ม "บันทึกไว้ใช้ครั้งหน้า" แบบ inline — ไม่มี popup */
+  const saveBar = document.createElement('div');
+  saveBar.style.cssText = 'display:none;margin-top:4px;';
+  saveBar.innerHTML = `<button type="button" style="font-size:.8rem;padding:4px 10px;border-radius:8px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;cursor:pointer;">+ บันทึกไว้ใช้ครั้งหน้า</button>`;
+  wrap.appendChild(saveBar);
+  saveBar.querySelector('button').onclick = async () => {
+    const val = inputEl.value.trim();
+    await saveNewTemplate(val, timesEl ? timesEl.value.trim() : '');
+    saveBar.style.display = 'none';
+    inputEl.dataset.matched = 'true';
+  };
+
   let activeIdx = -1;
 
   function getFiltered(q) {
@@ -292,21 +304,26 @@ function createAutocomplete(inputEl, timesEl) {
     list.classList.remove('open');
     activeIdx = -1;
     inputEl.dataset.matched = 'true';
+    saveBar.style.display = 'none';
   }
 
-  inputEl.addEventListener('input', () => { inputEl.dataset.matched = ''; renderList(inputEl.value.trim()); });
+  inputEl.addEventListener('input', () => {
+    inputEl.dataset.matched = '';
+    saveBar.style.display = 'none';
+    renderList(inputEl.value.trim());
+  });
   inputEl.addEventListener('focus', () => renderList(inputEl.value.trim()));
   inputEl.addEventListener('blur', () => {
     setTimeout(() => {
       list.classList.remove('open');
-      // ถ้าพิมพ์เองโดยไม่ได้เลือกจาก dropdown และไม่มีในรายการ → ถามบันทึก
       const val = inputEl.value.trim();
       const alreadyMatched = inputEl.dataset.matched === 'true';
       const existsInList = ORDER_SUGGESTIONS.some(s => s.name.toLowerCase() === val.toLowerCase());
+      /* แสดงปุ่มบันทึกเล็กๆ แทน popup */
       if (val && !alreadyMatched && !existsInList) {
-        const confirmSave = confirm(`บันทึก "${val}" ไว้ใช้ครั้งหน้าไหม?`);
-        if (confirmSave) saveNewTemplate(val, timesEl ? timesEl.value.trim() : '');
-        inputEl.dataset.matched = 'true'; // ไม่ถามซ้ำ
+        saveBar.style.display = 'block';
+      } else {
+        saveBar.style.display = 'none';
       }
     }, 150);
   });
