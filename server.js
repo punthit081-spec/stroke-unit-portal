@@ -420,7 +420,7 @@ app.patch('/api/orders/shared/:token/:id/times/:time/note', async (req, res) => 
 app.get('/api/order-templates', requireAuth, async (req, res) => {
     try {
         const r = await fetch(
-            `${process.env.SUPABASE_URL}/rest/v1/order_templates?order=is_default.desc,created_at.asc`,
+            `${process.env.SUPABASE_URL}/rest/v1/order_presets?order=is_default.desc,created_at.asc`,
             { headers: {
                 'apikey': process.env.SUPABASE_ANON_KEY,
                 'Authorization': `Bearer ${process.env.SUPABASE_ANON_KEY}`
@@ -438,7 +438,7 @@ app.post('/api/order-templates', requireAuth, async (req, res) => {
     try {
         // เช็คซ้ำ
         const chk = await fetch(
-            `${process.env.SUPABASE_URL}/rest/v1/order_templates?name=ilike.${encodeURIComponent(name.trim())}&limit=1`,
+            `${process.env.SUPABASE_URL}/rest/v1/order_presets?name=ilike.${encodeURIComponent(name.trim())}&limit=1`,
             { headers: {
                 'apikey': process.env.SUPABASE_ANON_KEY,
                 'Authorization': `Bearer ${process.env.SUPABASE_ANON_KEY}`
@@ -448,7 +448,7 @@ app.post('/api/order-templates', requireAuth, async (req, res) => {
         if (Array.isArray(existing) && existing.length > 0) return res.status(409).json({ success: false, message: 'มีรายการนี้อยู่แล้ว' });
 
         const r = await fetch(
-            `${process.env.SUPABASE_URL}/rest/v1/order_templates`,
+            `${process.env.SUPABASE_URL}/rest/v1/order_presets`,
             { method: 'POST',
               headers: {
                 'apikey': process.env.SUPABASE_ANON_KEY,
@@ -468,7 +468,7 @@ app.post('/api/order-templates', requireAuth, async (req, res) => {
 app.delete('/api/order-templates/:id', requireAuth, async (req, res) => {
     try {
         const chk = await fetch(
-            `${process.env.SUPABASE_URL}/rest/v1/order_templates?id=eq.${req.params.id}&limit=1`,
+            `${process.env.SUPABASE_URL}/rest/v1/order_presets?id=eq.${req.params.id}&limit=1`,
             { headers: {
                 'apikey': process.env.SUPABASE_ANON_KEY,
                 'Authorization': `Bearer ${process.env.SUPABASE_ANON_KEY}`
@@ -479,7 +479,7 @@ app.delete('/api/order-templates/:id', requireAuth, async (req, res) => {
         if (rows[0].is_default) return res.status(403).json({ success: false, message: 'ไม่สามารถลบรายการ default ได้' });
 
         const r = await fetch(
-            `${process.env.SUPABASE_URL}/rest/v1/order_templates?id=eq.${req.params.id}`,
+            `${process.env.SUPABASE_URL}/rest/v1/order_presets?id=eq.${req.params.id}`,
             { method: 'DELETE',
               headers: {
                 'apikey': process.env.SUPABASE_ANON_KEY,
