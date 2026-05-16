@@ -226,7 +226,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
 
 // แก้ไขข้อมูล order
 app.patch('/api/orders/:id', requireAuth, async (req, res) => {
-    const { patientName, bed, priority, orderType, scheduleTimes, note } = req.body;
+    const { patientName, bed, priority, orderType, scheduleTimes, note, isIv } = req.body;
     const updates = {};
     if (patientName !== undefined) updates.patient_name = patientName;
     if (bed !== undefined) updates.bed = bed;
@@ -234,6 +234,7 @@ app.patch('/api/orders/:id', requireAuth, async (req, res) => {
     if (orderType !== undefined) updates.order_type = orderType;
     if (scheduleTimes !== undefined) updates.schedule_times = scheduleTimes;
     if (note !== undefined) updates.note = note;
+    if (isIv !== undefined) updates.is_iv = isIv;
     updates.updated_at = new Date().toISOString();
 
     const { data, error } = await supabase

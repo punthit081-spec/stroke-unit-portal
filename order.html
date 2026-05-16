@@ -83,6 +83,12 @@
       <div class="field"><label>ประเภท Order</label><input id="editOrderType" /></div>
       <div class="field"><label>เวลา (คั่นด้วย ,)</label><input id="editScheduleTimes" placeholder="เช่น 10:00,15:00" /></div>
       <div class="field"><label>หมายเหตุ</label><input id="editNote" /></div>
+      <div class="field" style="grid-column:span 2">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+          <input type="checkbox" id="editIsIv" style="width:20px;height:20px;accent-color:#2563eb">
+          <span>เป็นยา iv (member จะเห็นช่องกรอก ml)</span>
+        </label>
+      </div>
     </div>
     <div class="actions">
       <button class="btn btn-primary" onclick="saveEdit()">บันทึก</button>
@@ -429,6 +435,7 @@ function openEdit(o){
   document.getElementById('editOrderType').value=o.orderType;
   document.getElementById('editScheduleTimes').value=(o.scheduleTimes||[]).join(',');
   document.getElementById('editNote').value=o.note;
+  document.getElementById('editIsIv').checked=o.isIv===true;
   document.getElementById('editModal').classList.add('open');
 }
 
@@ -445,6 +452,7 @@ async function saveEdit(){
     orderType:document.getElementById('editOrderType').value,
     scheduleTimes:document.getElementById('editScheduleTimes').value.split(',').map(t=>t.trim()).filter(Boolean),
     note:document.getElementById('editNote').value,
+    isIv:document.getElementById('editIsIv').checked,
   };
   const r=await fetch(`/api/orders/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await r.json();

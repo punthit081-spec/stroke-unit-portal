@@ -70,7 +70,7 @@ function normalizeTimes(rawTimes){
 function renderChecks(o){
   const scheduleTimes=normalizeTimes(o.scheduleTimes);
   const completedTimes=Array.isArray(o.completedTimes)?o.completedTimes:[];
-  const disabled=o.status==='cancelled'?'disabled':'';
+  const disabled=(o.status==='cancelled'||o.status==='confirmed')?'disabled':'';
   const isIv=o.isIv===true;
   const ivMl=o.ivMl||{};
 
