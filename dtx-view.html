@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ผล DTX</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:Prompt,sans-serif;margin:0;background:#f0f6ff;color:#0f172a}
+.wrap{max-width:1000px;margin:20px auto;padding:0 16px}
+.top{background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:16px 20px;margin-bottom:14px;box-shadow:0 4px 16px rgba(15,23,42,.06)}
+h1{margin:0 0 4px;font-size:1.6rem;color:#1d4ed8}
+.period{font-size:1rem;font-weight:500;color:#334155}
+.card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,.05);overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:#f8faff;padding:14px 16px;text-align:center;font-size:1rem;font-weight:600;color:#334155;border-bottom:1px solid #e2e8f0}
+th.left{text-align:left}
+td{padding:16px;border-bottom:1px solid #f1f5f9;vertical-align:middle;font-size:1rem}
+td.bed{font-size:1.2rem;font-weight:700;color:#1e3a8a;text-align:center;width:70px}
+td.name{font-size:1.1rem;font-weight:500}
+td.val{text-align:center;min-width:90px}
+.num{font-size:1.5rem;font-weight:700;line-height:1.2}
+.num.normal{color:var(--color-text-primary, #0f172a)}
+.num.low{color:#dc2626}
+.num.high{color:#d97706}
+.badge{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;margin-top:2px}
+.badge.low{background:#fee2e2;color:#dc2626}
+.badge.high{background:#fef3c7;color:#d97706}
+.action{font-size:.82rem;color:#475569;margin-top:4px;font-style:italic}
+.dash{color:#cbd5e1;font-size:1.2rem}
+.update-bar{text-align:center;margin-top:12px;font-size:.85rem;color:#64748b}
+.countdown{font-weight:600;color:#2563eb}
+tr:last-child td{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>ผล DTX</h1>
+    <div id="period" class="period"></div>
+  </div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th class="left" style="width:70px">เตียง</th>
+          <th class="left">ชื่อ</th>
+          <div id="time-headers"></div>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="update-bar">อัปเดตอัตโนมัติใน <span class="countdown" id="countdown">60</span> วินาที</div>
+</div>
+
+<script>
+const token = new URLSearchParams(location.search).get('token');
+const periodEl = document.getElementById('period');
+const rowsEl = document.getElementById('rows');
+
+function shiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
+function bedNum(b){const m=String(b).match(/\d+/);return m?parseInt(m[0],10):9999;}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+function valClass(v){
+  const n=parseFloat(v);
+  if(isNaN(n)) return '';
+  if(n<80) return 'low';
+  if(n>180) return 'high';
+  return 'normal';
+}
+
+async function load(){
+  if(!token){rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>ไม่พบ token</td></tr>";return;}
+  const r=await fetch(`/api/orders/shared/${token}/dtx`);
+  if(!r.ok){rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>ลิงก์หมดอายุหรือไม่ถูกต้อง</td></tr>";return;}
+  const d=await r.json();
+
+  periodEl.textContent=`วันที่ ${d.date} | เวร${shiftLabel(d.shift)}`;
+
+  /* รวบรวม time slots ทั้งหมด */
+  const timeSet=new Set();
+  d.orders.forEach(o=>{
+    (Array.isArray(o.scheduleTimes)?o.scheduleTimes:[]).forEach(t=>timeSet.add(t));
+  });
+  const times=[...timeSet].sort();
+
+  /* อัปเดต header */
+  const thead=document.querySelector('thead tr');
+  thead.innerHTML=`
+    <th class="left" style="width:70px">เตียง</th>
+    <th class="left">ชื่อ</th>
+    ${times.map(t=>`<th>${esc(t)}</th>`).join('')}
+  `;
+
+  /* เรียงตามเตียง */
+  const sorted=[...d.orders].sort((a,b)=>bedNum(a.bed)-bedNum(b.bed));
+
+  rowsEl.innerHTML='';
+  if(!sorted.length){
+    rowsEl.innerHTML=`<tr><td colspan="${2+times.length}" style="text-align:center;color:#64748b;padding:24px">ไม่มี order DTX ในเวรนี้</td></tr>`;
+    return;
+  }
+
+  sorted.forEach(o=>{
+    const completedTimes=Array.isArray(o.completedTimes)?o.completedTimes:[];
+    const notes=o.completionNotes||{};
+    const scheduleTimes=Array.isArray(o.scheduleTimes)?o.scheduleTimes:[];
+
+    const cells=times.map(t=>{
+      const isDone=completedTimes.includes(t);
+      const note=notes[t]||'';
+      const isScheduled=scheduleTimes.includes(t);
+
+      if(!isScheduled) return `<td class="val"><span class="dash">—</span></td>`;
+      if(!isDone) return `<td class="val"><span class="dash" style="color:#bfdbfe">○</span></td>`;
+
+      const cls=valClass(note);
+      const numVal=parseFloat(note);
+      const displayVal=!isNaN(numVal)?numVal:note;
+
+      let badge='';
+      if(cls==='low') badge=`<div><span class="badge low">ต่ำ</span></div>`;
+      if(cls==='high') badge=`<div><span class="badge high">สูง</span></div>`;
+
+      /* แยกค่าตัวเลขกับ action ออกจากกัน */
+      const parts=String(note).split(/\s*[\/,]\s*/);
+      const numPart=parts[0]||note;
+      const actionPart=parts.slice(1).join(', ');
+
+      return `<td class="val">
+        <div class="num ${cls}">${esc(numPart)}</div>
+        ${badge}
+        ${actionPart?`<div class="action">${esc(actionPart)}</div>`:''}
+      </td>`;
+    }).join('');
+
+    rowsEl.innerHTML+=`<tr>
+      <td class="bed">${esc(o.bed)}</td>
+      <td class="name">${esc(o.patientName)}</td>
+      ${cells}
+    </tr>`;
+  });
+}
+
+/* Countdown timer */
+let sec=60;
+const countEl=document.getElementById('countdown');
+setInterval(()=>{
+  sec--;
+  if(sec<=0){sec=60;load();}
+  countEl.textContent=sec;
+},1000);
+
+load().catch(e=>{console.error(e);rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>โหลดข้อมูลไม่สำเร็จ</td></tr>";});
+</script>
+</body>
+</html>
