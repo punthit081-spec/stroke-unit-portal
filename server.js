@@ -121,6 +121,8 @@ app.get('/index.html', requireAuth, (req, res) => res.sendFile(path.join(__dirna
 app.get('/sft.html', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'sft.html')));
 app.get('/order.html', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'order.html')));
 app.get('/order-view.html', (req, res) => res.sendFile(path.join(__dirname, 'order-view.html')));
+app.get('/dtx-view.html', (req, res) => res.sendFile(path.join(__dirname, 'dtx-view.html')));
+app.get('/io-view.html', (req, res) => res.sendFile(path.join(__dirname, 'io-view.html')));
 
 app.get('/api/session', (req, res) => {
     const sessionData = getSessionFromRequest(req);
