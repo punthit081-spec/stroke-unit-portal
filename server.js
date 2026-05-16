@@ -371,7 +371,9 @@ app.patch('/api/orders/shared/:token/:id/times/:time/complete', async (req, res)
     if (order.status === 'cancelled') return res.status(400).json({ success: false, message: 'รายการนี้ถูกยกเลิกแล้ว' });
 
     const targetTime = decodeURIComponent(req.params.time);
-    if (!order.schedule_times.includes(targetTime)) {
+    /* ถ้ามี schedule_times ต้องตรวจว่าเวลานั้นอยู่ใน list
+       ถ้าไม่มี schedule_times (order ไม่ระบุเวลา) ให้ใช้ key 'done' ได้เลย */
+    if (order.schedule_times.length > 0 && !order.schedule_times.includes(targetTime)) {
         return res.status(400).json({ success: false, message: 'ไม่พบเวลาที่ระบุใน order นี้' });
     }
 
@@ -388,8 +390,10 @@ app.patch('/api/orders/shared/:token/:id/times/:time/complete', async (req, res)
         if (noteText) completionNotes[targetTime] = noteText;
     }
 
+    /* ถ้าไม่มี schedule_times ให้เช็คจาก completedTimes แทน */
     let status = order.status;
-    if (completedTimes.length === order.schedule_times.length) {
+    const totalTimes = order.schedule_times.length > 0 ? order.schedule_times.length : 1;
+    if (completedTimes.length >= totalTimes) {
         status = 'done';
     } else if (completedTimes.length > 0 && status !== 'cancelled') {
         status = 'in_progress';
@@ -430,7 +434,7 @@ app.patch('/api/orders/shared/:token/:id/times/:time/note', async (req, res) => 
     if (orderError || !order) return res.status(404).json({ success: false, message: 'ไม่พบรายการ' });
 
     const targetTime = decodeURIComponent(req.params.time);
-    if (!order.schedule_times.includes(targetTime)) {
+    if (order.schedule_times.length > 0 && !order.schedule_times.includes(targetTime)) {
         return res.status(400).json({ success: false, message: 'ไม่พบเวลาที่ระบุใน order นี้' });
     }
 
