@@ -15,7 +15,7 @@ const supabase = createClient(
 
 // ===== SESSION (เก็บใน memory — session สั้น ไม่จำเป็นต้อง persist) =====
 const SESSION_COOKIE = 'stroke_portal_sid';
-const SESSION_TTL_MS = 60 * 60 * 1000;
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const sessions = new Map();
 
 app.set('trust proxy', 1);
@@ -68,7 +68,7 @@ function getSessionFromRequest(req) {
 
 function setSessionCookie(res, sessionId) {
     const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-    res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(sessionId)}; Max-Age=3600; HttpOnly; SameSite=Lax; Path=/${secure}`);
+    res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(sessionId)}; Max-Age=28800; HttpOnly; SameSite=Lax; Path=/${secure}`);
 }
 
 function clearSessionCookie(res) {
@@ -104,6 +104,8 @@ function toClientOrder(row) {
         completedTimes: row.completed_times || [],
         completionNotes: row.completion_notes || {},
         status: row.status,
+        isIv: row.is_iv || false,
+        ivMl: row.iv_ml || {},
         createdAt: row.created_at,
         updatedAt: row.updated_at,
         createdBy: row.created_by
@@ -177,7 +179,8 @@ app.post('/api/orders', requireAuth, async (req, res) => {
             .map((x) => ({
                 orderType: String(x.orderType || '').trim(),
                 scheduleTimes: Array.isArray(x.scheduleTimes) ? x.scheduleTimes.map((t) => String(t).trim()).filter(Boolean) : [],
-                lineNote: String(x.lineNote || '').trim()
+                lineNote: String(x.lineNote || '').trim(),
+                isIv: x.isIv === true
             }))
             .filter((x) => x.orderType);
     } else if (orderType) {
@@ -208,6 +211,8 @@ app.post('/api/orders', requireAuth, async (req, res) => {
             completed_times: [],
             completion_notes: {},
             status: 'pending',
+            is_iv: entry.isIv || false,
+            iv_ml: {},
             created_at: createdAt,
             updated_at: createdAt,
             created_by: req.user.username
@@ -255,7 +260,7 @@ app.delete('/api/orders/:id', requireAuth, async (req, res) => {
 
 app.patch('/api/orders/:id/status', requireAuth, async (req, res) => {
     const { status } = req.body;
-    if (!['pending', 'in_progress', 'done', 'cancelled'].includes(status)) {
+    if (!['pending', 'in_progress', 'done', 'cancelled', 'confirmed'].includes(status)) {
         return res.status(400).json({ success: false, message: 'สถานะไม่ถูกต้อง' });
     }
     const { data, error } = await supabase
@@ -288,6 +293,37 @@ app.post('/api/orders/share', requireAuth, async (req, res) => {
 
     if (error) return res.status(500).json({ success: false, message: error.message });
     return res.json({ success: true, token, shareUrl: `/order-view.html?token=${token}`, expiresAt, date, shift });
+});
+
+app.get('/api/orders/shared/:token/dtx', async (req, res) => {
+    const { data: share, error } = await supabase
+        .from('share_tokens')
+        .select('*')
+        .eq('token', req.params.token)
+        .single();
+
+    if (error || !share || share.expires_at < Date.now()) {
+        return res.status(401).json({ success: false, message: 'ลิงก์หมดอายุหรือไม่ถูกต้อง' });
+    }
+
+    const { data: orders, error: ordersError } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('order_date', share.order_date)
+        .eq('shift', share.shift)
+        .order('created_at', { ascending: false });
+
+    if (ordersError) return res.status(500).json({ success: false, message: ordersError.message });
+
+    /* กรองเฉพาะ DTX orders */
+    const dtxOrders = orders
+        .map(toClientOrder)
+        .filter(o => {
+            const normalized = `${o.orderType||''} ${o.note||''}`.trim().toUpperCase();
+            return normalized.includes('DTX');
+        });
+
+    return res.json({ success: true, orders: dtxOrders, date: share.order_date, shift: share.shift });
 });
 
 app.get('/api/orders/shared/:token', async (req, res) => {
@@ -410,6 +446,31 @@ app.patch('/api/orders/shared/:token/:id/times/:time/note', async (req, res) => 
         .select()
         .single();
 
+    if (updateError) return res.status(500).json({ success: false, message: updateError.message });
+    return res.json({ success: true, order: toClientOrder(updated) });
+});
+
+/* บันทึก ml ของ iv order */
+app.patch('/api/orders/shared/:token/:id/iv-ml/:time', async (req, res) => {
+    const { data: share, error: shareError } = await supabase
+        .from('share_tokens').select('*').eq('token', req.params.token).single();
+    if (shareError || !share || share.expires_at < Date.now())
+        return res.status(401).json({ success: false, message: 'ลิงก์หมดอายุหรือไม่ถูกต้อง' });
+
+    const { data: order, error: orderError } = await supabase
+        .from('orders').select('*').eq('id', req.params.id)
+        .eq('order_date', share.order_date).eq('shift', share.shift).single();
+    if (orderError || !order) return res.status(404).json({ success: false, message: 'ไม่พบรายการ' });
+
+    const targetTime = decodeURIComponent(req.params.time);
+    const ml = String(req.body?.ml || '').trim();
+    const ivMl = { ...(order.iv_ml || {}) };
+    if (ml) ivMl[targetTime] = ml;
+    else delete ivMl[targetTime];
+
+    const { data: updated, error: updateError } = await supabase
+        .from('orders').update({ iv_ml: ivMl, updated_at: new Date().toISOString() })
+        .eq('id', req.params.id).select().single();
     if (updateError) return res.status(500).json({ success: false, message: updateError.message });
     return res.json({ success: true, order: toClientOrder(updated) });
 });

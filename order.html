@@ -29,7 +29,7 @@
     .btn-edit{background:#fef9c3;color:#854d0e;border-color:#fde047}
     #share{margin-top:10px;color:#0f766e;word-break:break-all}
     .order-lines{grid-column:span 3;border:1px solid #dbe4ff;border-radius:12px;padding:10px;background:#f8faff}
-    .line-head,.line-row{display:grid;grid-template-columns:2.4fr 1.6fr 1.6fr auto;gap:8px;align-items:center}
+    .line-head,.line-row{display:grid;grid-template-columns:2.4fr 1.6fr 1.6fr 40px auto;gap:8px;align-items:center}
     .line-head{font-size:.82rem;font-weight:700;color:#334155;padding:0 4px 6px}
     .line-row{margin-bottom:8px}
     .line-row button{padding:8px 10px}
@@ -41,6 +41,8 @@
     .in_progress{background:#dbeafe;color:#1e40af}
     .done{background:#dcfce7;color:#166534}
     .cancelled{background:#dc2626;color:#fff}
+    .confirmed{background:#6d28d9;color:#fff}
+    .btn-confirm{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
     .pill{padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:700;display:inline-block}
     .action-btns{display:flex;gap:6px;flex-wrap:wrap}
     .action-btns button{padding:6px 10px;font-size:.8rem}
@@ -120,7 +122,7 @@
       <div class="field"><label for="priority">ความเร่งด่วน</label><select id="priority"><option value="normal">ปกติ</option><option value="urgent">ด่วน</option></select></div>
       <div class="field"><label for="note">หมายเหตุรวม (ไม่บังคับ)</label><textarea id="note" placeholder="เช่น keep BP &lt; 180/100"></textarea></div>
       <div class="order-lines">
-        <div class="line-head"><div>ประเภทออเดอร์</div><div>เวลา (คั่นด้วย ,)</div><div>หมายเหตุย่อย</div><div></div></div>
+        <div class="line-head"><div>ประเภทออเดอร์</div><div>เวลา (คั่นด้วย ,)</div><div>หมายเหตุย่อย</div><div>iv?</div><div></div></div>
         <div id="orderLineRows"></div>
         <button class="btn btn-soft" type="button" onclick="addOrderLine()">+ เพิ่มรายการ</button>
         <div class="hint">ตัวอย่าง: DTX | 10:00,15:00 หรือ CBC,BUN,Cr,E-lyte | 06:00</div>
@@ -152,7 +154,7 @@ function esc(str) {
 }
 
 function statusLabel(s){
-  return s==='pending'?'รอดำเนินการ':s==='in_progress'?'กำลังดำเนินการ':s==='done'?'เสร็จสิ้น':s==='cancelled'?'ยกเลิก':esc(s);
+  return s==='pending'?'รอดำเนินการ':s==='in_progress'?'กำลังดำเนินการ':s==='done'?'เสร็จสิ้น':s==='cancelled'?'ยกเลิก':s==='confirmed'?'✓ ยืนยันแล้ว':esc(s);
 }
 
 function bedNum(bed){
@@ -172,24 +174,41 @@ async function loadOrders(){
   /* เรียงตามเลขเตียง */
   const sorted=[...data.orders].sort((a,b)=>bedNum(a.bed)-bedNum(b.bed));
 
+  /* Group ตามผู้ป่วย (bed + name) */
+  const groups=[];
+  const keyMap={};
   sorted.forEach(o=>{
-    const tr=document.createElement('tr');
-    const noteSummary=(o.completionNotes&&Object.keys(o.completionNotes).length)
-      ?Object.entries(o.completionNotes).map(([t,v])=>`${esc(t)}: ${esc(v)}`).join(' | ')
-      :'-';
-    const isCancelled=o.status==='cancelled';
-    tr.innerHTML=`
-      <td><strong>${esc(o.bed)}</strong></td>
-      <td><strong>${esc(o.patientName)}</strong></td>
-      <td><strong>${esc(o.orderType)}</strong><br><small>${esc(o.note)}</small></td>
-      <td>${esc(o.scheduleTimes.join(', '))||'-'}<br><small>ทำแล้ว: ${esc(o.completedTimes.join(', '))||'-'}</small><br><small>ผล: ${noteSummary}</small></td>
-      <td><span class='pill ${esc(o.status)}'>${statusLabel(o.status)}</span></td>
-      <td><div class="action-btns">
-        ${!isCancelled?`<button class='btn btn-edit' onclick='openEdit(${JSON.stringify(o)})'>แก้ไข</button>`:''}
-        ${!isCancelled?`<button class='btn btn-neutral' onclick="updateStatus('${esc(o.id)}','cancelled')">ยกเลิก</button>`:''}
-        <button class='btn btn-danger' onclick="deleteOrder('${esc(o.id)}')">ลบ</button>
-      </div></td>`;
-    rows.appendChild(tr);
+    const key=`${o.bed}__${o.patientName}`;
+    if(!keyMap[key]){keyMap[key]={bed:o.bed,patientName:o.patientName,orders:[]};groups.push(keyMap[key]);}
+    keyMap[key].orders.push(o);
+  });
+
+  groups.forEach(g=>{
+    g.orders.forEach((o,i)=>{
+      const tr=document.createElement('tr');
+      const noteSummary=(o.completionNotes&&Object.keys(o.completionNotes).length)
+        ?Object.entries(o.completionNotes).map(([t,v])=>`${esc(t)}: ${esc(v)}`).join(' | ')
+        :'-';
+      const isCancelled=o.status==='cancelled';
+
+      /* แสดงเตียง+ชื่อเฉพาะแถวแรกของกลุ่ม */
+      const patientCells = i===0
+        ?`<td rowspan="${g.orders.length}" style="vertical-align:middle;border-right:2px solid #e2e8f0;"><strong>${esc(g.bed)}</strong></td>
+           <td rowspan="${g.orders.length}" style="vertical-align:middle;border-right:2px solid #e2e8f0;"><strong>${esc(g.patientName)}</strong></td>`
+        :'';
+
+      tr.innerHTML=`${patientCells}
+        <td><strong>${esc(o.orderType)}</strong><br><small>${esc(o.note)}</small></td>
+        <td>${esc(o.scheduleTimes.join(', '))||'-'}<br><small>ทำแล้ว: ${esc(o.completedTimes.join(', '))||'-'}</small><br><small>ผล: ${noteSummary}</small></td>
+        <td><span class='pill ${esc(o.status)}'>${statusLabel(o.status)}</span></td>
+        <td><div class="action-btns">
+          ${o.status==='done'?`<button class='btn btn-confirm' onclick="updateStatus('${esc(o.id)}','confirmed')">✓ ยืนยัน</button>`:''}
+          ${!isCancelled&&o.status!=='confirmed'?`<button class='btn btn-edit' onclick='openEdit(${JSON.stringify(o)})'>แก้ไข</button>`:''}
+          ${!isCancelled&&o.status!=='confirmed'?`<button class='btn btn-neutral' onclick="updateStatus('${esc(o.id)}','cancelled')">ยกเลิก</button>`:''}
+          <button class='btn btn-danger' onclick="deleteOrder('${esc(o.id)}')">ลบ</button>
+        </div></td>`;
+      rows.appendChild(tr);
+    });
   });
 }
 
@@ -340,11 +359,10 @@ function createAutocomplete(inputEl, timesEl) {
   });
 }
 
-function addOrderLine(orderType='',times='',lineNote=''){
+function addOrderLine(orderType='',times='',lineNote='',isIv=false){
   const row=document.createElement('div');
   row.className='line-row';
 
-  /* สร้าง container สำหรับ order input (autocomplete ต้องการ parent) */
   const orderWrapDiv = document.createElement('div');
   const orderInput = document.createElement('input');
   orderInput.className = 'line-order';
@@ -362,6 +380,14 @@ function addOrderLine(orderType='',times='',lineNote=''){
   noteInput.placeholder = 'หมายเหตุย่อย';
   noteInput.value = lineNote;
 
+  /* checkbox iv */
+  const ivCheck = document.createElement('input');
+  ivCheck.type = 'checkbox';
+  ivCheck.className = 'line-iv';
+  ivCheck.checked = isIv;
+  ivCheck.title = 'ติ๊กถ้าเป็นยา iv';
+  ivCheck.style.cssText = 'width:20px;height:20px;accent-color:#2563eb;cursor:pointer';
+
   const delBtn = document.createElement('button');
   delBtn.className = 'btn btn-neutral';
   delBtn.type = 'button';
@@ -371,6 +397,7 @@ function addOrderLine(orderType='',times='',lineNote=''){
   row.appendChild(orderWrapDiv);
   row.appendChild(timesInput);
   row.appendChild(noteInput);
+  row.appendChild(ivCheck);
   row.appendChild(delBtn);
 
   createAutocomplete(orderInput, timesInput);
@@ -382,8 +409,9 @@ function parseOrderItems(){
     const orderTypeRaw=row.querySelector('.line-order').value.trim();
     const timesRaw=row.querySelector('.line-times').value.trim();
     const noteRaw=row.querySelector('.line-note').value.trim();
+    const ivCheck=row.querySelector('.line-iv');
     const scheduleTimes=timesRaw.split(',').map((x)=>x.trim()).filter(Boolean);
-    return {orderType:orderTypeRaw,scheduleTimes,lineNote:noteRaw};
+    return {orderType:orderTypeRaw,scheduleTimes,lineNote:noteRaw,isIv:ivCheck?ivCheck.checked:false};
   }).filter((x)=>x.orderType);
 }
 
@@ -438,7 +466,13 @@ async function createShareLink(){
   const d=await r.json();
   if(!r.ok){alert(d.message||'สร้างลิงก์ไม่สำเร็จ');return;}
   const full=location.origin+d.shareUrl;
-  share.innerHTML=`ลิงก์สำหรับวันที่ ${esc(d.date)} เวร${toShiftLabel(d.shift)}: <a href='${esc(full)}' target='_blank'>${esc(full)}</a>`;
+  const dtxFull=location.origin+d.shareUrl.replace('order-view.html','dtx-view.html');
+  const ioFull=location.origin+d.shareUrl.replace('order-view.html','io-view.html');
+  share.innerHTML=`
+    <div style="margin-bottom:6px">🔗 <strong>Member:</strong> <a href='${esc(full)}' target='_blank'>${esc(full)}</a></div>
+    <div style="margin-bottom:6px">🔗 <strong>DTX (PN):</strong> <a href='${esc(dtxFull)}' target='_blank'>${esc(dtxFull)}</a></div>
+    <div>🔗 <strong>Intake IV (PN):</strong> <a href='${esc(ioFull)}' target='_blank'>${esc(ioFull)}</a></div>
+  `;
 }
 
 document.getElementById('editModal').addEventListener('click',function(e){

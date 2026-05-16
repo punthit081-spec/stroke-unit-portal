@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intake IV — PN</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:Prompt,sans-serif;margin:0;background:#f0f6ff;color:#0f172a}
+.wrap{max-width:700px;margin:20px auto;padding:0 16px}
+.top{background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:16px 20px;margin-bottom:14px;box-shadow:0 4px 16px rgba(15,23,42,.06)}
+h1{margin:0 0 4px;font-size:1.6rem;color:#1d4ed8}
+.period{font-size:1rem;font-weight:500;color:#334155}
+.card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,.05);overflow:hidden;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th{background:#f8faff;padding:14px 16px;text-align:left;font-size:1rem;font-weight:600;color:#334155;border-bottom:1px solid #e2e8f0}
+th.right{text-align:right}
+td{padding:16px;border-bottom:1px solid #f1f5f9;vertical-align:middle;font-size:1rem}
+td.bed{font-size:1.2rem;font-weight:700;color:#1e3a8a;width:70px}
+td.name{font-size:1.1rem;font-weight:500}
+td.ml{text-align:right;font-size:1.5rem;font-weight:700;color:#0f172a;width:120px}
+td.detail{font-size:.85rem;color:#64748b;padding-top:0;border-bottom:1px solid #f1f5f9}
+.total-row td{background:#eff6ff;font-weight:700;font-size:1.1rem;border-top:2px solid #bfdbfe}
+.total-row td.ml{font-size:1.4rem;color:#1d4ed8}
+.update-bar{text-align:center;font-size:.85rem;color:#64748b}
+.countdown{font-weight:600;color:#2563eb}
+.empty{text-align:center;color:#64748b;padding:24px}
+tr:last-child td{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Intake IV</h1>
+    <div id="period" class="period"></div>
+  </div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>เตียง</th>
+          <th>ชื่อ</th>
+          <th class="right">รวม ml</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="update-bar">อัปเดตอัตโนมัติใน <span class="countdown" id="countdown">60</span> วินาที</div>
+</div>
+
+<script>
+const token=new URLSearchParams(location.search).get('token');
+const periodEl=document.getElementById('period');
+const rowsEl=document.getElementById('rows');
+
+function shiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
+function bedNum(b){const m=String(b).match(/\d+/);return m?parseInt(m[0],10):9999;}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+async function load(){
+  if(!token){rowsEl.innerHTML='<tr><td colspan="3" class="empty">ไม่พบ token</td></tr>';return;}
+  const r=await fetch(`/api/orders/shared/${token}`);
+  if(!r.ok){rowsEl.innerHTML='<tr><td colspan="3" class="empty">ลิงก์หมดอายุหรือไม่ถูกต้อง</td></tr>';return;}
+  const d=await r.json();
+  periodEl.textContent=`วันที่ ${d.date} | เวร${shiftLabel(d.shift)}`;
+
+  /* กรองเฉพาะ iv orders */
+  const ivOrders=d.orders.filter(o=>o.isIv===true);
+
+  /* group ตามเตียง */
+  const bedMap={};
+  ivOrders.forEach(o=>{
+    const key=`${o.bed}__${o.patientName}`;
+    if(!bedMap[key]) bedMap[key]={bed:o.bed,patientName:o.patientName,total:0,details:[]};
+    const ivMl=o.ivMl||{};
+    Object.entries(ivMl).forEach(([t,ml])=>{
+      const n=parseFloat(ml);
+      if(!isNaN(n)&&n>0){
+        bedMap[key].total+=n;
+        bedMap[key].details.push(`${esc(o.orderType)} ${esc(t)}: ${n} ml`);
+      }
+    });
+  });
+
+  const groups=Object.values(bedMap).sort((a,b)=>bedNum(a.bed)-bedNum(b.bed));
+
+  rowsEl.innerHTML='';
+  if(!groups.length||groups.every(g=>g.total===0)){
+    rowsEl.innerHTML='<tr><td colspan="3" class="empty">ยังไม่มีข้อมูล iv ml ในเวรนี้</td></tr>';
+    return;
+  }
+
+  let grandTotal=0;
+  groups.forEach(g=>{
+    if(g.total===0) return;
+    grandTotal+=g.total;
+    rowsEl.innerHTML+=`
+      <tr>
+        <td class="bed">${esc(g.bed)}</td>
+        <td class="name">${esc(g.patientName)}</td>
+        <td class="ml">${g.total} ml</td>
+      </tr>
+      <tr>
+        <td colspan="3" class="detail" style="padding:4px 16px 12px">${g.details.join(' &nbsp;|&nbsp; ')}</td>
+      </tr>`;
+  });
+
+  rowsEl.innerHTML+=`
+    <tr class="total-row">
+      <td colspan="2">รวมทั้งหมด</td>
+      <td class="ml">${grandTotal} ml</td>
+    </tr>`;
+}
+
+let sec=60;
+const countEl=document.getElementById('countdown');
+setInterval(()=>{
+  sec--;
+  if(sec<=0){sec=60;load();}
+  countEl.textContent=sec;
+},1000);
+
+load().catch(e=>{console.error(e);rowsEl.innerHTML='<tr><td colspan="3" class="empty">โหลดข้อมูลไม่สำเร็จ</td></tr>';});
+</script>
+</body>
+</html>

@@ -33,17 +33,29 @@ function esc(str) {
 function shiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
 
 
-async function toggleTime(orderId,time){
+async function toggleTime(orderId,time,checkboxEl){
   const noteInput=document.getElementById(`note-${orderId}-${cssSafe(time)}`);
   const note=noteInput?noteInput.value:'';
+  /* ปิด checkbox ชั่วคราวระหว่าง request */
+  if(checkboxEl) checkboxEl.disabled=true;
   const r=await fetch(`/api/orders/shared/${token}/${orderId}/times/${encodeURIComponent(time)}/complete`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({note})});
-  if(!r.ok){alert('อัปเดตไม่สำเร็จ');return;} load();
+  if(!r.ok){
+    alert('อัปเดตไม่สำเร็จ');
+    /* คืนค่า checkbox กลับ */
+    if(checkboxEl){checkboxEl.checked=!checkboxEl.checked;checkboxEl.disabled=false;}
+    return;
+  }
+  if(checkboxEl) checkboxEl.disabled=false;
+  /* ไม่ต้อง reload ทั้งหน้า — checkbox อัปเดตตัวเองแล้ว */
 }
 async function saveTimeNote(orderId,time){
   const noteInput=document.getElementById(`note-${orderId}-${cssSafe(time)}`);
   const note=noteInput?noteInput.value:'';
   const r=await fetch(`/api/orders/shared/${token}/${orderId}/times/${encodeURIComponent(time)}/note`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({note})});
   if(!r.ok){alert('บันทึกค่าไม่สำเร็จ');}
+}
+async function saveMl(orderId,time,ml){
+  await fetch(`/api/orders/shared/${token}/${orderId}/iv-ml/${encodeURIComponent(time)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({ml})});
 }
 function cssSafe(v){return v.replace(/[^a-zA-Z0-9]/g,'_');}
 function isDtxOrder(orderType,note=''){
@@ -58,13 +70,37 @@ function normalizeTimes(rawTimes){
 function renderChecks(o){
   const scheduleTimes=normalizeTimes(o.scheduleTimes);
   const completedTimes=Array.isArray(o.completedTimes)?o.completedTimes:[];
+  const disabled=o.status==='cancelled'?'disabled':'';
+  const isIv=o.isIv===true;
+  const ivMl=o.ivMl||{};
+
+  function mlInput(t){
+    if(!isIv) return '';
+    const safe=cssSafe(t);
+    const val=ivMl[t]||'';
+    return `<div style="display:flex;align-items:center;gap:4px;margin-left:28px;margin-top:4px">
+      <input id="ml-${esc(o.id)}-${safe}" type="number" placeholder="ml" value="${esc(val)}" style="width:70px;padding:3px 6px;border:1px solid #bfdbfe;border-radius:6px;font-size:13px;background:#eff6ff" onblur="saveMl('${esc(o.id)}','${esc(t)}',this.value)">
+      <span style="font-size:12px;color:#64748b">ml</span>
+    </div>`;
+  }
+
+  if(scheduleTimes.length===0){
+    const t='done';
+    const safe=cssSafe(t);
+    const checked=completedTimes.includes(t);
+    const saved=(o.completionNotes&&o.completionNotes[t])?o.completionNotes[t]:'';
+    return `<label style='display:flex;flex-direction:column;align-items:flex-start;gap:6px'><span><input type='checkbox' ${checked?'checked':''} ${disabled} onchange="toggleTime('${esc(o.id)}','${esc(t)}',this)"> ทำแล้ว</span><input id='note-${esc(o.id)}-${safe}' placeholder='' value='${esc(saved)}' ${disabled} onblur="saveTimeNote('${esc(o.id)}','${esc(t)}')" style='width:180px'></label>${mlInput(t)}`;
+  }
+
   return scheduleTimes.map(t=>{
     const safe=cssSafe(t);
     const checked=completedTimes.includes(t);
     const saved=(o.completionNotes&&o.completionNotes[t])?o.completionNotes[t]:'';
-    const disabled=o.status==='cancelled'?'disabled':'';
-    /* แก้ไข XSS: ใช้ esc() กับทุกค่าที่มาจาก API ก่อนแทรกใน HTML */
-    return `<label style='display:flex;flex-direction:column;align-items:flex-start;gap:6px'><span><input type='checkbox' ${checked?'checked':''} ${disabled} onchange="toggleTime('${esc(o.id)}','${esc(t)}')"> ${esc(t)}</span><input id='note-${esc(o.id)}-${safe}' placeholder='ผล/ค่า เช่น 123 mg%' value='${esc(saved)}' ${disabled} onblur="saveTimeNote('${esc(o.id)}','${esc(t)}')" style='width:180px'></label>`;
+    return `<div style="margin-bottom:8px">
+      <label style='display:flex;align-items:center;gap:6px'><input type='checkbox' ${checked?'checked':''} ${disabled} onchange="toggleTime('${esc(o.id)}','${esc(t)}',this)"> ${esc(t)}</label>
+      <input id='note-${esc(o.id)}-${safe}' placeholder='' value='${esc(saved)}' ${disabled} onblur="saveTimeNote('${esc(o.id)}','${esc(t)}')" style='width:180px;margin-left:28px;margin-top:4px'>
+      ${mlInput(t)}
+    </div>`;
   }).join('');
 }
 async function load(){
@@ -72,6 +108,8 @@ async function load(){
   if(!r.ok){document.body.innerHTML='<h2 style="padding:20px">ลิงก์ไม่ถูกต้องหรือหมดอายุ</h2>';return;}
   const d=await r.json(); periodEl.textContent=`วันที่ ${d.date} | เวร${shiftLabel(d.shift)}`; rowsEl.innerHTML='';
   const grouped=Object.values(d.orders.reduce((acc,o)=>{
+    /* ซ่อน order ที่ incharge ยืนยันแล้ว */
+    if(o.status==='confirmed') return acc;
     const key=`${o.patientName}__${o.bed}`;
     if(!acc[key]) acc[key]={patientName:o.patientName,bed:o.bed,items:[]};
     acc[key].items.push(o);
