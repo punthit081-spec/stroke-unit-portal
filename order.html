@@ -112,7 +112,6 @@
   try {
     const r = await fetch('/api/session', { credentials: 'same-origin' });
     if (!r.ok) window.location.href = 'login.html';
-    else loadTemplates(); // โหลด templates หลัง session ยืนยันแล้ว
   } catch (e) {
     window.location.href = 'login.html';
   }
@@ -182,6 +181,15 @@
 </div>
 
 <script>
+const orderDate=document.getElementById('orderDate');
+const shift=document.getElementById('shift');
+const patientName=document.getElementById('patientName');
+const bed=document.getElementById('bed');
+const note=document.getElementById('note');
+const priority=document.getElementById('priority');
+const orderLineRows=document.getElementById('orderLineRows');
+const share=document.getElementById('share');
+
 function esc(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -202,6 +210,11 @@ function bedNum(bed){
 
 orderDate.value = new Date().toISOString().slice(0,10);
 function toShiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
+
+function isDtxOrder(orderType,note=''){
+  const normalized=`${orderType||''} ${note||''}`.trim().toUpperCase();
+  return normalized.includes('DTX');
+}
 
 function toggleSection(bodyId, toggleId){
   const body=document.getElementById(bodyId);
@@ -600,6 +613,7 @@ document.getElementById('editModal').addEventListener('click',function(e){
 
 addOrderLine();
 loadOrders();
+loadTemplates().then(() => {/* templates loaded */});
 setInterval(loadOrders,10000);
 </script>
 </body>
