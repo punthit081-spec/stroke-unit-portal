@@ -124,7 +124,10 @@
     <h3>เลือกวันที่/เวร</h3>
     <div class="grid">
       <div class="field"><label for="orderDate">วันที่</label><input id="orderDate" type="date" /></div>
-      <div class="field"><label for="shift">เวร</label><select id="shift"><option value="morning">เช้า</option><option value="afternoon">บ่าย</option><option value="night">ดึก</option></select></div>
+      <div class="field"><label for="shift">เวร</label>
+        <select id="shift"><option value="morning">เช้า (08:00-15:59)</option><option value="afternoon">บ่าย (16:00-23:59)</option><option value="night">ดึก (00:00-07:59)</option></select>
+        <small id="shiftAuto" style="color:#2563eb;font-size:.78rem"></small>
+      </div>
       <div class="field"><label>&nbsp;</label><button class="btn btn-neutral" onclick="loadOrders()">โหลดรายการ</button></div>
     </div>
   </div>
@@ -209,6 +212,19 @@ function bedNum(bed){
 }
 
 orderDate.value = new Date().toISOString().slice(0,10);
+
+/* ตั้งเวรอัตโนมัติตามเวลาปัจจุบัน */
+function getCurrentShift(){
+  const h=new Date().getHours();
+  if(h>=8&&h<16) return 'morning';
+  if(h>=16&&h<24) return 'afternoon';
+  return 'night';
+}
+shift.value=getCurrentShift();
+const shiftAuto=document.getElementById('shiftAuto');
+shiftAuto.textContent=`(ตั้งอัตโนมัติจากเวลา ${new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})})`;
+/* ถ้า incharge เปลี่ยนเองให้ล้างข้อความ */
+shift.addEventListener('change',()=>{ shiftAuto.textContent=''; });
 function toShiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
 
 function isDtxOrder(orderType,note=''){
