@@ -167,7 +167,7 @@ app.patch('/api/orders/:id/continue', requireAuth, async (req, res) => {
     return res.json({ success: true, order: toClientOrder(data) });
 });
 
-app.get('/api/orders', async (req, res) => {
+app.get('/api/orders', requireAuth, async (req, res) => {
     const { date, shift } = req.query;
     if (!date || !shift || !isValidShift(shift)) {
         return res.status(400).json({ success: false, message: 'ต้องระบุ date (YYYY-MM-DD) และ shift (morning|afternoon|night)' });
