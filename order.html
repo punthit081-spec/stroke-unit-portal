@@ -62,6 +62,16 @@
     .ac-item .ac-name{font-weight:700;color:#1e3a8a}
     .ac-item .ac-sub{font-size:.78rem;color:#64748b}
     .ac-highlight{color:#2563eb}
+    /* Continue */
+    .continue-badge{background:#dbeafe;color:#1e40af;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700;margin-left:4px}
+    .btn-stop{background:#fee2e2;color:#dc2626;border-color:#fca5a5}
+    .section-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#eff6ff;border-bottom:1px solid #dbeafe;cursor:pointer;user-select:none}
+    .section-header.yellow{background:#fffbeb;border-color:#fef3c7}
+    .section-title{font-weight:700;font-size:.95rem;color:#1e40af;display:flex;align-items:center;gap:8px}
+    .section-title.yellow{color:#92400e}
+    .section-count{font-size:.78rem;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1e40af;font-weight:600}
+    .section-count.yellow{background:#fef3c7;color:#92400e}
+    .section-toggle{font-size:.8rem;color:#64748b}
   </style>
 </head>
 <body>
@@ -128,7 +138,7 @@
       <div class="field"><label for="priority">ความเร่งด่วน</label><select id="priority"><option value="normal">ปกติ</option><option value="urgent">ด่วน</option></select></div>
       <div class="field"><label for="note">หมายเหตุรวม (ไม่บังคับ)</label><textarea id="note" placeholder="เช่น keep BP &lt; 180/100"></textarea></div>
       <div class="order-lines">
-        <div class="line-head"><div>ประเภทออเดอร์</div><div>เวลา (คั่นด้วย ,)</div><div>หมายเหตุย่อย</div><div>iv?</div><div></div></div>
+        <div class="line-head"><div>ประเภทออเดอร์</div><div>เวลา (คั่นด้วย ,)</div><div>หมายเหตุย่อย</div><div>iv</div><div></div></div>
         <div id="orderLineRows"></div>
         <button class="btn btn-soft" type="button" onclick="addOrderLine()">+ เพิ่มรายการ</button>
         <div class="hint">ตัวอย่าง: DTX | 10:00,15:00 หรือ CBC,BUN,Cr,E-lyte | 06:00</div>
@@ -137,15 +147,37 @@
     <div class="actions">
       <button class="btn btn-primary" onclick="createOrder()">บันทึก Order</button>
       <button class="btn btn-soft" onclick="createShareLink()">สร้างลิงก์ให้ Member ดู</button>
+      <label style="display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:#1e40af;cursor:pointer;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px">
+        <input type="checkbox" id="isContinue" style="width:18px;height:18px;accent-color:#2563eb">
+        ∞ Continue (ขึ้นทุกเวรอัตโนมัติ)
+      </label>
     </div>
     <div id="share"></div>
   </div>
 
   <div class="card table-wrap">
-    <table>
-      <thead><tr><th>เตียง</th><th>ผู้ป่วย</th><th>Order</th><th>เวลาที่ต้องทำ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
+    <!-- Continue Section -->
+    <div class="section-header" onclick="toggleSection('continueBody','toggleContinue')">
+      <div class="section-title">🔄 Continue Orders <span class="section-count" id="continueCount">0 รายการ</span></div>
+      <span class="section-toggle" id="toggleContinue">▲ ซ่อน</span>
+    </div>
+    <div id="continueBody">
+      <table>
+        <thead><tr><th>เตียง</th><th>ผู้ป่วย</th><th>Order</th><th>เวลา</th><th>จัดการ</th></tr></thead>
+        <tbody id="continueRows"></tbody>
+      </table>
+    </div>
+    <!-- Today Section -->
+    <div class="section-header yellow" onclick="toggleSection('todayBody','toggleToday')">
+      <div class="section-title yellow">📋 Order วันนี้ <span class="section-count yellow" id="todayCount">0 รายการ</span></div>
+      <span class="section-toggle" id="toggleToday">▲ ซ่อน</span>
+    </div>
+    <div id="todayBody">
+      <table>
+        <thead><tr><th>เตียง</th><th>ผู้ป่วย</th><th>Order</th><th>เวลาที่ต้องทำ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -171,57 +203,125 @@ function bedNum(bed){
 orderDate.value = new Date().toISOString().slice(0,10);
 function toShiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
 
+function toggleSection(bodyId, toggleId){
+  const body=document.getElementById(bodyId);
+  const tog=document.getElementById(toggleId);
+  const hidden=body.style.display==='none';
+  body.style.display=hidden?'':'none';
+  tog.textContent=hidden?'▲ ซ่อน':'▼ แสดง';
+}
+
 async function loadOrders(){
   const r=await fetch(`/api/orders?date=${orderDate.value}&shift=${shift.value}`);
   if(!r.ok){alert('โหลดไม่สำเร็จ');return;}
   const data=await r.json();
+  const continueRows=document.getElementById('continueRows');
+  const rows=document.getElementById('rows');
+  continueRows.innerHTML='';
   rows.innerHTML='';
 
-  /* เรียงตามเลขเตียง */
   const sorted=[...data.orders].sort((a,b)=>bedNum(a.bed)-bedNum(b.bed));
 
-  /* Group ตามผู้ป่วย (bed + name) */
-  const groups=[];
-  const keyMap={};
-  sorted.forEach(o=>{
+  /* แยก continue และ today */
+  const continueOrders=sorted.filter(o=>o.isContinue&&o.continueActive);
+  const todayOrders=sorted.filter(o=>!o.isContinue);
+
+  /* อัปเดต count */
+  document.getElementById('continueCount').textContent=`${continueOrders.length} รายการ`;
+  document.getElementById('todayCount').textContent=`${todayOrders.length} รายการ`;
+
+  /* Render Continue — group ตามผู้ป่วย */
+  const contGroups={};
+  continueOrders.forEach(o=>{
     const key=`${o.bed}__${o.patientName}`;
-    if(!keyMap[key]){keyMap[key]={bed:o.bed,patientName:o.patientName,orders:[]};groups.push(keyMap[key]);}
-    keyMap[key].orders.push(o);
+    if(!contGroups[key]) contGroups[key]={bed:o.bed,patientName:o.patientName,orders:[]};
+    contGroups[key].orders.push(o);
   });
 
-  groups.forEach(g=>{
+  Object.values(contGroups).forEach(g=>{
     g.orders.forEach((o,i)=>{
       const tr=document.createElement('tr');
-      const noteSummary=(o.completionNotes&&Object.keys(o.completionNotes).length)
-        ?Object.entries(o.completionNotes).map(([t,v])=>`${esc(t)}: ${esc(v)}`).join(' | ')
-        :'-';
-      const isCancelled=o.status==='cancelled';
-
-      /* แสดงเตียง+ชื่อเฉพาะแถวแรกของกลุ่ม */
-      const patientCells = i===0
-        ?`<td rowspan="${g.orders.length}" style="vertical-align:middle;border-right:2px solid #e2e8f0;"><strong>${esc(g.bed)}</strong></td>
-           <td rowspan="${g.orders.length}" style="vertical-align:middle;border-right:2px solid #e2e8f0;"><strong>${esc(g.patientName)}</strong></td>`
-        :'';
-
-      tr.innerHTML=`${patientCells}
-        <td><strong>${esc(o.orderType)}</strong><br><small>${esc(o.note)}</small></td>
-        <td>${esc(o.scheduleTimes.join(', '))||'-'}<br><small>ทำแล้ว: ${esc(o.completedTimes.join(', '))||'-'}</small><br><small>ผล: ${noteSummary}</small></td>
-        <td><span class='pill ${esc(o.status)}'>${statusLabel(o.status)}</span></td>
+      const patCell=i===0?`<td rowspan="${g.orders.length}" style="vertical-align:middle"><strong>${esc(g.bed)}</strong></td><td rowspan="${g.orders.length}" style="vertical-align:middle"><strong>${esc(g.patientName)}</strong></td>`:'';
+      tr.innerHTML=`${patCell}
+        <td><strong>${esc(o.orderType)}</strong> <span class="continue-badge">∞</span><br><small>${esc(o.note||'-')}</small></td>
+        <td>${esc((o.scheduleTimes||[]).join(', '))||'-'}</td>
         <td><div class="action-btns">
-          ${o.status==='done'?`<button class='btn btn-confirm' onclick="updateStatus('${esc(o.id)}','confirmed')">✓ ยืนยัน</button>`:''}
-          ${!isCancelled&&o.status!=='confirmed'?`<button class='btn btn-edit' onclick='openEdit(${JSON.stringify(o)})'>แก้ไข</button>`:''}
-          ${!isCancelled&&o.status!=='confirmed'?`<button class='btn btn-neutral' onclick="updateStatus('${esc(o.id)}','cancelled')">ยกเลิก</button>`:''}
-          <button class='btn btn-danger' onclick="deleteOrder('${esc(o.id)}')">ลบ</button>
+          <button class='btn btn-stop' onclick="stopContinue('${esc(o.id)}')">หยุด</button>
         </div></td>`;
-      rows.appendChild(tr);
+      continueRows.appendChild(tr);
     });
   });
+
+  /* Render Today — group ตามผู้ป่วย */
+  const groups={};
+  const groupList=[];
+  todayOrders.forEach(o=>{
+    const key=`${o.bed}__${o.patientName}`;
+    if(!groups[key]){groups[key]={bed:o.bed,patientName:o.patientName,orders:[]};groupList.push(groups[key]);}
+    groups[key].orders.push(o);
+  });
+
+  groupList.forEach(g=>{
+    const regularItems=g.orders.filter(o=>!isDtxOrder(o.orderType,o.note));
+    const dtxItems=g.orders.filter(o=>isDtxOrder(o.orderType,o.note));
+    const totalRows=Math.max(regularItems.length,dtxItems.length,1);
+    for(let i=0;i<totalRows;i++){
+      const tr=document.createElement('tr');
+      const regOrder=regularItems[i]||null;
+      const dtxOrder=dtxItems[i]||null;
+      const patientCell=i===0?`<td rowspan='${totalRows}' style='vertical-align:middle;border-right:2px solid #e2e8f0'><strong>${esc(g.bed)}</strong></td><td rowspan='${totalRows}' style='vertical-align:middle;border-right:2px solid #e2e8f0'><strong>${esc(g.patientName)}</strong></td>`:'';
+      const noteSummary=(regOrder?.completionNotes&&Object.keys(regOrder.completionNotes).length)?Object.entries(regOrder.completionNotes).map(([t,v])=>`${esc(t)}: ${esc(v)}`).join(' | '):'-';
+      const statusOrder=regOrder||dtxOrder;
+      const isCancelled=statusOrder?.status==='cancelled';
+      const regularOrderCell=regOrder?`<strong>${esc(regOrder.orderType||'-')}</strong><br><small>${esc(regOrder.note||'-')}</small>`:'-';
+      const timeCell=regOrder?`${esc((regOrder.scheduleTimes||[]).join(', '))||'-'}<br><small>ทำแล้ว: ${esc((regOrder.completedTimes||[]).join(', '))||'-'}</small><br><small>ผล: ${noteSummary}</small>`:'-';
+      const pillStatus=statusOrder?`<span class='pill ${esc(statusOrder.status)}'>${statusLabel(statusOrder.status)}</span>`:'-';
+      const actionBtns=statusOrder?`<div class="action-btns">
+        ${statusOrder.status==='done'?`<button class='btn btn-confirm' onclick="updateStatus('${esc(statusOrder.id)}','confirmed')">✓ ยืนยัน</button>`:''}
+        ${!isCancelled&&statusOrder.status!=='confirmed'?`<button class='btn btn-edit' onclick='openEdit(${JSON.stringify(statusOrder)})'>แก้ไข</button>`:''}
+        ${!isCancelled&&statusOrder.status!=='confirmed'?`<button class='btn btn-neutral' onclick="updateStatus('${esc(statusOrder.id)}','cancelled')">ยกเลิก</button>`:''}
+        <button class='btn btn-danger' onclick="deleteOrder('${esc(statusOrder.id)}')">ลบ</button>
+      </div>`:'-';
+      tr.innerHTML=`${patientCell}<td>${regularOrderCell}</td><td>${timeCell}</td><td>${pillStatus}</td><td>${actionBtns}</td>`;
+      rows.appendChild(tr);
+    }
+  });
 }
+
+function getExpectedShift(timeStr){
+  const m=timeStr.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if(!m) return null;
+  const h=parseInt(m[1],10);
+  if(h>=8&&h<=15) return 'morning';
+  if(h>=16&&h<=23) return 'afternoon';
+  return 'night';
+}
+
+function shiftName(s){return s==='morning'?'เช้า (08:00-15:59)':s==='afternoon'?'บ่าย (16:00-23:59)':'ดึก (00:00-07:59)';}
 
 async function createOrder(){
   const items=parseOrderItems();
   if(items.length===0){alert('กรุณาใส่ประเภทออเดอร์อย่างน้อย 1 รายการ');return;}
-  const body={patientName:patientName.value,bed:bed.value,note:note.value,priority:priority.value,orderDate:orderDate.value,shift:shift.value,orderItems:items};
+
+  /* ตรวจสอบเวลาที่ไม่ตรงกับเวรที่เลือก */
+  const currentShift=shift.value;
+  const wrongTimes=[];
+  items.forEach(item=>{
+    item.scheduleTimes.forEach(t=>{
+      const expected=getExpectedShift(t);
+      if(expected && expected!==currentShift){
+        wrongTimes.push(`"${t}" ควรอยู่เวร${shiftName(expected)}`);
+      }
+    });
+  });
+
+  if(wrongTimes.length>0){
+    const msg=`⚠️ พบเวลาที่อาจไม่ตรงกับเวร${shiftName(currentShift)}:\n\n${[...new Set(wrongTimes)].join('\n')}\n\nต้องการบันทึกต่อไหม?`;
+    if(!confirm(msg)) return;
+  }
+
+  const isContinue=document.getElementById('isContinue').checked;
+  const body={patientName:patientName.value,bed:bed.value,note:note.value,priority:priority.value,orderDate:orderDate.value,shift:shift.value,orderItems:items,isContinue};
   const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const payload=await r.json();
   if(!r.ok){alert(payload.message||'บันทึกไม่สำเร็จ');return;}
@@ -421,7 +521,18 @@ function parseOrderItems(){
   }).filter((x)=>x.orderType);
 }
 
-async function updateStatus(id,status){
+async function stopContinue(id){
+  const choice=confirm('หยุด Continue Order นี้\n\nกด OK = off ทันที (หายจากเวรนี้และเวรถัดไป)\nกด Cancel = off เวรถัดไป (เวรนี้ยังเห็นอยู่)');
+  if(choice){
+    /* off ทันที — ยกเลิก order นี้เลย */
+    await fetch(`/api/orders/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'cancelled'})});
+    await fetch(`/api/orders/${id}/continue`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({continueActive:false})});
+  } else {
+    /* off เวรถัดไป — แค่ปิด continue_active */
+    await fetch(`/api/orders/${id}/continue`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({continueActive:false})});
+  }
+  loadOrders();
+}
   await fetch(`/api/orders/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
   loadOrders();
 }

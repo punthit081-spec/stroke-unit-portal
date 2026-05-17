@@ -106,6 +106,8 @@ function toClientOrder(row) {
         status: row.status,
         isIv: row.is_iv || false,
         ivMl: row.iv_ml || {},
+        isContinue: row.is_continue || false,
+        continueActive: row.continue_active !== false,
         createdAt: row.created_at,
         updatedAt: row.updated_at,
         createdBy: row.created_by
@@ -153,20 +155,52 @@ app.post('/api/logout', (req, res) => {
 });
 
 // ===== ORDERS API =====
+/* API หยุด/เปิด continue */
+app.patch('/api/orders/:id/continue', requireAuth, async (req, res) => {
+    const { continueActive } = req.body;
+    const { data, error } = await supabase
+        .from('orders')
+        .update({ continue_active: continueActive, updated_at: new Date().toISOString() })
+        .eq('id', req.params.id)
+        .select().single();
+    if (error) return res.status(500).json({ success: false, message: error.message });
+    return res.json({ success: true, order: toClientOrder(data) });
+});
+
 app.get('/api/orders', async (req, res) => {
     const { date, shift } = req.query;
     if (!date || !shift || !isValidShift(shift)) {
         return res.status(400).json({ success: false, message: 'ต้องระบุ date (YYYY-MM-DD) และ shift (morning|afternoon|night)' });
     }
-    const { data, error } = await supabase
+
+    /* ดึง orders ของเวรนี้ */
+    const { data: todayOrders, error } = await supabase
         .from('orders')
         .select('*')
         .eq('order_date', date)
         .eq('shift', shift)
         .order('created_at', { ascending: false });
-
     if (error) return res.status(500).json({ success: false, message: error.message });
-    return res.json({ success: true, orders: data.map(toClientOrder) });
+
+    /* ดึง continue orders ที่ยัง active อยู่ (จากทุกวันทุกเวร) */
+    const { data: continueOrders } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('is_continue', true)
+        .eq('continue_active', true)
+        .neq('status', 'cancelled')
+        .order('created_at', { ascending: true });
+
+    /* กรอง continue orders ที่ยังไม่อยู่ในเวรนี้ */
+    const todayIds = new Set(todayOrders.map(o => `${o.patient_name}__${o.order_type}`));
+    const extraContinue = (continueOrders || []).filter(o =>
+        !(o.order_date === date && o.shift === shift) &&
+        !todayIds.has(`${o.patient_name}__${o.order_type}`)
+    );
+
+    /* รวมทั้งหมด */
+    const allOrders = [...todayOrders, ...extraContinue];
+    return res.json({ success: true, orders: allOrders.map(toClientOrder) });
 });
 
 app.post('/api/orders', requireAuth, async (req, res) => {
@@ -176,6 +210,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
     }
 
     let normalizedItems = [];
+    let isContinue = false;
     if (Array.isArray(orderItems) && orderItems.length > 0) {
         normalizedItems = orderItems
             .map((x) => ({
@@ -185,6 +220,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
                 isIv: x.isIv === true
             }))
             .filter((x) => x.orderType);
+        isContinue = req.body.isContinue === true;
     } else if (orderType) {
         normalizedItems = [{
             orderType: String(orderType).trim(),
@@ -215,6 +251,8 @@ app.post('/api/orders', requireAuth, async (req, res) => {
             status: 'pending',
             is_iv: entry.isIv || false,
             iv_ml: {},
+            is_continue: isContinue,
+            continue_active: true,
             created_at: createdAt,
             updated_at: createdAt,
             created_by: req.user.username
