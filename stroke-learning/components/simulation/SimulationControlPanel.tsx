@@ -59,13 +59,13 @@ export function SimulationControlPanel({
     <GlassPanel className="p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-med-cyan">Simulation controls</p>
-          <h2 className="mt-1 text-xl font-semibold text-white">Ischemia progression</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ui-brand">Simulation controls</p>
+          <h2 className="mt-1 text-xl font-semibold text-ui-heading">Ischemia progression</h2>
         </div>
         <button
           type="button"
           onClick={onReset}
-          className="focus-ring grid size-10 place-items-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition hover:border-med-cyan/30 hover:text-white"
+          className="focus-ring grid size-10 place-items-center rounded-xl border border-ui-border bg-ui-muted text-ui-text transition hover:border-ui-brand/30 hover:text-ui-heading"
           aria-label="Reset simulation"
           title="Reset"
         >
@@ -73,14 +73,14 @@ export function SimulationControlPanel({
         </button>
       </div>
 
-      <label className="mt-5 block text-sm font-semibold text-slate-200" htmlFor="territory-select">
+      <label className="mt-5 block text-sm font-semibold text-ui-text" htmlFor="territory-select">
         Territory
       </label>
       <select
         id="territory-select"
         value={selectedTerritoryId}
         onChange={(event) => onTerritoryChange(event.target.value as TerritoryId)}
-        className="focus-ring mt-2 w-full rounded-xl border border-white/10 bg-med-night px-4 py-3 text-sm text-white"
+        className="focus-ring mt-2 w-full rounded-xl border border-ui-border bg-ui-surface px-4 py-3 text-sm text-ui-heading"
       >
         {territories.map((territory) => (
           <option key={territory.id} value={territory.id}>
@@ -91,19 +91,19 @@ export function SimulationControlPanel({
 
       <div className="mt-5">
         <div className="flex items-center justify-between gap-3 text-sm">
-          <label className="font-semibold text-slate-200" htmlFor="time-slider">
+          <label className="font-semibold text-ui-text" htmlFor="time-slider">
             Time after onset
           </label>
-          <span className="rounded-full border border-med-cyan/25 bg-med-cyan/10 px-3 py-1 text-xs font-semibold text-med-cyan">
+          <span className="rounded-full border border-ui-brand/25 bg-ui-brand/10 px-3 py-1 text-xs font-semibold text-ui-brand">
             {formatTime(timeMinutes)}
           </span>
         </div>
 
-        <div className="mt-3 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2.5">
-          <Clock3 className="size-4 shrink-0 text-med-cyan" aria-hidden />
+        <div className="mt-3 flex items-center gap-2 rounded-xl border border-ui-border bg-ui-muted px-3 py-2.5">
+          <Clock3 className="size-4 shrink-0 text-ui-brand" aria-hidden />
           <div>
-            <p className="text-xs font-semibold text-white">{timePhase(timeMinutes)}</p>
-            <p className="mt-0.5 text-[11px] leading-4 text-slate-400">
+            <p className="text-xs font-semibold text-ui-heading">{timePhase(timeMinutes)}</p>
+            <p className="mt-0.5 text-[11px] leading-4 text-ui-subtle">
               เลื่อนเวลาเพื่อดู core ขยาย, penumbra ลดลง และผลของ reperfusion
             </p>
           </div>
@@ -117,7 +117,7 @@ export function SimulationControlPanel({
           step={5}
           value={timeMinutes}
           onChange={(event) => onTimeChange(Number(event.target.value))}
-          className="mt-4 w-full accent-med-cyan"
+          className="mt-4 w-full accent-ui-brand"
         />
         <div className="mt-2 flex justify-between text-xs text-slate-500">
           <span>0</span>
@@ -135,8 +135,8 @@ export function SimulationControlPanel({
               className={cn(
                 "rounded-lg border px-1 py-2 text-[11px] font-semibold transition",
                 timeMinutes === item.value
-                  ? "border-med-cyan/45 bg-med-cyan/15 text-med-cyan"
-                  : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/25"
+                  ? "border-ui-brand/45 bg-ui-brand/15 text-ui-brand"
+                  : "border-ui-border bg-ui-muted text-ui-subtle hover:border-ui-border"
               )}
             >
               {item.label}
@@ -144,7 +144,7 @@ export function SimulationControlPanel({
           ))}
         </div>
 
-        <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-slate-400" htmlFor="time-input">
+        <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-ui-subtle" htmlFor="time-input">
           ระบุนาทีโดยตรง
         </label>
         <div className="mt-2 flex items-center gap-2">
@@ -159,16 +159,16 @@ export function SimulationControlPanel({
               const nextValue = clampSimulationMinutes(Number(event.target.value));
               onTimeChange(Number.isNaN(nextValue) ? 0 : nextValue);
             }}
-            className="focus-ring w-full rounded-xl border border-white/10 bg-med-night px-4 py-3 text-sm text-white"
+            className="focus-ring w-full rounded-xl border border-ui-border bg-ui-surface px-4 py-3 text-sm text-ui-heading"
           />
-          <span className="shrink-0 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-sm text-slate-300">
+          <span className="shrink-0 rounded-xl border border-ui-border bg-ui-muted px-3 py-3 text-sm text-ui-text">
             min
           </span>
         </div>
       </div>
 
       <div className="mt-5">
-        <p className="text-sm font-semibold text-slate-200">Reperfusion scenario</p>
+        <p className="text-sm font-semibold text-ui-text">Reperfusion scenario</p>
         <div className="mt-3 grid gap-2">
           {modes.map((mode) => {
             const selected = mode.value === reperfusionMode;
@@ -181,12 +181,12 @@ export function SimulationControlPanel({
                 className={cn(
                   "focus-ring rounded-xl border px-4 py-3 text-left transition",
                   selected
-                    ? "border-med-cyan/[0.45] bg-med-cyan/[0.12] shadow-glow"
-                    : "border-white/10 bg-white/[0.035] hover:border-white/20"
+                    ? "border-ui-brand/[0.45] bg-ui-brand/[0.12] shadow-glow"
+                    : "border-ui-border bg-ui-muted hover:border-ui-border"
                 )}
               >
-                <span className="block text-sm font-semibold text-white">{mode.label}</span>
-                <span className="block text-xs text-slate-400">{mode.detail}</span>
+                <span className="block text-sm font-semibold text-ui-heading">{mode.label}</span>
+                <span className="block text-xs text-ui-subtle">{mode.detail}</span>
               </button>
             );
           })}

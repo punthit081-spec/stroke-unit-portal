@@ -18,13 +18,13 @@ export function CaseCard({ strokeCase, selected, onSelect }: CaseCardProps) {
       className={cn(
         "focus-ring w-full rounded-2xl border p-4 text-left transition duration-200",
         selected
-          ? "border-med-cyan/[0.45] bg-med-cyan/[0.12] shadow-glow"
-          : "border-white/10 bg-white/[0.035] hover:border-white/20 hover:bg-white/[0.055]"
+          ? "border-ui-brand/[0.45] bg-ui-brand/[0.12] shadow-glow"
+          : "border-ui-border bg-ui-muted hover:border-ui-border hover:bg-ui-muted"
       )}
     >
-      <p className="text-sm font-semibold text-white">{strokeCase.title}</p>
-      <p className="mt-2 text-xs leading-5 text-slate-400">{strokeCase.chiefComplaint}</p>
-      <div className="mt-3 inline-flex rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">
+      <p className="text-sm font-semibold text-ui-heading">{strokeCase.title}</p>
+      <p className="mt-2 text-xs leading-5 text-ui-subtle">{strokeCase.chiefComplaint}</p>
+      <div className="mt-3 inline-flex rounded-full border border-ui-border px-3 py-1 text-xs text-ui-text">
         {strokeCase.ageRange}
       </div>
     </button>

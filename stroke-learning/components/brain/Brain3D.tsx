@@ -20,10 +20,10 @@ const Brain3DViewer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="relative flex h-[460px] items-center justify-center overflow-hidden rounded-[1.75rem] border border-med-cyan/20 bg-med-deep/[0.78] shadow-glow">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-med-cyan/70 to-transparent" />
-        <div className="flex flex-col items-center gap-3 text-med-cyan">
-          <div className="size-10 animate-spin rounded-full border-2 border-med-cyan/30 border-t-med-cyan" />
+      <div className="relative flex h-[460px] items-center justify-center overflow-hidden rounded-[1.75rem] border border-ui-brand/20 bg-ui-surface shadow-glow">
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ui-brand/70 to-transparent" />
+        <div className="flex flex-col items-center gap-3 text-ui-brand">
+          <div className="size-10 animate-spin rounded-full border-2 border-ui-brand/30 border-t-med-cyan" />
           <p className="text-sm font-semibold">กำลังโหลดโมเดลสมอง 3 มิติ...</p>
         </div>
       </div>

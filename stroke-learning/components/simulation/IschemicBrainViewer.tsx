@@ -537,7 +537,7 @@ export function IschemicBrainViewer({
   );
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#030506] p-3 sm:p-4">
+    <div className="ct-viewer text-slate-100 overflow-hidden rounded-2xl border border-white/10 bg-[#030506] p-3 sm:p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">

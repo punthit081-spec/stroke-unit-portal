@@ -68,15 +68,15 @@ export function BrainViewer({ territories, selectedId, onSelect, compact = false
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-[1.75rem] border border-med-cyan/20 bg-med-deep/[0.78] shadow-glow",
+        "relative overflow-hidden rounded-[1.75rem] border border-ui-brand/20 bg-ui-surface shadow-glow",
         compact ? "p-3" : "p-4 sm:p-6"
       )}
       aria-label="Interactive brain vascular territory map"
     >
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-med-cyan/70 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ui-brand/70 to-transparent" />
       <div className="pointer-events-none absolute inset-0 opacity-25" aria-hidden>
-        <div className="absolute inset-x-8 top-0 h-24 border-t border-med-cyan/30" />
-        <div className="absolute left-1/2 top-0 h-full w-px bg-med-cyan/10" />
+        <div className="absolute inset-x-8 top-0 h-24 border-t border-ui-brand/30" />
+        <div className="absolute left-1/2 top-0 h-full w-px bg-ui-brand/10" />
       </div>
 
       <motion.div
@@ -219,12 +219,12 @@ export function BrainViewer({ territories, selectedId, onSelect, compact = false
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-med-cyan">Selected territory</p>
-          <h2 className="mt-1 text-lg font-semibold text-white">
-            {selected.titleThai} <span className="text-sm text-slate-300">({selected.shortLabel})</span>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ui-brand">Selected territory</p>
+          <h2 className="mt-1 text-lg font-semibold text-ui-heading">
+            {selected.titleThai} <span className="text-sm text-ui-text">({selected.shortLabel})</span>
           </h2>
         </div>
-        <div className="rounded-full border border-med-artery/25 bg-med-artery/10 px-3 py-1 text-xs font-semibold text-rose-100">
+        <div className="rounded-full border border-med-artery/25 bg-med-artery/10 px-3 py-1 text-xs font-semibold text-rose-700">
           Educational localization map
         </div>
       </div>

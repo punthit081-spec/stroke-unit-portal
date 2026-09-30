@@ -10,7 +10,7 @@ export function GlassPanel({ className, interactive = false, ...props }: GlassPa
     <div
       className={cn(
         "glass-panel rounded-2xl",
-        interactive && "transition duration-300 hover:-translate-y-1 hover:border-med-cyan/40 hover:shadow-glow",
+        interactive && "transition duration-300 hover:-translate-y-1 hover:border-ui-brand/40 hover:shadow-glow",
         className
       )}
       {...props}

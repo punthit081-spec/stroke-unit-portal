@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Clipboard, Copy, Download, FileJson, Search, SlidersHorizontal, TextCursorInput } from "lucide-react";
+import { Clipboard, Copy, Download, FileJson, Search, SlidersHorizontal, TextCursorInput } from "lucide-react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { cn } from "@/lib/utils";
 import { itemMatchesQuery, reviewModules, reviewStatuses } from "@/lib/content/medicalContentReview";
@@ -12,10 +12,10 @@ interface ContentReviewDashboardProps {
 }
 
 const statusStyles: Record<ReviewDashboardStatus, string> = {
-  pending: "border-med-amber/30 bg-med-amber/10 text-med-amber",
-  reviewed: "border-med-mint/30 bg-med-mint/10 text-med-mint",
-  needs_revision: "border-med-artery/30 bg-med-artery/10 text-rose-100",
-  uncertain: "border-med-blue/30 bg-med-blue/10 text-med-cyan"
+  pending: "border-med-amber/30 bg-med-amber/10 text-amber-800",
+  reviewed: "border-med-mint/30 bg-med-mint/10 text-emerald-700",
+  needs_revision: "border-med-artery/30 bg-med-artery/10 text-rose-700",
+  uncertain: "border-med-blue/30 bg-med-blue/10 text-ui-brand"
 };
 
 const LOCAL_STATUS_STORAGE_KEY = "stroke-content-review-status-overrides-v1";
@@ -57,21 +57,21 @@ function downloadJsonFile(filename: string, payload: unknown) {
   URL.revokeObjectURL(url);
 }
 
-function ContentList({ title, values, emptyText, lightMode }: { title: string; values: string[]; emptyText: string; lightMode: boolean }) {
+function ContentList({ title, values, emptyText }: { title: string; values: string[]; emptyText: string }) {
   return (
     <section>
-      <h4 className={cn("text-sm font-semibold", lightMode ? "text-slate-950" : "text-white")}>{title}</h4>
+      <h4 className={cn("text-sm font-semibold", "text-ui-heading")}>{title}</h4>
       {values.length > 0 ? (
-        <ul className={cn("mt-2 space-y-2 text-sm leading-6", lightMode ? "text-slate-700" : "text-slate-300")}>
+        <ul className={cn("mt-2 space-y-2 text-sm leading-6", "text-ui-text")}>
           {values.map((value) => (
             <li key={value} className="flex gap-2">
-              <span className={cn("mt-2 size-1.5 shrink-0 rounded-full", lightMode ? "bg-cyan-700" : "bg-med-cyan")} />
+              <span className={cn("mt-2 size-1.5 shrink-0 rounded-full", "bg-ui-brand")} />
               <span>{value}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className={cn("mt-2 text-sm", lightMode ? "text-slate-500" : "text-slate-500")}>{emptyText}</p>
+        <p className={cn("mt-2 text-sm", "text-slate-500")}>{emptyText}</p>
       )}
     </section>
   );
@@ -84,7 +84,6 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const [comfortableMode, setComfortableMode] = useState(true);
   const [largeText, setLargeText] = useState(false);
-  const [lightMode, setLightMode] = useState(false);
   const [copiedLabel, setCopiedLabel] = useState("");
   const [statusOverrides, setStatusOverrides] = useState<StatusOverrides>({});
   const [overridesLoaded, setOverridesLoaded] = useState(false);
@@ -232,13 +231,13 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
 
   return (
     <div className={cn("space-y-6", largeText && "text-lg")}>
-      {storageWarning && <p role="status" className="rounded-xl border border-med-amber/30 bg-med-amber/10 p-4 text-sm text-med-amber">{storageWarning}</p>}
+      {storageWarning && <p role="status" className="rounded-xl border border-med-amber/30 bg-med-amber/10 p-4 text-sm text-amber-800">{storageWarning}</p>}
       <GlassPanel className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-med-cyan">Content review dashboard</p>
-            <h1 className="mt-2 text-3xl font-semibold text-white">Medical content review</h1>
-            <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-300">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ui-brand">Content review dashboard</p>
+            <h1 className="mt-2 text-3xl font-semibold text-ui-heading">Medical content review</h1>
+            <p className="mt-3 max-w-4xl text-sm leading-7 text-ui-text">
               This content is for educational simulation only and requires expert/local protocol review before official use.
             </p>
           </div>
@@ -250,19 +249,19 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
               className={cn(
                 "focus-ring inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition",
                 changedItems.length > 0
-                  ? "border-med-amber/30 bg-med-amber/10 text-white hover:border-med-amber/50"
-                  : "cursor-not-allowed border-white/10 bg-white/[0.03] text-slate-500"
+                  ? "border-med-amber/30 bg-med-amber/10 text-ui-heading hover:border-med-amber/50"
+                  : "cursor-not-allowed border-ui-border bg-ui-muted text-slate-500"
               )}
             >
-              <Download className="size-4 text-med-amber" aria-hidden />
+              <Download className="size-4 text-amber-800" aria-hidden />
               Export changed JSON
             </button>
             <button
               type="button"
               onClick={() => handleCopy("filtered", filteredItems)}
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-med-cyan/25 bg-med-cyan/10 px-4 py-3 text-sm font-semibold text-white transition hover:border-med-cyan/45"
+              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-ui-brand/25 bg-ui-brand/10 px-4 py-3 text-sm font-semibold text-ui-heading transition hover:border-ui-brand/45"
             >
-              <FileJson className="size-4 text-med-cyan" aria-hidden />
+              <FileJson className="size-4 text-ui-brand" aria-hidden />
               Copy filtered JSON
             </button>
           </div>
@@ -281,24 +280,24 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
       <GlassPanel className="p-4">
         <div className="grid gap-3 xl:grid-cols-[1fr_220px_220px_auto] xl:items-end">
           <label className="block">
-            <span className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-200">
-              <Search className="size-4 text-med-cyan" aria-hidden />
+            <span className="mb-2 flex items-center gap-2 text-sm font-semibold text-ui-text">
+              <Search className="size-4 text-ui-brand" aria-hidden />
               Search content
             </span>
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search titles, findings, cautions, source files..."
-              className="focus-ring w-full rounded-xl border border-white/10 bg-med-night px-4 py-3 text-sm text-white placeholder:text-slate-500"
+              className="focus-ring w-full rounded-xl border border-ui-border bg-ui-surface px-4 py-3 text-sm text-ui-heading placeholder:text-slate-500"
             />
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-200">Module</span>
+            <span className="mb-2 block text-sm font-semibold text-ui-text">Module</span>
             <select
               value={moduleFilter}
               onChange={(event) => setModuleFilter(event.target.value as ReviewDashboardModule | "all")}
-              className="focus-ring w-full rounded-xl border border-white/10 bg-med-night px-4 py-3 text-sm text-white"
+              className="focus-ring w-full rounded-xl border border-ui-border bg-ui-surface px-4 py-3 text-sm text-ui-heading"
             >
               <option value="all">All modules</option>
               {reviewModules.map((module) => (
@@ -310,11 +309,11 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
           </label>
 
           <label className="block">
-            <span className="mb-2 block text-sm font-semibold text-slate-200">Review status</span>
+            <span className="mb-2 block text-sm font-semibold text-ui-text">Review status</span>
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value as ReviewDashboardStatus | "all")}
-              className="focus-ring w-full rounded-xl border border-white/10 bg-med-night px-4 py-3 text-sm text-white"
+              className="focus-ring w-full rounded-xl border border-ui-border bg-ui-surface px-4 py-3 text-sm text-ui-heading"
             >
               <option value="all">All statuses</option>
               {reviewStatuses.map((status) => (
@@ -329,7 +328,6 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
             {[
               { label: "Comfort", value: comfortableMode, onClick: () => setComfortableMode((value) => !value), icon: SlidersHorizontal },
               { label: "Large text", value: largeText, onClick: () => setLargeText((value) => !value), icon: TextCursorInput },
-              { label: "Light", value: lightMode, onClick: () => setLightMode((value) => !value), icon: CheckCircle2 }
             ].map((toggle) => {
               const Icon = toggle.icon;
               return (
@@ -341,8 +339,8 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
                   className={cn(
                     "focus-ring inline-flex items-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition",
                     toggle.value
-                      ? "border-med-cyan/40 bg-med-cyan/[0.12] text-white"
-                      : "border-white/10 bg-white/[0.04] text-slate-300"
+                      ? "border-ui-brand/40 bg-ui-brand/[0.12] text-ui-heading"
+                      : "border-ui-border bg-ui-muted text-ui-text"
                   )}
                 >
                   <Icon className="size-4" aria-hidden />
@@ -353,14 +351,14 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-400">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ui-subtle">
           <p>
-            Showing <span className="font-semibold text-white">{filteredItems.length}</span> of{" "}
-            <span className="font-semibold text-white">{items.length}</span> normalized records.{" "}
-            <span className="font-semibold text-med-amber">{changedItems.length}</span> modified locally.
+            Showing <span className="font-semibold text-ui-heading">{filteredItems.length}</span> of{" "}
+            <span className="font-semibold text-ui-heading">{items.length}</span> normalized records.{" "}
+            <span className="font-semibold text-amber-800">{changedItems.length}</span> modified locally.
           </p>
           {copiedLabel && (
-            <p className="inline-flex items-center gap-2 rounded-full border border-med-mint/25 bg-med-mint/10 px-3 py-1 text-med-mint">
+            <p className="inline-flex items-center gap-2 rounded-full border border-med-mint/25 bg-med-mint/10 px-3 py-1 text-emerald-700">
               <Clipboard className="size-4" aria-hidden />
               {copiedLabel === "Copy unavailable" ? copiedLabel : `Copied ${copiedLabel} JSON`}
             </p>
@@ -379,22 +377,20 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
               key={itemKey}
               className={cn(
                 "rounded-2xl border p-5 shadow-panel transition",
-                lightMode
-                  ? "border-slate-200 bg-slate-50 text-slate-950"
-                  : "border-white/10 bg-white/[0.035] text-slate-100"
+                "border-ui-border bg-ui-muted text-ui-heading"
               )}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap gap-2">
-                    <span className="rounded-full border border-med-cyan/25 bg-med-cyan/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-med-cyan">
+                    <span className="rounded-full border border-ui-brand/25 bg-ui-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-ui-brand">
                       {item.module}
                     </span>
                     <span className={cn("rounded-full border px-3 py-1 text-xs font-semibold", statusStyles[item.reviewStatus])}>
                       {item.reviewStatus.replace("_", " ")}
                     </span>
                     {modifiedLocally && (
-                      <span className="rounded-full border border-med-amber/25 bg-med-amber/10 px-3 py-1 text-xs font-semibold text-med-amber">
+                      <span className="rounded-full border border-med-amber/25 bg-med-amber/10 px-3 py-1 text-xs font-semibold text-amber-800">
                         modified locally
                       </span>
                     )}
@@ -402,17 +398,17 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
                       className={cn(
                         "rounded-full border px-3 py-1 text-xs font-semibold",
                         item.referencesNeeded
-                          ? "border-med-amber/25 bg-med-amber/10 text-med-amber"
-                          : "border-med-mint/25 bg-med-mint/10 text-med-mint"
+                          ? "border-med-amber/25 bg-med-amber/10 text-amber-800"
+                          : "border-med-mint/25 bg-med-mint/10 text-emerald-700"
                       )}
                     >
                       {item.referencesNeeded ? "references needed" : "reference flag clear"}
                     </span>
                   </div>
-                  <h2 className={cn("mt-3 text-xl font-semibold", lightMode ? "text-slate-950" : "text-white")}>
+                  <h2 className={cn("mt-3 text-xl font-semibold", "text-ui-heading")}>
                     {item.titleTh}
                   </h2>
-                  <p className={cn("mt-1 text-sm", lightMode ? "text-slate-600" : "text-slate-400")}>{item.titleEn}</p>
+                  <p className={cn("mt-1 text-sm", "text-ui-subtle")}>{item.titleEn}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -428,9 +424,7 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
                     }
                     className={cn(
                       "focus-ring rounded-xl border px-3 py-2 text-sm font-semibold transition",
-                      lightMode
-                        ? "border-slate-300 bg-white text-slate-800 hover:border-cyan-600"
-                        : "border-white/10 bg-med-night text-slate-200 hover:border-med-cyan/30"
+                      "border-ui-border bg-ui-surface text-ui-text hover:border-ui-brand/30"
                     )}
                   >
                     {reviewStatuses.map((status) => (
@@ -444,9 +438,7 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
                     onClick={() => handleCopy(item.id, item)}
                     className={cn(
                       "focus-ring inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition",
-                      lightMode
-                        ? "border-slate-300 bg-white text-slate-800 hover:border-cyan-600"
-                        : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-med-cyan/30"
+                      "border-ui-border bg-ui-muted text-ui-text hover:border-ui-brand/30"
                     )}
                   >
                     <Copy className="size-4" aria-hidden />
@@ -458,9 +450,7 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
                     aria-expanded={expanded}
                     className={cn(
                       "focus-ring rounded-xl border px-3 py-2 text-sm font-semibold transition",
-                      lightMode
-                        ? "border-slate-300 bg-white text-slate-800 hover:border-cyan-600"
-                        : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-med-cyan/30"
+                      "border-ui-border bg-ui-muted text-ui-text hover:border-ui-brand/30"
                     )}
                   >
                     {expanded ? "Collapse" : "Expand"}
@@ -468,23 +458,23 @@ export function ContentReviewDashboard({ items }: ContentReviewDashboardProps) {
                 </div>
               </div>
 
-              <div className={cn("mt-4 rounded-xl border p-4", lightMode ? "border-slate-200 bg-white" : "border-white/10 bg-med-night/[0.35]")}>
-                <p className={cn("text-sm leading-7", lightMode ? "text-slate-800" : "text-slate-300")}>{item.summaryTh}</p>
+              <div className={cn("mt-4 rounded-xl border p-4", "border-ui-border bg-ui-surface")}>
+                <p className={cn("text-sm leading-7", "text-ui-text")}>{item.summaryTh}</p>
               </div>
 
               <div className={cn("mt-4 grid gap-4", expanded ? "lg:grid-cols-2" : "")}>
-                <ContentList title="Key findings" values={item.keyFindingsTh.slice(0, expanded ? undefined : 3)} emptyText="No key findings listed." lightMode={lightMode} />
+                <ContentList title="Key findings" values={item.keyFindingsTh.slice(0, expanded ? undefined : 3)} emptyText="No key findings listed." />
                 {expanded && (
                   <>
-                    <ContentList title="Nursing concerns" values={item.nursingConcernsTh} emptyText="No nursing concerns listed." lightMode={lightMode} />
-                    <ContentList title="Localization pearls" values={item.localizationPearlsTh} emptyText="No localization pearls listed." lightMode={lightMode} />
-                    <ContentList title="Caution notes" values={item.cautionNotesTh} emptyText="No caution notes listed." lightMode={lightMode} />
+                    <ContentList title="Nursing concerns" values={item.nursingConcernsTh} emptyText="No nursing concerns listed." />
+                    <ContentList title="Localization pearls" values={item.localizationPearlsTh} emptyText="No localization pearls listed." />
+                    <ContentList title="Caution notes" values={item.cautionNotesTh} emptyText="No caution notes listed." />
                   </>
                 )}
               </div>
 
               {expanded && (
-                <div className={cn("mt-4 grid gap-3 rounded-xl border p-4 text-sm", lightMode ? "border-slate-200 bg-white text-slate-700" : "border-white/10 bg-white/[0.025] text-slate-300")}>
+                <div className={cn("mt-4 grid gap-3 rounded-xl border p-4 text-sm", "border-ui-border bg-ui-muted text-ui-text")}>
                   <p>
                     <span className="font-semibold">Source:</span> {item.sourceFile}
                     {item.sourceCollection ? ` / ${item.sourceCollection}` : ""}

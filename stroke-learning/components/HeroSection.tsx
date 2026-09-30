@@ -23,12 +23,12 @@ export function HeroSection({ strokeTerritories, stats }: HeroSectionProps) {
 
   if (!selected) {
     return (
-      <section className="relative overflow-hidden rounded-[2rem] border border-med-cyan/20 bg-med-deep/[0.72] p-5 shadow-glow sm:p-8 lg:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-med-cyan">Stroke Unit Simulation</p>
-        <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl">
+      <section className="relative overflow-hidden rounded-[2rem] border border-ui-brand/20 bg-ui-surface p-5 shadow-glow sm:p-8 lg:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ui-brand">Stroke Unit Simulation</p>
+        <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-tight text-ui-heading sm:text-5xl lg:text-6xl">
           Stroke Unit Interactive Learning Platform
         </h1>
-        <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+        <p className="mt-5 max-w-2xl text-base leading-8 text-ui-text sm:text-lg">
           Reviewed and published content is required before the learning workspace can render.
         </p>
       </section>
@@ -36,8 +36,8 @@ export function HeroSection({ strokeTerritories, stats }: HeroSectionProps) {
   }
 
   return (
-    <section className="relative overflow-hidden rounded-[2rem] border border-med-cyan/20 bg-med-deep/[0.72] p-5 shadow-glow sm:p-8 lg:p-10">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-med-cyan to-transparent opacity-70" />
+    <section className="relative overflow-hidden rounded-[2rem] border border-ui-brand/20 bg-ui-surface p-5 shadow-glow sm:p-8 lg:p-10">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ui-brand to-transparent opacity-70" />
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -45,14 +45,14 @@ export function HeroSection({ strokeTerritories, stats }: HeroSectionProps) {
           transition={{ duration: 0.55 }}
           className="min-w-0"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-med-cyan/25 bg-med-cyan/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-med-cyan">
+          <div className="inline-flex items-center gap-2 rounded-full border border-ui-brand/25 bg-ui-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-ui-brand">
             <Brain className="size-4" aria-hidden />
             Stroke Unit Simulation
           </div>
-          <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-tight text-ui-heading sm:text-5xl lg:text-6xl">
             Stroke Unit Interactive Learning Platform
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-8 text-ui-text sm:text-lg">
             แพลตฟอร์มเรียนรู้ stroke localization, vascular territories, NIHSS reasoning และ nursing management
             แบบ interactive สำหรับทีม Stroke Unit และผู้เรียนสายสุขภาพ
           </p>
@@ -60,21 +60,21 @@ export function HeroSection({ strokeTerritories, stats }: HeroSectionProps) {
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               href="/simulator"
-              className="focus-ring inline-flex items-center gap-2 rounded-xl bg-med-cyan px-5 py-3 text-sm font-semibold text-med-night shadow-glow transition hover:bg-white"
+              className="focus-ring inline-flex items-center gap-2 rounded-xl bg-ui-brand px-5 py-3 text-sm font-semibold text-white shadow-glow transition hover:bg-ui-brandHover"
             >
               Start Simulation
               <ArrowRight className="size-4" aria-hidden />
             </Link>
             <Link
               href="/territories"
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.06] px-5 py-3 text-sm font-semibold text-white transition hover:border-med-cyan/40"
+              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-ui-border bg-ui-muted px-5 py-3 text-sm font-semibold text-ui-heading transition hover:border-ui-brand/40"
             >
               <Map className="size-4" aria-hidden />
               Explore Territories
             </Link>
             <Link
               href="/cases"
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.06] px-5 py-3 text-sm font-semibold text-white transition hover:border-med-cyan/40"
+              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-ui-border bg-ui-muted px-5 py-3 text-sm font-semibold text-ui-heading transition hover:border-ui-brand/40"
             >
               <ClipboardList className="size-4" aria-hidden />
               Practice Cases
@@ -87,9 +87,9 @@ export function HeroSection({ strokeTerritories, stats }: HeroSectionProps) {
               [String(stats.cases), "fictional cases"],
               [String(stats.nihssItems), "NIHSS items"]
             ].map(([value, label]) => (
-              <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                <p className="text-2xl font-semibold text-white">{value}</p>
-                <p className="mt-1 text-xs uppercase tracking-[0.16em] text-slate-400">{label}</p>
+              <div key={label} className="rounded-2xl border border-ui-border bg-ui-muted p-4">
+                <p className="text-2xl font-semibold text-ui-heading">{value}</p>
+                <p className="mt-1 text-xs uppercase tracking-[0.16em] text-ui-subtle">{label}</p>
               </div>
             ))}
           </div>
@@ -107,11 +107,11 @@ export function HeroSection({ strokeTerritories, stats }: HeroSectionProps) {
             compact
           />
           <GlassPanel className="mt-4 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-med-cyan">Live teaching focus</p>
-            <h2 className="mt-2 text-lg font-semibold text-white">
-              {selected.titleThai} <span className="text-sm text-slate-400">({selected.shortLabel})</span>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ui-brand">Live teaching focus</p>
+            <h2 className="mt-2 text-lg font-semibold text-ui-heading">
+              {selected.titleThai} <span className="text-sm text-ui-subtle">({selected.shortLabel})</span>
             </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-300">{selected.summary}</p>
+            <p className="mt-2 text-sm leading-6 text-ui-text">{selected.summary}</p>
           </GlassPanel>
         </motion.div>
       </div>

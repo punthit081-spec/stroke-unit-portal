@@ -926,8 +926,8 @@ function BrainModel({
 function ModelLoading() {
   return (
     <Html center>
-      <div className="flex w-48 flex-col items-center gap-3 rounded-xl border border-med-cyan/20 bg-med-night/90 p-4 text-center text-med-cyan backdrop-blur">
-        <div className="size-8 animate-spin rounded-full border-2 border-med-cyan/25 border-t-med-cyan" />
+      <div className="flex w-48 flex-col items-center gap-3 rounded-xl border border-ui-brand/20 bg-ui-surface p-4 text-center text-ui-brand backdrop-blur">
+        <div className="size-8 animate-spin rounded-full border-2 border-ui-brand/25 border-t-med-cyan" />
         <span className="text-xs font-semibold">
           กำลังโหลดโมเดลสมอง 3 มิติ...
         </span>
@@ -1218,7 +1218,7 @@ export function BrainFactsViewer({
         if (lesson && territories.some((territory) => territory.id === lesson)) onSelect(lesson);
       }
     };
-    return <section ref={viewerRef} className="overflow-auto rounded-2xl border border-white/15 bg-[#0b1c2c] shadow-panel fullscreen:rounded-none" aria-label="แผนผังหลอดเลือดสมองสามมิติ">
+    return <section ref={viewerRef} className="overflow-auto rounded-2xl border border-ui-border bg-ui-surface shadow-panel fullscreen:rounded-none" aria-label="แผนผังหลอดเลือดสมองสามมิติ">
       <ArterialWorkspace {...arteryProps} view={arteryView}
         onLayer={(layer) => {
           const selectedArtery = cerebralArteries.find((item) => item.id === arteryId);
@@ -1231,7 +1231,7 @@ export function BrainFactsViewer({
         onView={(view) => { setArteryView(view); setViewerRevision((value) => value + 1); }}
         onReset={() => { setArteryId(null); setIsolateArtery(false); setArteryBrain(true); setArteryLayers({ major: true, perforators: false }); setArteryView("oblique"); setViewerRevision((value) => value + 1); }}
         onFullscreen={toggleFullscreen}>
-        <ModelErrorBoundary fallback={<div role="alert" className="grid h-full place-items-center p-6 text-center text-slate-200">ไม่สามารถแสดงโมเดลหลอดเลือดได้ กรุณาเปิด WebGL แล้วโหลดหน้าใหม่</div>}>
+        <ModelErrorBoundary fallback={<div role="alert" className="grid h-full place-items-center p-6 text-center text-ui-text">ไม่สามารถแสดงโมเดลหลอดเลือดได้ กรุณาเปิด WebGL แล้วโหลดหน้าใหม่</div>}>
           <Canvas camera={{ position: [4, 1.4, 6], fov: 36 }} gl={{ antialias: true, alpha: true }} dpr={[1, 1.75]} frameloop="demand">
             <BrainScene mode="anatomy" selectedNames={[]} hiddenNames={[]} hologram={false} isolation={0} referenceStyle pauseRotation atlasView={arteryView} atlasRevision={viewerRevision} onRegionSelect={() => {}} arteries={arteryProps} />
           </Canvas>
@@ -1245,7 +1245,7 @@ export function BrainFactsViewer({
     const focusedInfo = getRegionInfo(focusedName);
     const regions = Object.fromEntries(Object.keys(anatomyRegions).map((name) => [name, getRegionInfo(name)!]));
     return (
-      <section ref={viewerRef} className="overflow-auto rounded-2xl border border-white/15 bg-[#0b1c2c] shadow-panel fullscreen:rounded-none" aria-label="แผนที่กายวิภาคสมองสามมิติ">
+      <section ref={viewerRef} className="overflow-auto rounded-2xl border border-ui-border bg-ui-surface shadow-panel fullscreen:rounded-none" aria-label="แผนที่กายวิภาคสมองสามมิติ">
         <AnatomyWorkspace
           regions={regions} selectedName={focusedName} selectedInfo={focusedInfo}
           visibleNames={visibleAnatomyNames} view={atlasView} exposure={exposure} zoomed={isZoomed}
@@ -1279,12 +1279,12 @@ export function BrainFactsViewer({
     return (
       <section
         ref={viewerRef}
-        className="relative overflow-auto rounded-[1.75rem] border border-med-cyan/20 bg-med-deep/[0.96] p-3 shadow-glow sm:p-4 fullscreen:rounded-none fullscreen:border-0 fullscreen:p-5"
+        className="relative overflow-auto rounded-[1.75rem] border border-ui-brand/20 bg-ui-surface p-3 shadow-glow sm:p-4 fullscreen:rounded-none fullscreen:border-0 fullscreen:p-5"
         aria-label="Interactive 3D brain atlas"
       >
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-med-cyan/70 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ui-brand/70 to-transparent" />
 
-        <div className="relative z-10 mb-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-slate-950/55 p-1.5 sm:grid-cols-4">
+        <div className="relative z-10 mb-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-ui-border bg-ui-surface p-1.5 sm:grid-cols-4">
           {VIEWER_MODES.map((item) => (
             <button
               key={item.id}
@@ -1298,8 +1298,8 @@ export function BrainFactsViewer({
               className={cn(
                 "rounded-xl border px-2 py-2 text-center transition",
                 mode === item.id
-                  ? "border-med-cyan/45 bg-med-cyan/15 text-white shadow-glow"
-                  : "border-transparent text-slate-400 hover:border-white/10 hover:bg-white/5 hover:text-slate-200"
+                  ? "border-ui-brand/45 bg-ui-brand/15 text-ui-heading shadow-glow"
+                  : "border-transparent text-ui-subtle hover:border-ui-border hover:bg-ui-muted hover:text-ui-text"
               )}
             >
               <span className="block text-xs font-semibold">
@@ -1318,7 +1318,7 @@ export function BrainFactsViewer({
           ))}
         </div>
 
-        <div className="relative z-20 mb-3 flex flex-col gap-2 rounded-2xl border border-white/10 bg-slate-950/55 p-2.5 sm:flex-row sm:items-center">
+        <div className="relative z-20 mb-3 flex flex-col gap-2 rounded-2xl border border-ui-border bg-ui-surface p-2.5 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" aria-hidden />
             <label htmlFor="brain-structure-search" className="sr-only">ค้นหาโครงสร้างสมอง</label>
@@ -1327,19 +1327,19 @@ export function BrainFactsViewer({
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder={mode === "lobes" ? "ค้นหากลีบสมอง..." : "ค้นหาโครงสร้าง เช่น Midbrain, Thalamus..."}
-              className="h-10 w-full rounded-xl border border-white/10 bg-black/20 pl-9 pr-9 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-med-cyan/45 focus:ring-2 focus:ring-med-cyan/10"
+              className="h-10 w-full rounded-xl border border-ui-border bg-ui-muted pl-9 pr-9 text-sm text-ui-heading outline-none transition placeholder:text-slate-500 focus:border-ui-brand/45 focus:ring-2 focus:ring-ui-brand/10"
             />
             {searchQuery && (
               <>
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-500 hover:bg-white/10 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-500 hover:bg-ui-muted hover:text-ui-heading"
                   aria-label="ล้างคำค้นหา"
                 >
                   <X className="size-3.5" aria-hidden />
                 </button>
-                <div className="absolute left-0 right-0 top-[calc(100%+0.4rem)] z-40 max-h-64 overflow-auto rounded-xl border border-white/15 bg-slate-950/95 p-1.5 shadow-2xl backdrop-blur-xl">
+                <div className="absolute left-0 right-0 top-[calc(100%+0.4rem)] z-40 max-h-64 overflow-auto rounded-xl border border-ui-border bg-ui-surface p-1.5 shadow-2xl backdrop-blur-xl">
                   {searchableRegions.length ? searchableRegions.map(([name, info]) => (
                     <button
                       key={name}
@@ -1348,12 +1348,12 @@ export function BrainFactsViewer({
                         handleRegionSelect(name);
                         setSearchQuery("");
                       }}
-                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-white/10"
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-ui-muted"
                     >
                       <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: info.color }} aria-hidden />
                       <span className="min-w-0">
-                        <span className="block truncate text-xs font-semibold text-white">{info.labelThai}</span>
-                        <span className="block truncate text-[10px] text-slate-400">{info.labelEnglish}</span>
+                        <span className="block truncate text-xs font-semibold text-ui-heading">{info.labelThai}</span>
+                        <span className="block truncate text-[10px] text-ui-subtle">{info.labelEnglish}</span>
                       </span>
                     </button>
                   )) : (
@@ -1367,7 +1367,7 @@ export function BrainFactsViewer({
             <button
               type="button"
               onClick={resetViewer}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-slate-200 transition hover:border-white/20 hover:bg-white/10 sm:flex-none"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-ui-border bg-ui-muted px-3 text-xs font-semibold text-ui-text transition hover:border-ui-border hover:bg-ui-muted sm:flex-none"
             >
               <RotateCcw className="size-3.5" aria-hidden />
               เริ่มใหม่
@@ -1375,7 +1375,7 @@ export function BrainFactsViewer({
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-med-cyan/25 bg-med-cyan/10 px-3 text-xs font-semibold text-med-cyan transition hover:border-med-cyan/45 sm:flex-none"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-ui-brand/25 bg-ui-brand/10 px-3 text-xs font-semibold text-ui-brand transition hover:border-ui-brand/45 sm:flex-none"
             >
               <Maximize2 className="size-3.5" aria-hidden />
               {isFullscreen ? "ออกจากเต็มจอ" : "เต็มจอ"}
@@ -1384,15 +1384,15 @@ export function BrainFactsViewer({
         </div>
 
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_50%_35%,rgba(65,105,125,0.17),rgba(2,8,18,0.72)_66%)]">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-ui-border bg-[radial-gradient(circle_at_50%_35%,rgba(65,105,125,0.17),rgba(2,8,18,0.72)_66%)]">
             <div className="relative h-[540px] min-h-[440px] w-full">
               <ModelErrorBoundary
                 key={`${mode}-${viewerRevision}`}
                 fallback={
                   <div className="flex h-full items-center justify-center p-6 text-center">
                     <div>
-                      <p className="font-semibold text-rose-100">ไม่สามารถแสดงโมเดลสมอง 3 มิติได้</p>
-                      <p className="mt-2 text-xs leading-5 text-slate-300">กรุณาเปิดใช้งาน WebGL แล้วลองโหลดหน้าอีกครั้ง</p>
+                      <p className="font-semibold text-rose-700">ไม่สามารถแสดงโมเดลสมอง 3 มิติได้</p>
+                      <p className="mt-2 text-xs leading-5 text-ui-text">กรุณาเปิดใช้งาน WebGL แล้วลองโหลดหน้าอีกครั้ง</p>
                     </div>
                   </div>
                 }
@@ -1419,19 +1419,19 @@ export function BrainFactsViewer({
                 </Canvas>
               </ModelErrorBoundary>
 
-              <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-white/10 bg-med-night/80 px-3 py-1.5 text-[10px] text-slate-300 backdrop-blur">
+              <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-ui-border bg-ui-surface px-3 py-1.5 text-[10px] text-ui-text backdrop-blur">
                 ลากเพื่อหมุน · เลื่อนเพื่อซูม · คลิกเพื่อเลือกชิ้นสมอง
               </div>
               {selectedRegionInfo && (
-                <div className="pointer-events-none absolute left-3 top-3 max-w-[70%] rounded-xl border border-white/10 bg-med-night/80 px-3 py-2 backdrop-blur">
-                  <p className="text-[9px] uppercase tracking-[0.16em] text-med-cyan">Selected structure</p>
-                  <p className="mt-0.5 truncate text-xs font-semibold text-white">{selectedRegionInfo.labelThai}</p>
+                <div className="pointer-events-none absolute left-3 top-3 max-w-[70%] rounded-xl border border-ui-border bg-ui-surface px-3 py-2 backdrop-blur">
+                  <p className="text-[9px] uppercase tracking-[0.16em] text-ui-brand">Selected structure</p>
+                  <p className="mt-0.5 truncate text-xs font-semibold text-ui-heading">{selectedRegionInfo.labelThai}</p>
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap gap-1.5 border-t border-white/8 p-2.5" aria-label="Color legend">
+            <div className="flex flex-wrap gap-1.5 border-t border-ui-border p-2.5" aria-label="Color legend">
               {modeLegends[mode].map((item) => (
-                <div key={item.label} className="inline-flex items-center gap-1.5 rounded-full border border-white/8 bg-white/[0.035] px-2.5 py-1 text-[9px] font-medium text-slate-300">
+                <div key={item.label} className="inline-flex items-center gap-1.5 rounded-full border border-ui-border bg-ui-muted px-2.5 py-1 text-[9px] font-medium text-ui-text">
                   <span className="size-2 rounded-full" style={{ backgroundColor: item.color }} aria-hidden />
                   {item.label}
                 </div>
@@ -1439,43 +1439,43 @@ export function BrainFactsViewer({
             </div>
           </div>
 
-          <aside className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-slate-950/45 p-4" aria-label="ข้อมูลโครงสร้างสมอง">
+          <aside className="flex min-w-0 flex-col rounded-2xl border border-ui-border bg-ui-surface p-4" aria-label="ข้อมูลโครงสร้างสมอง">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-med-cyan">
+                <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-ui-brand">
                   <Brain className="size-3.5" aria-hidden />
                   {selectedRegionInfo?.group ?? "Brain anatomy"}
                 </div>
-                <h2 className="mt-2 text-xl font-semibold leading-tight text-white">{selectedRegionInfo?.labelThai ?? selected.titleThai}</h2>
-                <p className="mt-1 text-xs text-slate-400">{selectedRegionInfo?.labelEnglish ?? selected.shortLabel}</p>
+                <h2 className="mt-2 text-xl font-semibold leading-tight text-ui-heading">{selectedRegionInfo?.labelThai ?? selected.titleThai}</h2>
+                <p className="mt-1 text-xs text-ui-subtle">{selectedRegionInfo?.labelEnglish ?? selected.shortLabel}</p>
               </div>
-              <span className="mt-1 size-4 shrink-0 rounded-full border border-white/25 shadow-[0_0_16px_currentColor]" style={{ backgroundColor: activeRegionColor, color: activeRegionColor }} aria-hidden />
+              <span className="mt-1 size-4 shrink-0 rounded-full border border-ui-border shadow-[0_0_16px_currentColor]" style={{ backgroundColor: activeRegionColor, color: activeRegionColor }} aria-hidden />
             </div>
 
-            <div className="mt-4 space-y-3 text-xs leading-5 text-slate-300">
+            <div className="mt-4 space-y-3 text-xs leading-5 text-ui-text">
               <div>
-                <p className="font-semibold text-slate-100">ตำแหน่ง</p>
+                <p className="font-semibold text-ui-heading">ตำแหน่ง</p>
                 <p>{selectedRegionInfo?.descriptionThai ?? "เลือกโครงสร้างจากโมเดลหรือช่องค้นหาเพื่อดูตำแหน่งและหน้าที่"}</p>
               </div>
               {selectedRegionInfo?.functionThai && (
                 <div>
-                  <p className="font-semibold text-slate-100">หน้าที่สำคัญ</p>
+                  <p className="font-semibold text-ui-heading">หน้าที่สำคัญ</p>
                   <p>{selectedRegionInfo.functionThai}</p>
                 </div>
               )}
               {selectedRegionInfo?.clinicalThai && (
                 <div className="rounded-xl border border-amber-300/15 bg-amber-300/[0.05] p-3">
-                  <p className="font-semibold text-amber-100">ความเชื่อมโยงทางคลินิก</p>
-                  <p className="mt-0.5 text-slate-300">{selectedRegionInfo.clinicalThai}</p>
+                  <p className="font-semibold text-amber-800">ความเชื่อมโยงทางคลินิก</p>
+                  <p className="mt-0.5 text-ui-text">{selectedRegionInfo.clinicalThai}</p>
                 </div>
               )}
             </div>
 
             <div className="mt-auto pt-5">
-              <div className="rounded-xl border border-white/10 bg-white/[0.035] p-3">
+              <div className="rounded-xl border border-ui-border bg-ui-muted p-3">
                 <div className="flex items-center justify-between gap-3">
-                  <label htmlFor="structure-isolation" className="text-xs font-semibold text-white">แยกชิ้นส่วน (Structure isolation)</label>
-                  <span className="text-[10px] font-semibold text-med-cyan">{isolation}%</span>
+                  <label htmlFor="structure-isolation" className="text-xs font-semibold text-ui-heading">แยกชิ้นส่วน (Structure isolation)</label>
+                  <span className="text-[10px] font-semibold text-ui-brand">{isolation}%</span>
                 </div>
                 <input
                   id="structure-isolation"
@@ -1485,7 +1485,7 @@ export function BrainFactsViewer({
                   step={5}
                   value={isolation}
                   onChange={(event) => setIsolation(Number(event.target.value))}
-                  className="mt-3 w-full accent-cyan-400"
+                  className="mt-3 w-full accent-ui-brand"
                 />
                 <div className="mt-1 flex justify-between text-[9px] text-slate-500">
                   <span>เห็นทุกส่วนชัด</span>
@@ -1502,7 +1502,7 @@ export function BrainFactsViewer({
                       setVisibleAnatomyNames(new Set([displayRegionName]));
                       setIsolation(100);
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-med-cyan/25 bg-med-cyan/10 px-3 py-2 text-[10px] font-semibold text-med-cyan transition hover:border-med-cyan/45"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-ui-brand/25 bg-ui-brand/10 px-3 py-2 text-[10px] font-semibold text-ui-brand transition hover:border-ui-brand/45"
                   >
                     <Focus className="size-3.5" aria-hidden />
                     แสดงชิ้นนี้ชิ้นเดียว
@@ -1510,7 +1510,7 @@ export function BrainFactsViewer({
                   <button
                     type="button"
                     onClick={() => toggleAnatomyRegion(displayRegionName)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[10px] font-semibold text-slate-300 transition hover:border-white/20"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-ui-border bg-ui-muted px-3 py-2 text-[10px] font-semibold text-ui-text transition hover:border-ui-border"
                   >
                     {visibleAnatomyNames.has(displayRegionName) ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
                     {visibleAnatomyNames.has(displayRegionName) ? "ซ่อนชิ้นนี้" : "แสดงชิ้นนี้"}
@@ -1522,31 +1522,31 @@ export function BrainFactsViewer({
         </div>
 
         {mode === "anatomy" && (
-          <section className="mt-3 rounded-2xl border border-white/10 bg-black/15 p-3">
+          <section className="mt-3 rounded-2xl border border-ui-border bg-ui-muted p-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-white">เปิด–ปิดชิ้นส่วนกายวิภาค</p>
-                <p className="mt-1 text-[10px] text-slate-400">ซ่อนสมองใหญ่เพื่อมองโครงสร้างส่วนลึก หรือเปิดเฉพาะชิ้นที่ต้องการเรียน</p>
+                <p className="text-xs font-semibold text-ui-heading">เปิด–ปิดชิ้นส่วนกายวิภาค</p>
+                <p className="mt-1 text-[10px] text-ui-subtle">ซ่อนสมองใหญ่เพื่อมองโครงสร้างส่วนลึก หรือเปิดเฉพาะชิ้นที่ต้องการเรียน</p>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                <button type="button" onClick={() => setVisibleAnatomyNames(new Set(Object.keys(anatomyRegions)))} className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[10px] font-semibold text-slate-200 transition hover:border-med-cyan/30">แสดงทั้งหมด</button>
+                <button type="button" onClick={() => setVisibleAnatomyNames(new Set(Object.keys(anatomyRegions)))} className="rounded-lg border border-ui-border bg-ui-muted px-2.5 py-1.5 text-[10px] font-semibold text-ui-text transition hover:border-ui-brand/30">แสดงทั้งหมด</button>
                 <button
                   type="button"
                   onClick={() => {
                     setVisibleAnatomyNames(new Set(Object.keys(anatomyRegions).filter((name) => !name.includes("hemisphere"))));
                     setSelectedRegion("Brain-thalamus");
                   }}
-                  className="rounded-lg border border-med-cyan/20 bg-med-cyan/10 px-2.5 py-1.5 text-[10px] font-semibold text-med-cyan transition hover:border-med-cyan/40"
+                  className="rounded-lg border border-ui-brand/20 bg-ui-brand/10 px-2.5 py-1.5 text-[10px] font-semibold text-ui-brand transition hover:border-ui-brand/40"
                 >
                   ดูโครงสร้างส่วนลึก
                 </button>
-                <button type="button" onClick={() => { setVisibleAnatomyNames(new Set()); setSelectedRegion(null); }} className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[10px] font-semibold text-slate-400 transition hover:text-white">ซ่อนทั้งหมด</button>
+                <button type="button" onClick={() => { setVisibleAnatomyNames(new Set()); setSelectedRegion(null); }} className="rounded-lg border border-ui-border bg-ui-muted px-2.5 py-1.5 text-[10px] font-semibold text-ui-subtle transition hover:text-ui-heading">ซ่อนทั้งหมด</button>
               </div>
             </div>
 
             <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
               {anatomyControlGroups.map((group) => (
-                <div key={group.label} className="rounded-xl border border-white/8 bg-white/[0.025] p-2.5">
+                <div key={group.label} className="rounded-xl border border-ui-border bg-ui-muted p-2.5">
                   <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-500">{group.label}</p>
                   <div className="space-y-1">
                     {group.names.map((name) => {
@@ -1554,15 +1554,15 @@ export function BrainFactsViewer({
                       const visible = visibleAnatomyNames.has(name);
                       const active = selectedRegion === name;
                       return (
-                        <div key={name} className={cn("flex items-center rounded-lg border transition", active ? "border-med-cyan/35 bg-med-cyan/10" : "border-transparent bg-white/[0.025]")}>
+                        <div key={name} className={cn("flex items-center rounded-lg border transition", active ? "border-ui-brand/35 bg-ui-brand/10" : "border-transparent bg-ui-muted")}>
                           <button type="button" onClick={() => handleRegionSelect(name)} className="min-w-0 flex-1 px-2 py-1.5 text-left">
-                            <span className="block truncate text-[10px] font-semibold text-slate-200">{info.labelThai}</span>
+                            <span className="block truncate text-[10px] font-semibold text-ui-text">{info.labelThai}</span>
                             <span className="block truncate text-[8px] text-slate-500">{info.labelEnglish}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => toggleAnatomyRegion(name)}
-                            className={cn("m-1 rounded-md p-1.5 transition", visible ? "text-slate-300 hover:bg-white/10" : "text-slate-600 hover:text-slate-300")}
+                            className={cn("m-1 rounded-md p-1.5 transition", visible ? "text-ui-text hover:bg-ui-muted" : "text-slate-600 hover:text-ui-text")}
                             aria-label={`${visible ? "ซ่อน" : "แสดง"} ${info.labelThai}`}
                             aria-pressed={visible}
                           >
@@ -1588,7 +1588,7 @@ export function BrainFactsViewer({
                   type="button"
                   onClick={() => setSelectedRegion((current) => current === name ? null : name)}
                   aria-pressed={active}
-                  className={cn("rounded-xl border px-3 py-2 text-left transition", active ? "bg-white/10 text-white shadow-glow" : "border-white/8 bg-white/[0.025] text-slate-300 hover:border-white/20")}
+                  className={cn("rounded-xl border px-3 py-2 text-left transition", active ? "bg-ui-muted text-ui-heading shadow-glow" : "border-ui-border bg-ui-muted text-ui-text hover:border-ui-border")}
                   style={active ? { borderColor: info.color } : undefined}
                 >
                   <span className="flex items-center gap-2 text-[11px] font-semibold"><span className="size-2.5 rounded-full" style={{ backgroundColor: info.color }} aria-hidden />{info.labelThai}</span>
@@ -1609,7 +1609,7 @@ export function BrainFactsViewer({
                   type="button"
                   onClick={() => { setSelectedRegion(null); onSelect(territory.id); }}
                   aria-pressed={isSelected}
-                  className={cn("rounded-full border px-2 py-1 text-[10px] font-semibold transition", isSelected ? "text-white shadow-glow" : "border-white/10 text-slate-400 hover:border-white/25 hover:text-slate-200")}
+                  className={cn("rounded-full border px-2 py-1 text-[10px] font-semibold transition", isSelected ? "text-ui-heading shadow-glow" : "border-ui-border text-ui-subtle hover:border-ui-border hover:text-ui-text")}
                   style={isSelected ? { borderColor: territory.color, backgroundColor: `${territory.color}20` } : undefined}
                 >
                   <span className="mr-1 inline-block size-1.5 rounded-full" style={{ backgroundColor: territory.color }} aria-hidden />
@@ -1620,9 +1620,9 @@ export function BrainFactsViewer({
           </div>
         )}
 
-        <div className="mt-3 flex flex-col gap-1 border-t border-white/8 px-1 pt-3 text-[9px] leading-4 text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 flex flex-col gap-1 border-t border-ui-border px-1 pt-3 text-[9px] leading-4 text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>เพื่อการเรียนกายวิภาค ไม่ใช้แทนภาพวินิจฉัยหรือคำวินิจฉัยเฉพาะผู้ป่วย</p>
-          <a href="https://www.brainfacts.org/3d-brain" target="_blank" rel="noreferrer" className="text-med-cyan/80 hover:text-med-cyan hover:underline">
+          <a href="https://www.brainfacts.org/3d-brain" target="_blank" rel="noreferrer" className="text-ui-brand hover:text-ui-brand hover:underline">
             3D anatomy reference: BrainFacts.org / Society for Neuroscience
           </a>
         </div>
@@ -1633,14 +1633,14 @@ export function BrainFactsViewer({
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-[1.75rem] border border-med-cyan/20 bg-med-deep/[0.78] shadow-glow",
+        "relative overflow-hidden rounded-[1.75rem] border border-ui-brand/20 bg-ui-surface shadow-glow",
         compact ? "p-2" : "p-3 sm:p-4"
       )}
       aria-label="Interactive 3D brain atlas"
     >
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-med-cyan/70 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ui-brand/70 to-transparent" />
 
-      <div className="relative z-10 mb-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/8 bg-slate-950/45 p-1.5 sm:grid-cols-4">
+      <div className="relative z-10 mb-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-ui-border bg-ui-surface p-1.5 sm:grid-cols-4">
         {VIEWER_MODES.map((item) => (
           <button
             key={item.id}
@@ -1653,8 +1653,8 @@ export function BrainFactsViewer({
             className={cn(
               "rounded-xl border px-2 py-2 text-center transition",
               mode === item.id
-                ? "border-med-cyan/45 bg-med-cyan/15 text-white shadow-glow"
-                : "border-transparent text-slate-400 hover:border-white/10 hover:bg-white/5 hover:text-slate-200"
+                ? "border-ui-brand/45 bg-ui-brand/15 text-ui-heading shadow-glow"
+                : "border-transparent text-ui-subtle hover:border-ui-border hover:bg-ui-muted hover:text-ui-text"
             )}
           >
             <span className="block text-xs font-semibold">
@@ -1678,10 +1678,10 @@ export function BrainFactsViewer({
           fallback={
             <div className="flex h-full items-center justify-center rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] p-6 text-center">
               <div>
-                <p className="font-semibold text-rose-100">
+                <p className="font-semibold text-rose-700">
                   ไม่สามารถแสดงโมเดลสมอง 3 มิติได้
                 </p>
-                <p className="mt-2 text-xs leading-5 text-slate-300">
+                <p className="mt-2 text-xs leading-5 text-ui-text">
                   กรุณาตรวจว่าเบราว์เซอร์เปิดใช้งาน WebGL แล้วลองโหลดหน้าอีกครั้ง
                 </p>
               </div>
@@ -1711,25 +1711,25 @@ export function BrainFactsViewer({
           </Canvas>
         </ModelErrorBoundary>
 
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-white/10 bg-med-night/80 px-3 py-1.5 text-[11px] text-slate-300 backdrop-blur">
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-ui-border bg-ui-surface px-3 py-1.5 text-[11px] text-ui-text backdrop-blur">
           ลากเพื่อหมุน · scroll เพื่อซูม · คลิกชิ้นสมอง (ชื่อจะแสดงด้านล่าง)
         </div>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-med-cyan">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ui-brand">
             {selectedRegionInfo ? "Selected region" : "Selected territory"}
           </p>
-          <h2 className="mt-1 text-lg font-semibold text-white">
+          <h2 className="mt-1 text-lg font-semibold text-ui-heading">
             {selectedRegionInfo?.labelThai ?? selected.titleThai}{" "}
-            <span className="text-sm text-slate-300">
+            <span className="text-sm text-ui-text">
               (
               {selectedRegionInfo?.labelEnglish ?? selected.shortLabel})
             </span>
           </h2>
         </div>
-        <div className="rounded-full border border-med-artery/25 bg-med-artery/10 px-3 py-1 text-xs font-semibold text-rose-100">
+        <div className="rounded-full border border-med-artery/25 bg-med-artery/10 px-3 py-1 text-xs font-semibold text-rose-700">
           {VIEWER_MODES.find((item) => item.id === mode)?.labelEnglish} mode
         </div>
       </div>
@@ -1738,7 +1738,7 @@ export function BrainFactsViewer({
         {modeLegends[mode].map((item) => (
           <div
             key={item.label}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/8 bg-white/[0.035] px-2.5 py-1 text-[10px] font-medium text-slate-300"
+            className="inline-flex items-center gap-1.5 rounded-full border border-ui-border bg-ui-muted px-2.5 py-1 text-[10px] font-medium text-ui-text"
           >
             <span
               className="size-2 rounded-full shadow-sm"
@@ -1751,12 +1751,12 @@ export function BrainFactsViewer({
       </div>
 
       {mode === "lobes" && (
-        <section className="mt-4 rounded-2xl border border-white/10 bg-black/15 p-3">
+        <section className="mt-4 rounded-2xl border border-ui-border bg-ui-muted p-3">
           <div>
-            <p className="text-xs font-semibold text-white">
+            <p className="text-xs font-semibold text-ui-heading">
               เลือกกลีบสมองจากรายการ
             </p>
-            <p className="mt-1 text-[10px] text-slate-400">
+            <p className="mt-1 text-[10px] text-ui-subtle">
               เลือกซ้าย–ขวาได้โดยไม่ใช้ป้ายลอยบังโมเดล คลิกซ้ำเพื่อยกเลิก
             </p>
           </div>
@@ -1778,8 +1778,8 @@ export function BrainFactsViewer({
                   className={cn(
                     "rounded-xl border px-3 py-2 text-left transition",
                     active
-                      ? "bg-white/10 text-white shadow-glow"
-                      : "border-white/8 bg-white/[0.025] text-slate-300 hover:border-white/20 hover:bg-white/5"
+                      ? "bg-ui-muted text-ui-heading shadow-glow"
+                      : "border-ui-border bg-ui-muted text-ui-text hover:border-ui-border hover:bg-ui-muted"
                   )}
                   style={active ? { borderColor: color } : undefined}
                 >
@@ -1802,13 +1802,13 @@ export function BrainFactsViewer({
       )}
 
       {mode === "anatomy" && (
-        <section className="mt-4 rounded-2xl border border-white/10 bg-black/15 p-3">
+        <section className="mt-4 rounded-2xl border border-ui-border bg-ui-muted p-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-white">
+              <p className="text-xs font-semibold text-ui-heading">
                 เปิด–ปิดชิ้นส่วนกายวิภาค
               </p>
-              <p className="mt-1 text-[10px] text-slate-400">
+              <p className="mt-1 text-[10px] text-ui-subtle">
                 ซ่อน cerebral hemisphere เพื่อดูโครงสร้างส่วนลึกได้ชัดขึ้น
               </p>
             </div>
@@ -1818,7 +1818,7 @@ export function BrainFactsViewer({
                 onClick={() =>
                   setVisibleAnatomyNames(new Set(Object.keys(anatomyRegions)))
                 }
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[10px] font-semibold text-slate-200 transition hover:border-med-cyan/30"
+                className="rounded-lg border border-ui-border bg-ui-muted px-2.5 py-1.5 text-[10px] font-semibold text-ui-text transition hover:border-ui-brand/30"
               >
                 แสดงทั้งหมด
               </button>
@@ -1834,7 +1834,7 @@ export function BrainFactsViewer({
                   );
                   setSelectedRegion(null);
                 }}
-                className="rounded-lg border border-med-cyan/20 bg-med-cyan/10 px-2.5 py-1.5 text-[10px] font-semibold text-med-cyan transition hover:border-med-cyan/40"
+                className="rounded-lg border border-ui-brand/20 bg-ui-brand/10 px-2.5 py-1.5 text-[10px] font-semibold text-ui-brand transition hover:border-ui-brand/40"
               >
                 Focus ส่วนลึก
               </button>
@@ -1844,7 +1844,7 @@ export function BrainFactsViewer({
                   setVisibleAnatomyNames(new Set());
                   setSelectedRegion(null);
                 }}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[10px] font-semibold text-slate-400 transition hover:border-white/20 hover:text-white"
+                className="rounded-lg border border-ui-border bg-ui-muted px-2.5 py-1.5 text-[10px] font-semibold text-ui-subtle transition hover:border-ui-border hover:text-ui-heading"
               >
                 ซ่อนทั้งหมด
               </button>
@@ -1855,7 +1855,7 @@ export function BrainFactsViewer({
             {anatomyControlGroups.map((group) => (
               <div
                 key={group.label}
-                className="rounded-xl border border-white/8 bg-white/[0.025] p-2.5"
+                className="rounded-xl border border-ui-border bg-ui-muted p-2.5"
               >
                 <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                   {group.label}
@@ -1874,8 +1874,8 @@ export function BrainFactsViewer({
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10px] font-medium transition",
                           visible
-                            ? "border-white/15 bg-white/10 text-white"
-                            : "border-white/5 bg-black/15 text-slate-600"
+                            ? "border-ui-border bg-ui-muted text-ui-heading"
+                            : "border-ui-border bg-ui-muted text-slate-600"
                         )}
                       >
                         {visible ? (
@@ -1911,8 +1911,8 @@ export function BrainFactsViewer({
                 className={cn(
                   "rounded-full border px-2 py-1 text-[10px] font-semibold transition",
                   isSelected
-                    ? "text-white shadow-glow"
-                    : "border-white/10 text-slate-400 hover:border-white/25 hover:text-slate-200"
+                    ? "text-ui-heading shadow-glow"
+                    : "border-ui-border text-ui-subtle hover:border-ui-border hover:text-ui-text"
                 )}
                 style={
                   isSelected
@@ -1944,7 +1944,7 @@ export function BrainFactsViewer({
               href="https://doi.org/10.1038/s41597-022-01923-0"
               target="_blank"
               rel="noreferrer"
-              className="text-med-cyan hover:underline"
+              className="text-ui-brand hover:underline"
             >
               arterial atlas reference
             </a>

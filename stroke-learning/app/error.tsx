@@ -8,20 +8,20 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
     <GlassPanel className="p-5">
       <div className="flex items-start gap-4">
         <div className="grid size-12 place-items-center rounded-xl border border-med-amber/25 bg-med-amber/10">
-          <AlertTriangle className="size-6 text-med-amber" aria-hidden />
+          <AlertTriangle className="size-6 text-amber-800" aria-hidden />
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-med-amber">Content loading error</p>
-          <h1 className="mt-2 text-2xl font-semibold text-white">This module could not be loaded.</h1>
-          <p className="mt-3 text-sm leading-7 text-slate-300">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-800">Content loading error</p>
+          <h1 className="mt-2 text-2xl font-semibold text-ui-heading">This module could not be loaded.</h1>
+          <p className="mt-3 text-sm leading-7 text-ui-text">
             Please retry. If the problem continues, review the content adapter or local content source.
           </p>
           <button
             type="button"
             onClick={reset}
-            className="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl border border-med-cyan/25 bg-med-cyan/10 px-4 py-3 text-sm font-semibold text-white transition hover:border-med-cyan/45"
+            className="focus-ring mt-4 inline-flex items-center gap-2 rounded-xl border border-ui-brand/25 bg-ui-brand/10 px-4 py-3 text-sm font-semibold text-ui-heading transition hover:border-ui-brand/45"
           >
-            <RotateCcw className="size-4 text-med-cyan" aria-hidden />
+            <RotateCcw className="size-4 text-ui-brand" aria-hidden />
             Retry
           </button>
         </div>

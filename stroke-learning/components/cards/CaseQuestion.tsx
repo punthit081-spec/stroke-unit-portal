@@ -12,8 +12,8 @@ interface CaseQuestionProps {
 
 export function CaseQuestion({ question, selectedAnswer, onAnswer }: CaseQuestionProps) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
-      <h3 className="font-semibold text-white">{question.prompt}</h3>
+    <section className="rounded-2xl border border-ui-border bg-ui-muted p-4">
+      <h3 className="font-semibold text-ui-heading">{question.prompt}</h3>
       <div className="mt-4 grid gap-2">
         {question.options.map((option) => {
           const isAnswered = Boolean(selectedAnswer);
@@ -30,15 +30,15 @@ export function CaseQuestion({ question, selectedAnswer, onAnswer }: CaseQuestio
               className={cn(
                 "focus-ring flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm transition",
                 isSelected
-                  ? "border-med-cyan/[0.45] bg-med-cyan/[0.12] text-white"
-                  : "border-white/10 bg-med-night/40 text-slate-300 hover:border-white/20",
+                  ? "border-ui-brand/[0.45] bg-ui-brand/[0.12] text-ui-heading"
+                  : "border-ui-border bg-ui-surface text-ui-text hover:border-ui-border",
                 isCorrect && "border-med-mint/50 bg-med-mint/10",
                 isIncorrectSelection && "border-med-artery/50 bg-med-artery/10"
               )}
             >
               <span>{option}</span>
-              {isCorrect && <CheckCircle2 className="size-4 text-med-mint" aria-hidden />}
-              {isIncorrectSelection && <XCircle className="size-4 text-med-artery" aria-hidden />}
+              {isCorrect && <CheckCircle2 className="size-4 text-emerald-700" aria-hidden />}
+              {isIncorrectSelection && <XCircle className="size-4 text-rose-700" aria-hidden />}
             </button>
           );
         })}
@@ -46,13 +46,13 @@ export function CaseQuestion({ question, selectedAnswer, onAnswer }: CaseQuestio
       {selectedAnswer && (
         <div
           className={cn(
-            "mt-4 rounded-xl border p-3 text-sm leading-6 text-slate-200",
+            "mt-4 rounded-xl border p-3 text-sm leading-6 text-ui-text",
             selectedAnswer === question.correctAnswer
               ? "border-med-mint/20 bg-med-mint/[0.08]"
               : "border-med-amber/25 bg-med-amber/[0.08]"
           )}
         >
-          <p className="font-semibold text-white">
+          <p className="font-semibold text-ui-heading">
             {selectedAnswer === question.correctAnswer ? "Correct reasoning" : "Review this answer"}
           </p>
           <p className="mt-1">Correct answer: {question.correctAnswer}</p>

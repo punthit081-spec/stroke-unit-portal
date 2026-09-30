@@ -16,20 +16,20 @@ export function ModuleLearningPanel() {
   const nextModule = learningModules[learningModules.findIndex((item) => item.id === currentModule.id) + 1];
 
   return (
-    <section aria-labelledby="module-checklist-heading" className="mt-8 rounded-2xl border border-med-cyan/20 bg-med-night/70 p-5">
-      <h2 id="module-checklist-heading" className="text-lg font-semibold text-white">ทบทวนก่อนจบบท</h2>
-      <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-6 text-slate-300">
+    <section aria-labelledby="module-checklist-heading" className="mt-8 rounded-2xl border border-ui-brand/20 bg-ui-surface p-5">
+      <h2 id="module-checklist-heading" className="text-lg font-semibold text-ui-heading">ทบทวนก่อนจบบท</h2>
+      <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-6 text-ui-text">
         {currentModule.objectives.map((objective) => <li key={objective}>{objective}</li>)}
       </ul>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button type="button" disabled={!ready} aria-pressed={completed} onClick={() => complete(currentModule.id, !completed)} className="focus-ring min-h-11 rounded-xl border border-med-cyan/40 bg-med-cyan/10 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">
+        <button type="button" disabled={!ready} aria-pressed={completed} onClick={() => complete(currentModule.id, !completed)} className="focus-ring min-h-11 rounded-xl border border-ui-brand/40 bg-ui-brand/10 px-4 py-3 text-sm font-semibold text-ui-heading disabled:opacity-50">
           {completed ? "ยกเลิกสถานะเรียนจบ" : "บันทึกว่าเรียนจบ"}
         </button>
-        <Link href={nextModule?.href ?? "/"} className="focus-ring min-h-11 rounded-xl px-4 py-3 text-sm text-med-cyan">{nextModule ? `บทถัดไป: ${nextModule.title}` : "กลับไปดูความคืบหน้า"}</Link>
+        <Link href={nextModule?.href ?? "/"} className="focus-ring min-h-11 rounded-xl px-4 py-3 text-sm text-ui-brand">{nextModule ? `บทถัดไป: ${nextModule.title}` : "กลับไปดูความคืบหน้า"}</Link>
       </div>
-      <p role="status" className="mt-3 text-sm text-slate-300">{!ready ? "กำลังอ่านความคืบหน้า…" : completed ? "บันทึกว่าเรียนจบแล้ว" : "ยังไม่ได้บันทึกว่าเรียนจบ"}</p>
-      {!storageAvailable && <p role="status" className="mt-2 text-sm text-med-amber">บันทึกลงเบราว์เซอร์ไม่ได้ สถานะนี้จะหายเมื่อโหลดหน้าใหม่</p>}
-      <p className="mt-2 text-xs leading-6 text-slate-400">สถานะนี้บันทึกด้วยตนเองเพื่อช่วยเรียนต่อ ไม่ใช่การประเมินหรือรับรองสมรรถนะ</p>
+      <p role="status" className="mt-3 text-sm text-ui-text">{!ready ? "กำลังอ่านความคืบหน้า…" : completed ? "บันทึกว่าเรียนจบแล้ว" : "ยังไม่ได้บันทึกว่าเรียนจบ"}</p>
+      {!storageAvailable && <p role="status" className="mt-2 text-sm text-amber-800">บันทึกลงเบราว์เซอร์ไม่ได้ สถานะนี้จะหายเมื่อโหลดหน้าใหม่</p>}
+      <p className="mt-2 text-xs leading-6 text-ui-subtle">สถานะนี้บันทึกด้วยตนเองเพื่อช่วยเรียนต่อ ไม่ใช่การประเมินหรือรับรองสมรรถนะ</p>
     </section>
   );
 }

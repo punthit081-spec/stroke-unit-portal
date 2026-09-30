@@ -16,12 +16,12 @@ export function MicrocirculationPanel() {
   const rows = [130, 190, 250, 310];
   return <div className="p-4 sm:p-6" aria-label="มุมขยายจุลไหลเวียน">
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><p className="text-[11px] font-semibold tracking-widest text-violet-200">MICROCIRCULATION / CONCEPT VIEW</p><h3 className="mt-2 text-xl font-semibold text-white">จากหลอดเลือดแดงเล็ก สู่หลอดเลือดฝอย</h3></div>
-      <span className="rounded-full border border-violet-300/25 px-3 py-1 text-xs text-violet-200">ภาพขยายเชิงแนวคิด · ไม่แสดงมาตราส่วนจริง</span>
+      <div><p className="text-[11px] font-semibold tracking-widest text-violet-700">MICROCIRCULATION / CONCEPT VIEW</p><h3 className="mt-2 text-xl font-semibold text-ui-heading">จากหลอดเลือดแดงเล็ก สู่หลอดเลือดฝอย</h3></div>
+      <span className="rounded-full border border-violet-300/25 px-3 py-1 text-xs text-violet-700">ภาพขยายเชิงแนวคิด · ไม่แสดงมาตราส่วนจริง</span>
     </div>
-    <p className="mt-3 text-sm leading-7 text-slate-300">ภาพนี้ขยายระบบจุลไหลเวียนแยกจากสมอง 3D เพื่อเห็นความต่อเนื่องของหลอดเลือด เลือกแต่ละส่วนเพื่อเรียนรู้หน้าที่</p>
-    <div className="mt-4 grid gap-2 sm:grid-cols-3">{stages.map((item, index) => <button type="button" key={item.id} aria-pressed={selected === index} onClick={() => setSelected(index)} className={cn("focus-ring min-h-12 rounded-xl border px-3 py-3 text-left text-sm", selected === index ? "border-violet-200/70 bg-violet-300/15 text-white" : "border-white/10 text-slate-300 hover:bg-white/5")}><span aria-hidden style={{ color: item.color }}>● </span>{item.title}</button>)}</div>
-    <div className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#101f30]">
+    <p className="mt-3 text-sm leading-7 text-ui-text">ภาพนี้ขยายระบบจุลไหลเวียนแยกจากสมอง 3D เพื่อเห็นความต่อเนื่องของหลอดเลือด เลือกแต่ละส่วนเพื่อเรียนรู้หน้าที่</p>
+    <div className="mt-4 grid gap-2 sm:grid-cols-3">{stages.map((item, index) => <button type="button" key={item.id} aria-pressed={selected === index} onClick={() => setSelected(index)} className={cn("focus-ring min-h-12 rounded-xl border px-3 py-3 text-left text-sm", selected === index ? "border-violet-200/70 bg-violet-300/15 text-ui-heading" : "border-ui-border text-ui-text hover:bg-ui-muted")}><span aria-hidden style={{ color: item.color }}>● </span>{item.title}</button>)}</div>
+    <div className="mt-4 overflow-hidden rounded-2xl border border-ui-border bg-[#101f30]">
       <svg viewBox="0 0 760 430" className="block w-full" role="img" aria-labelledby={`${uid}-title ${uid}-description`}>
         <title id={`${uid}-title`}>แผนผังหลอดเลือดแดงเล็ก ต่อกับเครือข่ายหลอดเลือดฝอย แล้วเข้าสู่หลอดเลือดดำเล็ก</title>
         <desc id={`${uid}-description`}>ลูกศรแสดงทิศทางการไหลโดยสังเขปจากซ้ายไปขวา ส่วนกลางอยู่ในเนื้อสมอง ไม่ใช่ภาพจากผู้ป่วย ไม่ได้แสดงความเร็วหรือปริมาณเลือด</desc>
@@ -48,9 +48,9 @@ export function MicrocirculationPanel() {
       </svg>
     </div>
     <div className="mt-4 grid gap-4 lg:grid-cols-2">
-      <div className="rounded-xl border border-violet-200/25 bg-violet-300/5 p-4" aria-live="polite"><p className="text-xs font-semibold text-violet-200">{stage.english}</p><h4 className="mt-1 text-lg font-semibold text-white">{stage.title}</h4><p className="mt-2 text-sm leading-7 text-slate-300">{stage.text}</p></div>
-      <div className="rounded-xl border border-white/10 p-4"><h4 className="text-sm font-semibold text-white">แยกจากแขนงเจาะลึกในโมเดล 3D</h4><p className="mt-2 text-sm leading-7 text-slate-300">Perforating arteries เป็นหลอดเลือดแดงแขนงเล็กที่เข้าสู่เนื้อสมอง ยังไม่ใช่เครือข่ายหลอดเลือดฝอยในภาพนี้ จำนวนและขนาดเส้นที่วาดใช้เพื่ออธิบายแนวคิดเท่านั้น</p></div>
+      <div className="rounded-xl border border-violet-200/25 bg-violet-300/5 p-4" aria-live="polite"><p className="text-xs font-semibold text-violet-700">{stage.english}</p><h4 className="mt-1 text-lg font-semibold text-ui-heading">{stage.title}</h4><p className="mt-2 text-sm leading-7 text-ui-text">{stage.text}</p></div>
+      <div className="rounded-xl border border-ui-border p-4"><h4 className="text-sm font-semibold text-ui-heading">แยกจากแขนงเจาะลึกในโมเดล 3D</h4><p className="mt-2 text-sm leading-7 text-ui-text">Perforating arteries เป็นหลอดเลือดแดงแขนงเล็กที่เข้าสู่เนื้อสมอง ยังไม่ใช่เครือข่ายหลอดเลือดฝอยในภาพนี้ จำนวนและขนาดเส้นที่วาดใช้เพื่ออธิบายแนวคิดเท่านั้น</p></div>
     </div>
-    <p className="mt-4 text-xs leading-6 text-slate-400">สีและลูกศรช่วยอ่านภาพ ไม่แทนค่าความอิ่มตัวออกซิเจน ความเร็วเลือด หรือผลจำลองภาวะขาดเลือด · <a className="focus-ring rounded text-cyan-200 underline" href="https://www.ncbi.nlm.nih.gov/books/NBK53086/" target="_blank" rel="noreferrer">อ้างอิง: The Cerebral Circulation</a></p>
+    <p className="mt-4 text-xs leading-6 text-ui-subtle">สีและลูกศรช่วยอ่านภาพ ไม่แทนค่าความอิ่มตัวออกซิเจน ความเร็วเลือด หรือผลจำลองภาวะขาดเลือด · <a className="focus-ring rounded text-ui-brand underline" href="https://www.ncbi.nlm.nih.gov/books/NBK53086/" target="_blank" rel="noreferrer">อ้างอิง: The Cerebral Circulation</a></p>
   </div>;
 }

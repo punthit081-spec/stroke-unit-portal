@@ -24,8 +24,8 @@ export function TerritorySelector({ territories, selectedId, onSelect }: Territo
             className={cn(
               "focus-ring rounded-xl border px-4 py-3 text-left transition duration-200",
               isSelected
-                ? "border-med-cyan/50 bg-med-cyan/[0.12] shadow-glow"
-                : "border-white/10 bg-white/[0.035] hover:border-med-cyan/25 hover:bg-white/[0.06]"
+                ? "border-ui-brand/50 bg-ui-brand/[0.12] shadow-glow"
+                : "border-ui-border bg-ui-muted hover:border-ui-brand/25 hover:bg-ui-muted"
             )}
           >
             <span className="flex items-center gap-3">
@@ -35,8 +35,8 @@ export function TerritorySelector({ territories, selectedId, onSelect }: Territo
                 aria-hidden
               />
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-white">{territory.titleThai}</span>
-                <span className="block text-xs text-slate-400">{territory.titleEnglish}</span>
+                <span className="block text-sm font-semibold text-ui-heading">{territory.titleThai}</span>
+                <span className="block text-xs text-ui-subtle">{territory.titleEnglish}</span>
               </span>
             </span>
           </button>

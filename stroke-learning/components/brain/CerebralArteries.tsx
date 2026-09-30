@@ -79,17 +79,17 @@ export function CerebralArteries({ selectedId, isolated, layers, onSelect }: Art
         return [Math.max(8, Math.min((point.x + 1) * size.width / 2 + 14, size.width - 232)),
           Math.max(8, Math.min((1 - point.y) * size.height / 2 - 120, size.height - 132))];
       }}>
-      <div role="tooltip" className="w-56 rounded-xl border border-cyan-200/60 bg-slate-950/95 px-3 py-2.5 text-left shadow-xl">
-        <p className="text-sm font-semibold text-cyan-100">{hovered.label}</p>
-        <p className="mt-1 text-xs leading-5 text-slate-200">{hovered.english}</p>
-        <p className="mt-1 text-xs text-cyan-200">ตำแหน่ง: {hovered.side === "left" ? "ด้านซ้ายของสมอง" : hovered.side === "right" ? "ด้านขวาของสมอง" : "แนวกึ่งกลางสมอง"}</p>
-        <p className="mt-1 text-[11px] text-slate-400">คลิกเพื่อเลือกดูรายละเอียด</p>
+      <div role="tooltip" className="w-56 rounded-xl border border-cyan-200/60 bg-ui-surface px-3 py-2.5 text-left shadow-xl">
+        <p className="text-sm font-semibold text-ui-brand">{hovered.label}</p>
+        <p className="mt-1 text-xs leading-5 text-ui-text">{hovered.english}</p>
+        <p className="mt-1 text-xs text-ui-brand">ตำแหน่ง: {hovered.side === "left" ? "ด้านซ้ายของสมอง" : hovered.side === "right" ? "ด้านขวาของสมอง" : "แนวกึ่งกลางสมอง"}</p>
+        <p className="mt-1 text-[11px] text-ui-subtle">คลิกเพื่อเลือกดูรายละเอียด</p>
       </div>
     </Html>}
     {selected && !hovered && <Html position={selected.labelPosition} center style={{ pointerEvents: "none" }}>
-      <span className="block -translate-y-8 whitespace-nowrap rounded-lg border border-amber-200/50 bg-slate-950/90 px-3 py-2 text-xs font-semibold text-amber-100 shadow-lg">{selected.label}</span>
+      <span className="block -translate-y-8 whitespace-nowrap rounded-lg border border-amber-200/50 bg-ui-surface px-3 py-2 text-xs font-semibold text-amber-800 shadow-lg">{selected.label}</span>
     </Html>}
-    <Html position={[9.5, 7, 0]} center style={{ pointerEvents: "none" }}><span className="text-xs font-bold text-slate-400">L</span></Html>
-    <Html position={[-9.5, 7, 0]} center style={{ pointerEvents: "none" }}><span className="text-xs font-bold text-slate-400">R</span></Html>
+    <Html position={[9.5, 7, 0]} center style={{ pointerEvents: "none" }}><span className="rounded bg-ui-surface px-1.5 py-1 text-xs font-bold text-ui-text">L</span></Html>
+    <Html position={[-9.5, 7, 0]} center style={{ pointerEvents: "none" }}><span className="rounded bg-ui-surface px-1.5 py-1 text-xs font-bold text-ui-text">R</span></Html>
   </group>;
 }

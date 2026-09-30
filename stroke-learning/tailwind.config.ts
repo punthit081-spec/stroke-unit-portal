@@ -9,6 +9,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        ui: {
+          canvas: "#f3f6fb",
+          surface: "#ffffff",
+          muted: "#edf4fc",
+          border: "#dfe7f3",
+          heading: "#1f2a44",
+          text: "#334155",
+          subtle: "#52647d",
+          brand: "#0f6ab8",
+          brandHover: "#084e8a"
+        },
         med: {
           night: "#06111f",
           deep: "#091827",
@@ -24,9 +35,9 @@ const config: Config = {
         }
       },
       boxShadow: {
-        glow: "0 0 40px rgba(55, 215, 255, 0.18)",
+        glow: "0 8px 24px rgba(15, 106, 184, 0.08)",
         artery: "0 0 32px rgba(255, 107, 95, 0.2)",
-        panel: "0 22px 80px rgba(0, 0, 0, 0.32)"
+        panel: "0 8px 24px rgba(15, 23, 42, 0.06)"
       },
       keyframes: {
         "scan-line": {

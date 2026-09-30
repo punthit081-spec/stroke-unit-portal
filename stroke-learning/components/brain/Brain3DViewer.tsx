@@ -85,7 +85,7 @@ function TerritoryOverlay({ def, isSelected, onSelect, anySelected }: { def: typ
       )}
       <Html position={[def.pos[0] * 1.55, def.pos[1] * 1.45, def.pos[2] * 1.35]} center distanceFactor={8}>
         <div className={cn("pointer-events-none select-none whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] font-semibold backdrop-blur border transition-all",
-          isSelected ? "border-cyan-400/50 bg-cyan-500/20 text-white shadow-glow" : active ? "border-white/15 bg-slate-900/85 text-slate-100" : dimmed ? "border-white/5 bg-slate-900/50 text-slate-600" : "border-white/8 bg-slate-900/70 text-slate-400"
+          isSelected ? "border-cyan-400/50 bg-cyan-500/20 text-ui-heading shadow-glow" : active ? "border-ui-border bg-ui-surface text-ui-heading" : dimmed ? "border-ui-border bg-ui-surface text-slate-600" : "border-ui-border bg-ui-surface text-ui-subtle"
         )}>{def.label}</div>
       </Html>
     </group>
@@ -115,18 +115,18 @@ function BrainScene({ territories, selectedId, onSelect }: { territories: Stroke
 export function Brain3DViewer({ territories, selectedId, onSelect, compact = false }: Brain3DViewerProps) {
   const sel = territories.find(t=>t.id===selectedId)??territories[0];
   return (
-    <section className={cn("relative overflow-hidden rounded-[1.75rem] border border-med-cyan/20 bg-med-deep/[0.78] shadow-glow", compact?"p-2":"p-3 sm:p-4")} aria-label="Interactive 3D brain">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-med-cyan/70 to-transparent" />
+    <section className={cn("relative overflow-hidden rounded-[1.75rem] border border-ui-brand/20 bg-ui-surface shadow-glow", compact?"p-2":"p-3 sm:p-4")} aria-label="Interactive 3D brain">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ui-brand/70 to-transparent" />
       <div className={cn("relative w-full", compact?"h-[320px]":"h-[460px]")}>
         <Canvas shadows camera={{position:[0,0.3,3.6],fov:40}} gl={{antialias:true,alpha:true}} dpr={[1,2]}>
           <BrainScene territories={territories} selectedId={selectedId} onSelect={onSelect} />
         </Canvas>
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-white/10 bg-med-night/70 px-3 py-1.5 text-[11px] text-slate-300 backdrop-blur">ลากเพื่อหมุน · scroll เพื่อซูม · คลิกเลือก territory</div>
+        <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-ui-border bg-ui-surface px-3 py-1.5 text-[11px] text-ui-text backdrop-blur">ลากเพื่อหมุน · scroll เพื่อซูม · คลิกเลือก territory</div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-med-cyan">Selected territory</p><h2 className="mt-1 text-lg font-semibold text-white">{sel?.titleThai} <span className="text-sm text-slate-300">({sel?.shortLabel})</span></h2></div>
+        <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-ui-brand">Selected territory</p><h2 className="mt-1 text-lg font-semibold text-ui-heading">{sel?.titleThai} <span className="text-sm text-ui-text">({sel?.shortLabel})</span></h2></div>
         <div className="flex flex-wrap gap-1.5">
-          {territories.map(t=>{const d=territoryDefs[t.id];return d?<button key={t.id} onClick={()=>onSelect(t.id)} className={cn("rounded-full border px-2 py-0.5 text-[10px] font-semibold transition",t.id===selectedId?"text-white shadow-glow":"border-white/10 text-slate-400 hover:border-white/25 hover:text-slate-200")} style={t.id===selectedId?{borderColor:d.color,background:d.color+"20"}:{}}><span className="mr-1 inline-block size-1.5 rounded-full" style={{background:d.color}} />{d.label}</button>:null})}
+          {territories.map(t=>{const d=territoryDefs[t.id];return d?<button key={t.id} onClick={()=>onSelect(t.id)} className={cn("rounded-full border px-2 py-0.5 text-[10px] font-semibold transition",t.id===selectedId?"text-ui-heading shadow-glow":"border-ui-border text-ui-subtle hover:border-ui-border hover:text-ui-text")} style={t.id===selectedId?{borderColor:d.color,background:d.color+"20"}:{}}><span className="mr-1 inline-block size-1.5 rounded-full" style={{background:d.color}} />{d.label}</button>:null})}
         </div>
       </div>
     </section>
