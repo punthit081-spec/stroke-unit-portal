@@ -1,0 +1,23 @@
+Source: U.S. National Library of Medicine Visible Human Project
+Data page: https://www.nlm.nih.gov/research/visible/getting_data.html
+Image directory:
+https://data.lhncbc.nlm.nih.gov/public/Visible-Human/Male-Images/PNG_format/radiological/normalCT/
+
+Source series:
+- Directory name: normalCT
+- Real human CT acquired before freezing; not AI-generated.
+- Original matrix: 512 x 512 pixels.
+- Original pixel size: approximately 0.674 x 0.674 mm.
+- Original slice thickness: 1 mm.
+- Source pixel values converted to Hounsfield units with an offset of -1024.
+
+Processing for this educational viewer:
+- 64 acquired images selected from 147 consecutive head CT images
+  (cvm1012f.png through cvm1158f.png).
+- Every displayed frame is an original acquired image; no slice interpolation.
+- Ordered from skull base to vertex.
+- Brain window W80/L40.
+- Stored as a lossless WebP sprite.
+
+The vascular-territory guide and ischemia time-course overlay are educational
+simulations. This application is not a diagnostic medical device.

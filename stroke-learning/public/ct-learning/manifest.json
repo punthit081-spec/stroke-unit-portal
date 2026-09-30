@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "description": "De-identified pixel-only teaching assets exported from one CT study.",
+  "windows": {
+    "brain": {
+      "center": 40,
+      "width": 80,
+      "label": "Brain"
+    },
+    "narrow": {
+      "center": 35,
+      "width": 35,
+      "label": "Narrow brain"
+    },
+    "bone": {
+      "center": 600,
+      "width": 2800,
+      "label": "Bone"
+    }
+  },
+  "series": {
+    "axial": {
+      "count": 59,
+      "files": {
+        "brain": "/ct-learning/axial/brain/{index}.webp",
+        "narrow": "/ct-learning/axial/narrow/{index}.webp",
+        "bone": "/ct-learning/axial/bone/{index}.webp"
+      },
+      "spacingMm": 3.014,
+      "rows": 960,
+      "columns": 954,
+      "pixelSpacingMm": [
+        0.2748,
+        0.2748
+      ]
+    },
+    "coronal": {
+      "count": 64,
+      "files": {
+        "brain": "/ct-learning/coronal/brain/{index}.webp",
+        "narrow": "/ct-learning/coronal/narrow/{index}.webp",
+        "bone": "/ct-learning/coronal/bone/{index}.webp"
+      },
+      "spacingMm": 2.964,
+      "rows": 548,
+      "columns": 574,
+      "pixelSpacingMm": [
+        0.4414,
+        0.4414
+      ]
+    },
+    "sagittal": {
+      "count": 51,
+      "files": {
+        "brain": "/ct-learning/sagittal/brain/{index}.webp",
+        "narrow": "/ct-learning/sagittal/narrow/{index}.webp",
+        "bone": "/ct-learning/sagittal/bone/{index}.webp"
+      },
+      "spacingMm": 2.993,
+      "rows": 550,
+      "columns": 608,
+      "pixelSpacingMm": [
+        0.4414,
+        0.4414
+      ]
+    }
+  }
+}

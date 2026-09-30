@@ -1,0 +1,23 @@
+Source dataset: ISLES'24 - A Real-World Longitudinal Multimodal Stroke Dataset
+Canonical record: https://zenodo.org/records/16748089
+Mirror used: https://huggingface.co/datasets/hugging-science/isles24-stroke
+Mirror license metadata: CC BY-NC-SA 4.0
+Subject: sub-stroke0037
+Source image: sub-stroke0037_ses-01_ncct.nii.gz
+
+Processing for this educational viewer:
+- One real NCCT volume only; no AI-generated CT frames.
+- Original volume: 512 x 550 x 48, source slice spacing approximately 3.0 mm.
+- Reoriented to canonical RAS and displayed inferior-to-superior.
+- Acquired mode uses all 48 source images at approximately 3.0 mm spacing,
+  without creating intermediate slices.
+- Reformatted mode resamples the same volume to 64 axial levels
+  (approximately 2.24 mm interval) for teaching navigation.
+- Fixed crop across all frames; brain window W80/L40.
+- Lossless WebP sprites, 512 x 512 pixels per frame.
+- Three radiology window presets generated directly from source HU:
+  Stroke W40/L40, Brain W80/L40, and Bone W2800/L600.
+- Acquired sprites contain 48 frames; reformatted sprites contain 64 frames.
+
+The vascular-territory guide and ischemia time-course overlay are educational simulations.
+This application is not a diagnostic medical device.

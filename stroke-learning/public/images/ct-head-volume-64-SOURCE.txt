@@ -1,0 +1,7 @@
+Asset: ct-head-volume-64.webp
+Derived from: head.vti in the PyVista example data repository
+Source: https://github.com/pyvista/vtk-data
+Repository license: Apache License 2.0
+Transformation: 64 consecutive axial slices (volume indices 63 through 0),
+brain window center 40 / width 80, arranged as an 8 x 8 WebP sprite sheet.
+The ischemia teaching overlay is generated separately by the application.
