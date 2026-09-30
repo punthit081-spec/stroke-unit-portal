@@ -1,5 +1,7 @@
 "use client";
 
+import { assetPath } from "@/lib/assetPath";
+
 import {
   Component,
   Suspense,
@@ -93,25 +95,25 @@ const lobeTissueColors: Record<string, string> = {
 };
 
 const MODEL_PATHS: Record<ViewerMode, string> = {
-  natural: "/models/brain_anatomy.glb",
-  lobes: "/models/brain_lobes.glb",
-  anatomy: "/models/brain_anatomy.glb",
-  vascular: "/models/brain_vascular.glb"
+  natural: assetPath("/models/brain_anatomy.glb"),
+  lobes: assetPath("/models/brain_lobes.glb"),
+  anatomy: assetPath("/models/brain_anatomy.glb"),
+  vascular: assetPath("/models/brain_vascular.glb")
 };
 
 const BRAINFOCUS_TEXTURE_PATHS = [
-  "/models/brainfacts-original/textures/cerebral_left_tex.jpg",
-  "/models/brainfacts-original/textures/cerebral_left_occlusion_tex.jpg",
-  "/models/brainfacts-original/textures/cerebral_right_tex.jpg",
-  "/models/brainfacts-original/textures/cerebral_right_occlusion_tex.jpg",
-  "/models/brainfacts-original/textures/brainstem_tex.jpg",
-  "/models/brainfacts-original/textures/brainstem_occlusion_tex.jpg",
-  "/models/brainfacts-original/textures/external_tex.jpg",
-  "/models/brainfacts-original/textures/external_occlusion_tex.jpg",
-  "/models/brainfacts-original/textures/basalganglia_tex.jpg",
-  "/models/brainfacts-original/textures/basalganglia_occlusion_tex.jpg",
-  "/models/brainfacts-original/textures/limbic_tex.jpg",
-  "/models/brainfacts-original/textures/limbic_occlusion_tex.jpg"
+  assetPath("/models/brainfacts-original/textures/cerebral_left_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/cerebral_left_occlusion_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/cerebral_right_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/cerebral_right_occlusion_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/brainstem_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/brainstem_occlusion_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/external_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/external_occlusion_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/basalganglia_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/basalganglia_occlusion_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/limbic_tex.jpg"),
+  assetPath("/models/brainfacts-original/textures/limbic_occlusion_tex.jpg")
 ];
 
 type BrainFactsTextureGroup =

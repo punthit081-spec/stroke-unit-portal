@@ -1,5 +1,7 @@
 # Stroke learning — continue on another computer
 
+**Portal integration update:** the repository root now builds and serves these lessons at `/learning/` behind the ward login. See `../LEARNING-DEPLOYMENT.md` for the current Render/root-project workflow. The standalone instructions below still apply when running this folder on its own.
+
 This folder contains the current Next.js learning project copied from the working project on 30 September 2026. The repository root remains the existing Express Stroke Unit Portal. Run all learning-project commands inside **stroke-learning**.
 
 ## Open locally

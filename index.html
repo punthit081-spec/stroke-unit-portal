@@ -59,6 +59,13 @@
         .btn { margin-top: 16px; display:inline-block; padding:10px 20px; border-radius:999px; text-decoration:none; font-weight:600; }
         .fast .btn{background:#fee2e2;color:var(--danger);} .kpi .btn{background:#dbeafe;color:#1d4ed8;} .guide .btn{background:#dcfce7;color:#15803d;} .inno .btn{background:#ede9fe;color:#6d28d9;}
         .btn-disabled { opacity:0.45; cursor:not-allowed; pointer-events:none; }
+        .learning-entry{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:24px;padding:22px 26px;background:#fff;border:1px solid #bfdbfe;border-left:6px solid #0f6ab8;border-radius:16px;box-shadow:var(--shadow)}
+        .learning-entry h2{font-size:1.5rem;color:#0f6ab8;margin-bottom:6px}
+        .learning-entry p{color:#475569;line-height:1.7;max-width:760px}
+        .learning-entry .btn{margin-top:0;background:#0f6ab8;color:#fff;white-space:nowrap;flex-shrink:0;border-radius:12px}
+        .learning-entry .btn:hover{background:#084e8a}
+        .learning-entry a:focus-visible{outline:3px solid #0f6ab8;outline-offset:4px}
+        @media(max-width:768px){.learning-entry{align-items:flex-start;flex-direction:column;gap:16px}.learning-entry h2{font-size:1.25rem}}
 
         .ward-wrap{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
         .mini-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow);}
@@ -109,6 +116,13 @@
 </header>
 
 <main class="container">
+    <section class="learning-entry" aria-labelledby="learning-title">
+        <div>
+            <h2 id="learning-title">สื่อการเรียนการสอน Stroke</h2>
+            <p>ทบทวนความรู้ผ่านโมเดลสมอง 3D แผนที่หลอดเลือด แบบจำลอง และกรณีศึกษา สำหรับการเรียนรู้ของบุคลากรในหน่วยงาน</p>
+        </div>
+        <a href="/learning/" class="btn">เข้าสู่บทเรียน →</a>
+    </section>
     <div class="dashboard-layout">
         <section>
             <h2 class="section-title">เมนูหลักในการปฏิบัติงาน (Main Dashboard)</h2>

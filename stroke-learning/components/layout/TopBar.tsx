@@ -24,9 +24,18 @@ export function TopBar() {
           </div>
         </div>
 
-        <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-300 sm:flex">
+        <div className="flex shrink-0 items-center gap-3">
+        {process.env.NEXT_PUBLIC_BASE_PATH && (
+          // Full navigation leaves the learning app and returns to the Express portal.
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
+          <a href="/index.html" className="focus-ring rounded-xl border border-white/20 px-3 py-2 text-sm text-slate-100 hover:bg-white/10">
+            กลับเว็บวอร์ด
+          </a>
+        )}
+        <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-slate-300 xl:flex">
           <Bell className="size-4 text-med-amber" aria-hidden />
           Expert review flags enabled
+        </div>
         </div>
       </div>
 

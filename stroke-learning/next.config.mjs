@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
   // Static export: `next build` writes a fully static site to ./out
   // (no Node server needed). Safe here because the app has no API routes,
   // server actions, next/image, cookies/headers, middleware, or runtime fetch.

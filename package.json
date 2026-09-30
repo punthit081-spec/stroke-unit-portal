@@ -5,12 +5,15 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "postinstall": "npm ci --prefix stroke-learning --include=dev && npm run build",
+    "build": "node scripts/build-learning.cjs",
+    "test": "node --test tests/*.test.cjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": { "node": ">=22 <25" },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",
     "dotenv": "^17.3.1",

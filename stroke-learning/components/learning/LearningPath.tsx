@@ -50,7 +50,7 @@ export function LearningPath() {
             );
           })}
         </ol>
-        <p className="mt-4 text-xs leading-6 text-slate-400">บันทึกเฉพาะเบราว์เซอร์นี้ ไม่มีบัญชีผู้ใช้ สถานะเรียนจบเป็นการบันทึกด้วยตนเอง ไม่ใช่ผลสอบหรือการรับรองสมรรถนะ</p>
+        <p className="mt-4 text-xs leading-6 text-slate-400">ความคืบหน้าบันทึกเฉพาะเบราว์เซอร์นี้ ไม่ได้ผูกกับบัญชีผู้ใช้ สถานะเรียนจบเป็นการบันทึกด้วยตนเอง ไม่ใช่ผลสอบหรือการรับรองสมรรถนะ</p>
         {!storageAvailable && <p role="status" className="mt-2 text-sm text-med-amber">เบราว์เซอร์ไม่อนุญาตให้บันทึก ความคืบหน้าจะอยู่เฉพาะระหว่างเปิดหน้านี้</p>}
         {ready && (completedCount > 0 || progress.lastVisited) && (
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">

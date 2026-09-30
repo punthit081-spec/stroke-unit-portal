@@ -1,5 +1,7 @@
 "use client";
 
+import { assetPath } from "@/lib/assetPath";
+
 import { Component, Suspense, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
@@ -17,7 +19,7 @@ interface Brain3DViewerProps {
   compact?: boolean;
 }
 
-const MODEL_PATH = "/models/brain.glb";
+const MODEL_PATH = assetPath("/models/brain.glb");
 
 const territoryDefs: Record<TerritoryId, { label: string; pos: [number, number, number]; size: number; color: string; accent: string }> = {
   "left-mca":     { label: "Left MCA",   pos: [-0.58, 0.14, 0.05], size: 0.50, color: "#37d7ff", accent: "#ff6b5f" },

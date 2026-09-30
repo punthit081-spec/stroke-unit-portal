@@ -1,5 +1,7 @@
 "use client";
 
+import { assetPath } from "@/lib/assetPath";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
@@ -87,7 +89,7 @@ const scanImagePromises = new Map<string, Promise<HTMLImageElement>>();
 
 function imagePath(plane: Plane, windowPreset: WindowPreset, zeroBasedIndex: number) {
   const filename = String(zeroBasedIndex + 1).padStart(3, "0");
-  return `/ct-learning/${plane}/${windowPreset}/${filename}.webp`;
+  return assetPath(`/ct-learning/${plane}/${windowPreset}/${filename}.webp`);
 }
 
 function loadScanImage(path: string) {

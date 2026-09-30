@@ -3,6 +3,7 @@ const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
+const { createLearningRouter } = require('./src/learning-router');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -116,6 +117,8 @@ function toClientOrder(row) {
 
 app.use(enforceHttps);
 app.use(applySecurityHeaders);
+// Use the existing ward login for lessons and their exported assets.
+app.use('/learning', requireAuth, createLearningRouter(path.join(__dirname, 'stroke-learning', 'out')));
 
 app.get('/', (req, res) => getSessionFromRequest(req) ? res.redirect('/index.html') : res.redirect('/login.html'));
 app.get('/login.html', (req, res) => getSessionFromRequest(req) ? res.redirect('/index.html') : res.sendFile(path.join(__dirname, 'login.html')));
@@ -598,6 +601,8 @@ app.delete('/api/order-templates/:id', requireAuth, async (req, res) => {
     } catch(e) { return res.status(500).json({ success: false, message: e.message }); }
 });
 
-app.listen(port, () => {
+if (require.main === module) app.listen(port, () => {
     console.log(`Server is running at http://localhost:${port}/login.html`);
 });
+
+module.exports = app;
