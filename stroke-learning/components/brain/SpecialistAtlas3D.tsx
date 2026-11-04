@@ -220,13 +220,13 @@ export default function SpecialistAtlas3D() {
   };
 
   return <div className="space-y-4">
-    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" aria-label="???????????????">
+    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" aria-label="บทเรียนตัวอย่าง">
       {specialistAtlasGuides.map((item, i) => <button type="button" key={item.id}
         onClick={() => choose(item.meshId, item.learningMode, item.id)}
         aria-pressed={guideId === item.id}
         className={"focus-ring flex min-h-20 flex-col justify-center rounded-2xl border px-4 py-3 text-left transition " +
           (guideId === item.id ? "border-cyan-600 bg-cyan-50 text-slate-900 shadow-sm" : "border-ui-border bg-ui-surface text-ui-text hover:border-cyan-400/50 hover:bg-ui-muted")}>
-        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ui-brand">0{i + 1} ? {item.subtitle}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ui-brand">0{i + 1} · {item.subtitle}</span>
         <span className="mt-1 text-sm font-semibold">{item.label}</span>
       </button>)}
     </div>
@@ -234,20 +234,20 @@ export default function SpecialistAtlas3D() {
       <section className="min-w-0 overflow-hidden rounded-2xl border border-ui-border bg-ui-surface shadow-panel">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ui-border px-4 py-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-ui-brand">Atlas ? Anatomical Study</p>
-            <h2 className="mt-1 text-base font-semibold text-ui-heading">?????????????????</h2>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-ui-brand">Atlas · Anatomical Study</p>
+            <h2 className="mt-1 text-base font-semibold text-ui-heading">สำรวจสมองทีละชั้น</h2>
           </div>
-          <button type="button" onClick={reset} className="focus-ring flex min-h-10 items-center gap-2 rounded-lg border border-ui-border px-3 text-xs text-ui-text"><RotateCcw className="size-4" />??????????????</button>
+          <button type="button" onClick={reset} className="focus-ring flex min-h-10 items-center gap-2 rounded-lg border border-ui-border px-3 text-xs text-ui-text"><RotateCcw className="size-4" />คืนค่าเริ่มต้น</button>
         </div>
-        <div className="flex flex-wrap items-center gap-2 border-b border-ui-border bg-ui-muted/60 p-3" role="group" aria-label="?????????????????">
-          {([["surface", "???????"], ["deep", "??????????????"], ["focus", "?????????????"]] as const).map(([id, label]) =>
+        <div className="flex flex-wrap items-center gap-2 border-b border-ui-border bg-ui-muted/60 p-3" role="group" aria-label="โหมดศึกษากายวิภาค">
+          {([["surface", "ผิวสมอง"], ["deep", "โครงสร้างภายใน"], ["focus", "เฉพาะที่เลือก"]] as const).map(([id, label]) =>
             <button type="button" key={id} onClick={() => changeMode(id)}
               disabled={id === "focus" && !selectedId} aria-pressed={mode === id}
               className={"focus-ring min-h-10 rounded-xl border px-3 text-xs font-semibold transition disabled:opacity-40 " +
                 (mode === id ? "border-cyan-700 bg-cyan-700 text-white" : "border-ui-border bg-white text-ui-heading hover:bg-slate-50")}>
               {label}
             </button>)}
-          <span className="ml-auto text-xs text-ui-subtle">{mode === "surface" ? "?????? ? ????????????" : mode === "deep" ? "???????????" : "Isolate Mesh"}</span>
+          <span className="ml-auto text-xs text-ui-subtle">{mode === "surface" ? "ผิวสมองทึบแสง" : mode === "deep" ? "ซ่อนผิวสมอง" : "Isolate Mesh"}</span>
         </div>
         <div className="relative h-[370px] bg-[radial-gradient(ellipse_at_55%_35%,#f8f9f9_0%,#dfe9ea_65%,#cbd8de_100%)] sm:h-[510px]" data-testid="atlas-viewport">
           <Canvas camera={{position:[0,0.35,4.5],fov:42,near:0.1,far:100}}
@@ -259,40 +259,40 @@ export default function SpecialistAtlas3D() {
               cameraPreset={cameraPreset} resetCount={resetCount}/>
           </Canvas>
           <div className="pointer-events-none absolute left-3 top-3 max-w-[85%] rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-slate-900 shadow-sm">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{selected?.side ?? "REFERENCE ANATOMY"} ? {mode}</p>
-            <p className="mt-0.5 text-sm font-semibold">{hovered?.label ?? selected?.label ?? "??????????????????????????????"}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{selected?.side ?? "REFERENCE ANATOMY"} · {mode}</p>
+            <p className="mt-0.5 text-sm font-semibold">{hovered?.label ?? selected?.label ?? "เลือกบทเรียนด้านบนหรือคลิกสมอง"}</p>
           </div>
-          <div className="pointer-events-none absolute bottom-3 left-3 right-3 text-center text-[11px] font-medium text-slate-700">Drag ???? ? Scroll ??? ? Click ?????????????? ? L/R ???????????????</div>
+          <div className="pointer-events-none absolute bottom-3 left-3 right-3 text-center text-[11px] font-medium text-slate-700">ลากเพื่อหมุน · เลื่อนเพื่อซูม · คลิกเลือกโครงสร้าง · L/R อ้างอิงจากข้อมูลโมเดล</div>
         </div>
         <div className="space-y-3 border-t border-ui-border bg-ui-surface p-4">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="text-xs text-ui-text">????????????????
-              <select aria-label="?????????????" value={cameraPreset}
+            <label className="text-xs text-ui-text">กล้องตามแกนโมเดล
+              <select aria-label="มุมกล้องโมเดล" value={cameraPreset}
                 onChange={(e)=>setCameraPreset(e.target.value as CameraPreset)}
                 className="focus-ring ml-2 min-h-10 rounded-lg border border-ui-border bg-ui-surface px-2 text-sm text-ui-heading">
-                <option value="front">Z+ ????</option><option value="back">Z? ????</option>
-                <option value="left">?X</option><option value="right">+X</option><option value="top">+Y ??</option>
+                <option value="front">Z+ หน้า</option><option value="back">Z- หลัง</option>
+                <option value="left">-X</option><option value="right">+X</option><option value="top">+Y บน</option>
               </select>
             </label>
-            <label className="text-xs text-ui-text">????????
-              <select aria-label="????????????" value={laterality}
+            <label className="text-xs text-ui-text">เลือกซีกสมอง
+              <select aria-label="เลือกซีกสมอง" value={laterality}
                 onChange={(e)=>{setLaterality(e.target.value as Side);setSelectedId(null);setGuideId(null);}}
                 className="focus-ring ml-2 min-h-10 rounded-lg border border-ui-border bg-ui-surface px-2 text-sm text-ui-heading">
-                <option value="both">??????????</option><option value="left">????</option><option value="right">???</option>
+                <option value="both">ทั้งสองซีก</option><option value="left">ซ้าย</option><option value="right">ขวา</option>
               </select>
             </label>
           </div>
           <details className="rounded-xl border border-ui-border px-3 py-2">
             <summary className="focus-ring flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-ui-heading">
-              <Eye className="size-4"/> ????????????????? / Geometry <ChevronDown className="ml-auto size-4"/>
+              <Eye className="size-4"/> เครื่องมือขั้นสูง / Geometry <ChevronDown className="ml-auto size-4"/>
             </summary>
             <div className="mt-3 space-y-3 border-t border-ui-border pt-3">
               {mode === "deep" && <label className="flex items-center gap-2 text-xs text-ui-text">
                 <input type="checkbox" checked={ghostCortex} onChange={(e)=>setGhostCortex(e.target.checked)} />
-                ???? Cortex ??????? (X-ray context)
+                แสดง Cortex โปร่งใส (X-ray context)
               </label>}
               <fieldset>
-                <legend className="text-xs font-semibold text-ui-heading">????????????</legend>
+                <legend className="text-xs font-semibold text-ui-heading">ชั้นกายวิภาค</legend>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {GROUPS.map((g)=><label key={g.id} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-ui-border px-2 py-2 text-xs text-ui-text">
                     <input type="checkbox" checked={selectedLayers.has(g.id)}
@@ -307,55 +307,55 @@ export default function SpecialistAtlas3D() {
                 </div>
               </fieldset>
               <label className="text-xs text-ui-text">Clipping Plane
-                <select aria-label="????????????????????" value={clipAxis}
+                <select aria-label="ตัดภาพตามแกนเรขาคณิต" value={clipAxis}
                   onChange={(e)=>setClipAxis(e.target.value as ClipAxis)}
                   className="focus-ring ml-2 rounded-lg border border-ui-border bg-ui-surface px-2 py-2 text-sm">
-                  <option value="none">??????</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option>
+                  <option value="none">ไม่ตัด</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option>
                 </select>
               </label>
-              {clipAxis !== "none" && <label className="block text-xs text-ui-text">??????????
-                <input aria-label="???????????????" className="ml-2 w-full" type="range"
+              {clipAxis !== "none" && <label className="block text-xs text-ui-text">ตำแหน่งตัด
+                <input aria-label="ตำแหน่งตัดโมเดล" className="ml-2 w-full" type="range"
                   min="-1.6" max="1.6" step="0.05" value={clipAmount}
                   onChange={(e)=>setClipAmount(Number(e.target.value))}/>
               </label>}
-              <p className="text-xs leading-5 text-ui-subtle">Clipping ?????????? Mesh ??????????? ????????? CT ???? MRI ????????????????????????</p>
+              <p className="text-xs leading-5 text-ui-subtle">Clipping เป็นการตัด Mesh ทางเรขาคณิต ไม่ใช่ภาพ CT หรือ MRI และไม่มีพื้นผิวปิดรอยตัด</p>
             </div>
           </details>
         </div>
       </section>
       <aside className="min-w-0 space-y-4">
-        <section className="rounded-2xl border border-ui-border bg-ui-surface p-4 shadow-panel" aria-label="?????????????????????????">
-          <div className="flex items-center gap-2"><Brain className="size-5 text-ui-brand"/><h3 className="text-base font-semibold text-ui-heading">?????????????????????????</h3></div>
+        <section className="rounded-2xl border border-ui-border bg-ui-surface p-4 shadow-panel" aria-label="ข้อมูลการเรียนรู้กายวิภาค">
+          <div className="flex items-center gap-2"><Brain className="size-5 text-ui-brand"/><h3 className="text-base font-semibold text-ui-heading">เรียนจากโครงสร้างที่เลือก</h3></div>
           {selected ? <>
             <div className="mt-3 border-b border-ui-border pb-3">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-ui-brand">{selected.side} ? {selected.group}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-ui-brand">{selected.side} · {selected.group}</p>
               <h4 className="mt-1 text-lg font-semibold text-ui-heading">{selected.label}</h4>
               <p className="mt-1 text-[11px] text-ui-subtle">Ontology: {selected.ontologyId}</p>
             </div>
             {guide ? <div className="mt-4 space-y-3 text-sm leading-6 text-ui-text">
-              <div><p className="font-semibold text-ui-brand">???????????????</p><p>{guide.location}</p></div>
-              <div><p className="font-semibold text-ui-brand">????????????</p><p>{guide.role}</p></div>
-              <div><p className="font-semibold text-ui-brand">??????????????? Stroke</p><p>{guide.clinicalCorrelation}</p></div>
-              <div className="rounded-xl bg-ui-muted p-3"><p className="text-xs font-semibold text-ui-heading">??????????</p><p className="mt-1">{guide.reviewQuestion}</p></div>
+              <div><p className="font-semibold text-ui-brand">ตำแหน่งกายวิภาค</p><p>{guide.location}</p></div>
+              <div><p className="font-semibold text-ui-brand">หน้าที่สำคัญ</p><p>{guide.role}</p></div>
+              <div><p className="font-semibold text-ui-brand">ความสัมพันธ์กับ Stroke</p><p>{guide.clinicalCorrelation}</p></div>
+              <div className="rounded-xl bg-ui-muted p-3"><p className="text-xs font-semibold text-ui-heading">คำถามทบทวน</p><p className="mt-1">{guide.reviewQuestion}</p></div>
               <a href={guide.reference.url} target="_blank" rel="noopener noreferrer" className="block text-xs text-ui-brand underline">{guide.reference.label}</a>
             </div> : <div className="mt-4 rounded-xl bg-ui-muted p-3 text-sm leading-6 text-ui-text">
-              <p className="font-semibold text-ui-heading">?????? Anatomy ??? Atlas</p>
-              <p className="mt-1">??????????????????????????? Clinical Localization ????????????????? ??????????????????????????????</p>
+              <p className="font-semibold text-ui-heading">รายการ Anatomy จาก Atlas</p>
+              <p className="mt-1">โครงสร้างนี้ยังไม่มีบทเรียน Clinical Localization ที่ผ่านการตรวจรับ จึงไม่สร้างข้อมูลทางคลินิกขึ้นเอง</p>
             </div>}
           </> : <div className="mt-4 rounded-xl bg-ui-muted p-4 text-sm leading-6 text-ui-text">
-            <p className="font-semibold text-ui-heading">???????? 4 ?????????????</p>
-            <p className="mt-1">????? Motor cortex, Thalamus, Putamen ???? Pons ?????????????????? 3D ???????????????????????????????</p>
+            <p className="font-semibold text-ui-heading">เริ่มจาก 4 บทเรียนด้านบน</p>
+            <p className="mt-1">เลือก Motor cortex, Thalamus, Putamen หรือ Pons เพื่อเชื่อมตำแหน่ง 3D กับหน้าที่และอาการทางระบบประสาท</p>
           </div>}
-          <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900"><ShieldAlert className="mr-1 inline size-4"/> ?????????????????????????????????????????? ?????????????????????????????????</p>
+          <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900"><ShieldAlert className="mr-1 inline size-4"/> เนื้อหายังเป็นฉบับรอตรวจรับจากผู้เชี่ยวชาญ ห้ามใช้วินิจฉัยหรือวางแผนการรักษา</p>
         </section>
         <details className="rounded-2xl border border-ui-border bg-ui-surface p-4 shadow-panel">
           <summary className="focus-ring flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-ui-heading">
-            <Search className="size-4 text-ui-brand"/> ????????????????????? ({sourceManifest.structureCount}) <ChevronDown className="ml-auto size-4"/>
+            <Search className="size-4 text-ui-brand"/> ค้นหาโครงสร้างทั้งหมด ({sourceManifest.structureCount}) <ChevronDown className="ml-auto size-4"/>
           </summary>
           <label className="relative mt-4 block">
             <Search className="pointer-events-none absolute left-3 top-3 size-4 text-ui-subtle"/>
-            <input aria-label="??????????????????" value={search} onChange={(e)=>setSearch(e.target.value)}
-              placeholder="????????????? / Ontology..." className="focus-ring min-h-11 w-full rounded-xl border border-ui-border bg-ui-surface pl-9 pr-3 text-sm text-ui-heading"/>
+            <input aria-label="ค้นหาโครงสร้างสมอง" value={search} onChange={(e)=>setSearch(e.target.value)}
+              placeholder="ชื่อโครงสร้าง / Ontology..." className="focus-ring min-h-11 w-full rounded-xl border border-ui-border bg-ui-surface pl-9 pr-3 text-sm text-ui-heading"/>
           </label>
           <div className="clinical-scrollbar mt-3 max-h-[270px] overflow-y-auto rounded-lg border border-ui-border">
             {matches.map((item)=><button type="button" key={item.id} onClick={()=>choose(item.id)}
@@ -364,14 +364,14 @@ export default function SpecialistAtlas3D() {
               <span>{item.label}<span className="block text-[10px] text-ui-subtle">{item.side}</span></span>
             </button>)}
           </div>
-          <p className="mt-2 text-[11px] text-ui-subtle">?????????? 110 ?????? ? ????????????????????????</p>
+          <p className="mt-2 text-[11px] text-ui-subtle">แสดงสูงสุด 110 รายการ · ค้นหาชื่อเพื่อกรองผลลัพธ์</p>
         </details>
         <div className="rounded-2xl border border-ui-border bg-ui-surface p-4 text-xs leading-5 text-ui-subtle">
-          <p className="flex items-center gap-2 font-semibold text-ui-heading"><EyeOff className="size-4"/> ?????????????????</p>
-          <p className="mt-2">{sourceManifest.structureCount} Mesh ? ???????????? Allen Human Reference Atlas 3D / HRA ? CC BY 4.0</p>
-          <p className="mt-2">???????????????????????? ?????? CTA/MRA ???????????? Vascular Registration ???????????????????????</p>
-          <a className="mt-3 block text-ui-brand underline" href={sourceManifest.source.reference} target="_blank" rel="noopener noreferrer">??????????????????</a>
-          <Link className="mt-3 block text-ui-brand underline" href="/territories">?????? Vascular Territory ??? Schematic</Link>
+          <p className="flex items-center gap-2 font-semibold text-ui-heading"><EyeOff className="size-4"/> ข้อจำกัดของข้อมูล</p>
+          <p className="mt-2">{sourceManifest.structureCount} Mesh · แหล่งอ้างอิง Allen Human Reference Atlas 3D / HRA · CC BY 4.0</p>
+          <p className="mt-2">เป็นโมเดลกายวิภาคอ้างอิง ไม่ใช่ CTA/MRA ไม่ผ่านการทำ Vascular Registration และไม่ใช่สมองของผู้ป่วย</p>
+          <a className="mt-3 block text-ui-brand underline" href={sourceManifest.source.reference} target="_blank" rel="noopener noreferrer">ดูข้อมูลแหล่งที่มา</a>
+          <Link className="mt-3 block text-ui-brand underline" href="/territories">กลับไป Vascular Territory แบบ Schematic</Link>
         </div>
       </aside>
     </div>

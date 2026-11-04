@@ -6,6 +6,13 @@ import manifest from "../public/models/specialist-v2/manifest.json";
 import { specialistAtlasGuides } from "../data/specialistAtlasGuides";
 
 describe("Specialist Brain Atlas V2 data contract", () => {
+  it("preserves readable Thai labels and rejects corrupted user interface strings", () => {
+    const view = readFileSync(join(process.cwd(), "components/brain/SpecialistAtlas3D.tsx"), "utf8");
+    expect(view).toContain("ผิวสมอง");
+    expect(view).toContain("โครงสร้างภายใน");
+    expect(view).toContain("ค้นหาโครงสร้างสมอง");
+    expect(view).not.toMatch(/\?{4,}/);
+  });
   it("pins third-party source bytes and licence", () => {
     const model = readFileSync(join(process.cwd(), "public/models/specialist-v2", manifest.asset));
     expect(createHash("sha256").update(model).digest("hex")).toBe(manifest.sha256);
