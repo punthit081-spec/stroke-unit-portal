@@ -42,8 +42,11 @@ jobs:
           test -f stroke-learning/out/models/brain_anatomy.glb
       - name: Install headless browser for isolated visual QA
         run: |
-          cd stroke-learning
-          npm install --no-save --no-package-lock playwright@1.56.1
+          mkdir -p stroke-learning/.atlas-browser-qa
+          cp stroke-learning/scripts/smoke-specialist-atlas.mjs stroke-learning/.atlas-browser-qa/smoke.mjs
+          printf '{"name":"atlas-browser-qa","private":true,"type":"module"}\n' > stroke-learning/.atlas-browser-qa/package.json
+          cd stroke-learning/.atlas-browser-qa
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Smoke-test specialist anatomy in an isolated browser
         run: |
@@ -51,12 +54,12 @@ jobs:
           ln -s "$GITHUB_WORKSPACE/stroke-learning/out" /tmp/stroke-preview-root/learning
           python -m http.server 8765 --directory /tmp/stroke-preview-root >/tmp/stroke-preview-http.log 2>&1 &
           sleep 3
-          cd stroke-learning
-          node scripts/smoke-specialist-atlas.mjs
+          cd stroke-learning/.atlas-browser-qa
+          node smoke.mjs
       - name: Preserve visual QA screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: specialist-atlas-v2-browser-preview
-          path: stroke-learning/reports/specialist-atlas-browser-smoke.png
+          path: stroke-learning/.atlas-browser-qa/reports/specialist-atlas-browser-smoke.png
           if-no-files-found: ignore
