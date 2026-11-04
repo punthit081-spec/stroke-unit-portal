@@ -57,7 +57,7 @@ jobs:
           cp stroke-learning/scripts/smoke-specialist-atlas.mjs stroke-learning/.atlas-browser-qa/smoke.mjs
           printf '{"name":"atlas-browser-qa","private":true,"type":"module"}\n' > stroke-learning/.atlas-browser-qa/package.json
           cd stroke-learning/.atlas-browser-qa
-          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1 pngjs@7.0.0
           npx playwright install --with-deps chromium
       - name: Smoke-test specialist anatomy in an isolated browser
         run: |

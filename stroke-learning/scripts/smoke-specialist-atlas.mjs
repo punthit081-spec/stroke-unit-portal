@@ -1,6 +1,39 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import PngPackage from "pngjs";
+const { PNG } = PngPackage;
+
+function anatomyPixelStats(imageBytes) {
+  const img = PNG.sync.read(imageBytes);
+  const values = [];
+  let colorContrast = 0;
+  for (let y = Math.floor(img.height * 0.30); y < Math.floor(img.height * 0.72); y += 4) {
+    for (let x = Math.floor(img.width * 0.34); x < Math.floor(img.width * 0.67); x += 4) {
+      const idx = (y * img.width + x) * 4;
+      const red = img.data[idx], blue = img.data[idx + 2];
+      values.push(red);
+      colorContrast += red - blue;
+    }
+  }
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length;
+  return { warmTissueContrast: colorContrast / values.length, contrastStd: Math.sqrt(variance) };
+}
+
+async function verifyBrainVisible(page) {
+  let stats;
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(450);
+    const pixels = await page.locator("canvas").screenshot({ path: "reports/atlas-v3-canvas-pixels.png" });
+    stats = anatomyPixelStats(pixels);
+    if (stats.warmTissueContrast > 10 && stats.contrastStd > 7) break;
+  }
+  assert(stats && stats.warmTissueContrast > 10 && stats.contrastStd > 7,
+    "3D canvas loaded but no readable brain tissue is visible (pixel contrast: " + JSON.stringify(stats) + ")");
+  console.log("PASS: rendered brain tissue visible in canvas", stats);
+}
+
 
 const url = process.env.ATLAS_PREVIEW_URL || "http://127.0.0.1:8765/learning/atlas/";
 const browser = await chromium.launch({headless:true,args:["--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
@@ -16,6 +49,8 @@ try {
   const webgl = await page.evaluate(()=>Boolean(document.querySelector("canvas")?.getContext("webgl2")));
   assert(webgl,"WebGL2 context must be available");
 
+  // The canvas must contain real brain pixels, not merely a working WebGL context.
+  await verifyBrainVisible(page);
   // Real screenshot of the default model before interacting, NOT the faded selected state.
   await page.locator('[data-testid="atlas-viewport"]').scrollIntoViewIfNeeded();
   await page.screenshot({path:"reports/atlas-v2-default-viewport.png",fullPage:false});

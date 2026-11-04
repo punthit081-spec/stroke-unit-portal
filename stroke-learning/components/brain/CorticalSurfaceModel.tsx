@@ -42,7 +42,7 @@ export function CorticalSurfaceModel({ laterality, selectedId, onSelect, onHover
         clearcoatRoughness: 0.84,
         sheen: 0.16,
         sheenColor: new THREE.Color("#b4938b"),
-        side: THREE.FrontSide
+        side: THREE.DoubleSide
       });
       item.castShadow = false;
       item.receiveShadow = false;
@@ -58,7 +58,7 @@ export function CorticalSurfaceModel({ laterality, selectedId, onSelect, onHover
   useEffect(() => {
     normalized.byId.forEach((mesh, id) => {
       const region = corticalRegionMap.get(id);
-      mesh.visible = !!region && (laterality === "both" || region.side === laterality || region.side === "midline");
+      mesh.visible = laterality === "both" || region?.side === laterality || region?.side === "midline";
       const material = mesh.material as THREE.MeshPhysicalMaterial;
       const chosen = selectedId === id;
       material.color.set(chosen ? "#008f98" : region?.category === "sulcus" ? SULCAL_TISSUE : NORMAL_TISSUE);
