@@ -71,5 +71,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: specialist-atlas-v2-browser-preview
-          path: stroke-learning/.atlas-browser-qa/reports/specialist-atlas-browser-smoke.png
+          path: stroke-learning/.atlas-browser-qa/reports/*.png
           if-no-files-found: ignore
