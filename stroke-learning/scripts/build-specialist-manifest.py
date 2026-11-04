@@ -48,6 +48,7 @@ def build():
         "schemaVersion":1,"asset":"allen-human-brain-v1.4.glb",
         "sha256":hashlib.sha256(blob).hexdigest(),"bytes":len(blob),
         "totalTriangles":sum(p["triangles"] for p in parts),"structureCount":len(parts),
+        "ontologyMappedCount":sum(bool(p["ontologyId"]) for p in parts),
         "clinicalReview":"required","arterialRegistration":"not_available",
         "source":{
             "title":"Allen Human Reference Atlas - 3D, 2020 / HRA Brain Male v1.4",

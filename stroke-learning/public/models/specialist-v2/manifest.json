@@ -5,6 +5,7 @@
   "bytes": 11982812,
   "totalTriangles": 656268,
   "structureCount": 283,
+  "ontologyMappedCount": 103,
   "clinicalReview": "required",
   "arterialRegistration": "not_available",
   "source": {

@@ -29,6 +29,8 @@ describe("Specialist Brain Atlas V2 data contract", () => {
       manifest.structures.reduce((count, part) => count + part.triangles, 0)
     );
     expect(manifest.totalTriangles).toBeGreaterThan(600_000);
+    expect(manifest.ontologyMappedCount).toBe(manifest.structures.filter((part) => Boolean(part.ontologyId)).length);
+    expect(manifest.ontologyMappedCount).toBeLessThan(manifest.structureCount);
     for (const part of manifest.structures) {
       expect(part.id.startsWith("Allen_") || part.id === "VH_M_optic_chiasm").toBe(true);
       expect(part.label.length).toBeGreaterThan(2);

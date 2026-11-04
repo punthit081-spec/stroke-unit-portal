@@ -369,6 +369,7 @@ export default function SpecialistAtlas3D() {
         <div className="rounded-2xl border border-ui-border bg-ui-surface p-4 text-xs leading-5 text-ui-subtle">
           <p className="flex items-center gap-2 font-semibold text-ui-heading"><EyeOff className="size-4"/> ข้อจำกัดของข้อมูล</p>
           <p className="mt-2">{sourceManifest.structureCount} Mesh · แหล่งอ้างอิง Allen Human Reference Atlas 3D / HRA · CC BY 4.0</p>
+          <p className="mt-2">มี Ontology ID จากต้นทาง {sourceManifest.ontologyMappedCount}/{sourceManifest.structureCount} Mesh · รายการที่ไม่มี ID จะไม่ถูกเติมข้อมูลโดยคาดเดา</p>
           <p className="mt-2">เป็นโมเดลกายวิภาคอ้างอิง ไม่ใช่ CTA/MRA ไม่ผ่านการทำ Vascular Registration และไม่ใช่สมองของผู้ป่วย</p>
           <a className="mt-3 block text-ui-brand underline" href={sourceManifest.source.reference} target="_blank" rel="noopener noreferrer">ดูข้อมูลแหล่งที่มา</a>
           <Link className="mt-3 block text-ui-brand underline" href="/territories">กลับไป Vascular Territory แบบ Schematic</Link>
