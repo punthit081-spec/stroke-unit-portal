@@ -44,3 +44,12 @@ Source: 283 named meshes, 656,268 triangles, 11,982,812 bytes, 2 materials. No r
 - **3D performance**: measure median and p95 FPS/VRAM/load times on target desktop and phones; implement LOD/meshopt if necessary.
 - **Learning**: peer-review modules, clinical localisation question bank, imaging correlations and bilingual descriptions.
 - **Publication**: full test matrix + approved staging/production deployment (separate approval gate).
+
+
+## Expert review worksheet
+
+`docs/specialist-atlas-medical-review.csv` enumerates each anatomical mesh with source ontology IDs and blank fields for laterality validation, vascular supply, localisation, independent references, reviewer and review date. Every review_status begins as `pending`; the file is **not** evidence of approval.
+
+## Browser QA
+
+The isolated GitHub Actions workflow builds the Next.js export, serves it under `/learning/`, runs headless Chromium WebGL2 interaction checks, and saves a screenshot as a workflow artifact. Local Windows runner access to Node was blocked; do not claim local browser QA succeeded before the CI browser job reports success.
