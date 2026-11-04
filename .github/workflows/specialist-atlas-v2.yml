@@ -40,6 +40,16 @@ jobs:
           test -f stroke-learning/out/territories/index.html
           test -f stroke-learning/out/models/specialist-v2/allen-human-brain-v1.4.glb
           test -f stroke-learning/out/models/brain_anatomy.glb
+      - name: Package isolated local atlas preview
+        run: |
+          tar -czf /tmp/stroke-specialist-atlas-local-preview.tgz -C stroke-learning/out atlas territories _next models
+          ls -lh /tmp/stroke-specialist-atlas-local-preview.tgz
+      - name: Upload local preview bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: stroke-specialist-atlas-local-preview
+          path: /tmp/stroke-specialist-atlas-local-preview.tgz
+          retention-days: 3
       - name: Install headless browser for isolated visual QA
         run: |
           mkdir -p stroke-learning/.atlas-browser-qa
