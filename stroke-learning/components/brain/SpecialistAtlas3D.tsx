@@ -330,7 +330,7 @@ export default function SpecialistAtlas3D() {
             <div className="mt-3 border-b border-ui-border pb-3">
               <p className="text-[10px] font-semibold uppercase tracking-widest text-ui-brand">{selected.side} · {selected.group}</p>
               <h4 className="mt-1 text-lg font-semibold text-ui-heading">{selected.label}</h4>
-              <p className="mt-1 text-[11px] text-ui-subtle">Ontology: {selected.ontologyId}</p>
+              <p className="mt-1 text-[11px] text-ui-subtle">{selected.ontologyId ? `Ontology: ${selected.ontologyId}` : "Ontology ID: ไม่ระบุในข้อมูลต้นทาง"}</p>
             </div>
             {guide ? <div className="mt-4 space-y-3 text-sm leading-6 text-ui-text">
               <div><p className="font-semibold text-ui-brand">ตำแหน่งกายวิภาค</p><p>{guide.location}</p></div>

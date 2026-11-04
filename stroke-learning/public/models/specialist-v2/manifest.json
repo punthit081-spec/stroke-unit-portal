@@ -46,7 +46,7 @@
       "label": "frontal agranular insular cortex area Fl",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 88
     },
     {
@@ -54,7 +54,7 @@
       "label": "temporal agranular insular cortex area Tl",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 480
     },
     {
@@ -62,7 +62,7 @@
       "label": "head of caudate",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 2466
     },
     {
@@ -70,7 +70,7 @@
       "label": "body of caudate",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1708
     },
     {
@@ -78,7 +78,7 @@
       "label": "tail of caudate",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 610
     },
     {
@@ -94,7 +94,7 @@
       "label": "nucleus accumbens",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 472
     },
     {
@@ -102,7 +102,7 @@
       "label": "external segment of globus pallidus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 638
     },
     {
@@ -110,7 +110,7 @@
       "label": "internal segment of globus pallidus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 454
     },
     {
@@ -118,7 +118,7 @@
       "label": "claustrum",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 3258
     },
     {
@@ -126,7 +126,7 @@
       "label": "basal forebrain",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 868
     },
     {
@@ -134,7 +134,7 @@
       "label": "septal nuclei",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 902
     },
     {
@@ -142,7 +142,7 @@
       "label": "amygdaloid complex",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 680
     },
     {
@@ -150,7 +150,7 @@
       "label": "anterior amygdaloid area",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 166
     },
     {
@@ -158,7 +158,7 @@
       "label": "central nuclear group",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 92
     },
     {
@@ -166,7 +166,7 @@
       "label": "lateral nucleus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 498
     },
     {
@@ -174,7 +174,7 @@
       "label": "basolateral nucleus basal nucleus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 424
     },
     {
@@ -182,7 +182,7 @@
       "label": "basomedial nucleus accessory basal nucleus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 150
     },
     {
@@ -190,7 +190,7 @@
       "label": "anterior cortical nucleus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 180
     },
     {
@@ -198,7 +198,7 @@
       "label": "posterior cortical nucleus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 102
     },
     {
@@ -206,7 +206,7 @@
       "label": "medial nucleus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 86
     },
     {
@@ -214,7 +214,7 @@
       "label": "amygdalohippocampal area",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 106
     },
     {
@@ -222,7 +222,7 @@
       "label": "bed nucleus of stria terminalis",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 576
     },
     {
@@ -230,7 +230,7 @@
       "label": "thalamus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 5702
     },
     {
@@ -238,7 +238,7 @@
       "label": "anterior nuclear complex of thalamus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 244
     },
     {
@@ -246,7 +246,7 @@
       "label": "lateral dorsal nucleus of thalamus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 222
     },
     {
@@ -254,7 +254,7 @@
       "label": "mediodorsal nucleus of thalamus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 760
     },
     {
@@ -262,7 +262,7 @@
       "label": "reuniens nucleus medioventral nucleus of thalamus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 160
     },
     {
@@ -270,7 +270,7 @@
       "label": "lateral posterior nucleus of thalamus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 380
     },
     {
@@ -278,7 +278,7 @@
       "label": "pulvinar of thalamus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 894
     },
     {
@@ -286,7 +286,7 @@
       "label": "ventral anterior nucleus of thalamus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 820
     },
     {
@@ -294,7 +294,7 @@
       "label": "ventral lateral nucleus of thalamus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 878
     },
     {
@@ -302,7 +302,7 @@
       "label": "ventral posterior lateral nucleus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 442
     },
     {
@@ -310,7 +310,7 @@
       "label": "ventral posterior medial nucleus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 186
     },
     {
@@ -318,7 +318,7 @@
       "label": "dorsal lateral geniculate nucleus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 170
     },
     {
@@ -326,7 +326,7 @@
       "label": "medial geniculate nuclei",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 120
     },
     {
@@ -334,7 +334,7 @@
       "label": "centromedian nucleus of thalamus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 246
     },
     {
@@ -342,7 +342,7 @@
       "label": "parafascicular nucleus of thalamus",
       "side": "left",
       "group": "whiteMatter",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 112
     },
     {
@@ -350,7 +350,7 @@
       "label": "habenular nuclei",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 110
     },
     {
@@ -366,7 +366,7 @@
       "label": "zona incerta",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 314
     },
     {
@@ -374,7 +374,7 @@
       "label": "supraoptic region of HTH",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 340
     },
     {
@@ -382,7 +382,7 @@
       "label": "preoptic region of HTH",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 222
     },
     {
@@ -390,7 +390,7 @@
       "label": "tuberal region of HTH",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 642
     },
     {
@@ -398,7 +398,7 @@
       "label": "white matter of forebrain",
       "side": "left",
       "group": "whiteMatter",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 44758
     },
     {
@@ -430,7 +430,7 @@
       "label": "mammillothalamic tract",
       "side": "left",
       "group": "whiteMatter",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 124
     },
     {
@@ -446,7 +446,7 @@
       "label": "anterior horn of lateral ventricle",
       "side": "left",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 2708
     },
     {
@@ -454,7 +454,7 @@
       "label": "body of lateral ventricle",
       "side": "left",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1544
     },
     {
@@ -462,7 +462,7 @@
       "label": "posterior horn of lateral ventricle",
       "side": "left",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 418
     },
     {
@@ -470,7 +470,7 @@
       "label": "inferior horn of lateral ventricle",
       "side": "left",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1328
     },
     {
@@ -478,7 +478,7 @@
       "label": "third ventricle",
       "side": "left",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1168
     },
     {
@@ -494,7 +494,7 @@
       "label": "cerebellar deep nuclei",
       "side": "left",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 654
     },
     {
@@ -502,7 +502,7 @@
       "label": "white matter of hindbrain",
       "side": "left",
       "group": "whiteMatter",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 14264
     },
     {
@@ -510,7 +510,7 @@
       "label": "olfactory tract",
       "side": "left",
       "group": "whiteMatter",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 142
     },
     {
@@ -622,7 +622,7 @@
       "label": "supraparietal lobule",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 9278
     },
     {
@@ -630,7 +630,7 @@
       "label": "supramarginal gyrus",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 4734
     },
     {
@@ -638,7 +638,7 @@
       "label": "angular gyrus",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 6246
     },
     {
@@ -654,7 +654,7 @@
       "label": "paracentral lobule caudal part",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 2020
     },
     {
@@ -686,7 +686,7 @@
       "label": "occipitotemporal fusiform gyrus temporal part",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 4584
     },
     {
@@ -694,7 +694,7 @@
       "label": "transverse temporal gyrus Heschls gyrus",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1434
     },
     {
@@ -822,7 +822,7 @@
       "label": "gyrus ambiens",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 180
     },
     {
@@ -830,7 +830,7 @@
       "label": "long insular gyri",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1218
     },
     {
@@ -838,7 +838,7 @@
       "label": "short insular gyri",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1480
     },
     {
@@ -846,7 +846,7 @@
       "label": "limen insula",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 64
     },
     {
@@ -854,7 +854,7 @@
       "label": "pretectal region",
       "side": "left",
       "group": "brainstem",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 56
     },
     {
@@ -886,7 +886,7 @@
       "label": "superior cerebellar peduncle brachium conjunctivum",
       "side": "left",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 258
     },
     {
@@ -894,7 +894,7 @@
       "label": "cerebral aqueduct",
       "side": "left",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 76
     },
     {
@@ -902,7 +902,7 @@
       "label": "paravermis of cerebellum",
       "side": "left",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 3423
     },
     {
@@ -910,7 +910,7 @@
       "label": "lateral hemisphere of cerebellum",
       "side": "left",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 11928
     },
     {
@@ -934,7 +934,7 @@
       "label": "pyramidal part of medulla oblongata",
       "side": "left",
       "group": "brainstem",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 116
     },
     {
@@ -942,7 +942,7 @@
       "label": "tegmentum of medulla oblongata",
       "side": "left",
       "group": "brainstem",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 632
     },
     {
@@ -950,7 +950,7 @@
       "label": "inferior olive",
       "side": "left",
       "group": "brainstem",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 124
     },
     {
@@ -958,7 +958,7 @@
       "label": "middle cerebellar peduncle",
       "side": "left",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 332
     },
     {
@@ -974,7 +974,7 @@
       "label": "central canal of medulla oblongata",
       "side": "left",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 12
     },
     {
@@ -982,7 +982,7 @@
       "label": "midline nuclear complex",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 248
     },
     {
@@ -990,7 +990,7 @@
       "label": "lateral olfactory gyrus",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 130
     },
     {
@@ -1014,7 +1014,7 @@
       "label": "posteroventral putamen",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 2100
     },
     {
@@ -1022,7 +1022,7 @@
       "label": "atrium of lateral ventricle",
       "side": "left",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 622
     },
     {
@@ -1030,7 +1030,7 @@
       "label": "paracingulate gyrus",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 824
     },
     {
@@ -1038,7 +1038,7 @@
       "label": "rostral gyrus",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1160
     },
     {
@@ -1046,7 +1046,7 @@
       "label": "frontomarginal gyrus",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1084
     },
     {
@@ -1054,7 +1054,7 @@
       "label": "frontal pole",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 2116
     },
     {
@@ -1062,7 +1062,7 @@
       "label": "inferior cerebellar peduncle",
       "side": "left",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 112
     },
     {
@@ -1070,7 +1070,7 @@
       "label": "perirhinal gyrus rostral part of FuGt",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 90
     },
     {
@@ -1078,7 +1078,7 @@
       "label": "head of hippocampus",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 516
     },
     {
@@ -1086,7 +1086,7 @@
       "label": "body of hippocampus",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 430
     },
     {
@@ -1094,7 +1094,7 @@
       "label": "tail of hippocampus",
       "side": "left",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 524
     },
     {
@@ -1102,7 +1102,7 @@
       "label": "olfactory bulb",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 8
     },
     {
@@ -1110,7 +1110,7 @@
       "label": "anterior olfactory nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 14
     },
     {
@@ -1118,7 +1118,7 @@
       "label": "piriform region",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 492
     },
     {
@@ -1126,7 +1126,7 @@
       "label": "frontal agranular insular cortex area Fl",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 88
     },
     {
@@ -1134,7 +1134,7 @@
       "label": "temporal agranular insular cortex area Tl",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 480
     },
     {
@@ -1142,7 +1142,7 @@
       "label": "head of caudate",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 2466
     },
     {
@@ -1150,7 +1150,7 @@
       "label": "body of caudate",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1708
     },
     {
@@ -1158,7 +1158,7 @@
       "label": "tail of caudate",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 610
     },
     {
@@ -1174,7 +1174,7 @@
       "label": "nucleus accumbens",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 472
     },
     {
@@ -1182,7 +1182,7 @@
       "label": "external segment of globus pallidus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 638
     },
     {
@@ -1190,7 +1190,7 @@
       "label": "internal segment of globus pallidus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 454
     },
     {
@@ -1198,7 +1198,7 @@
       "label": "claustrum",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 3258
     },
     {
@@ -1206,7 +1206,7 @@
       "label": "basal forebrain",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 868
     },
     {
@@ -1214,7 +1214,7 @@
       "label": "septal nuclei",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 902
     },
     {
@@ -1222,7 +1222,7 @@
       "label": "amygdaloid complex",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 680
     },
     {
@@ -1230,7 +1230,7 @@
       "label": "anterior amygdaloid area",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 166
     },
     {
@@ -1238,7 +1238,7 @@
       "label": "central nuclear group",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 92
     },
     {
@@ -1246,7 +1246,7 @@
       "label": "lateral nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 498
     },
     {
@@ -1254,7 +1254,7 @@
       "label": "basolateral nucleus basal nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 424
     },
     {
@@ -1262,7 +1262,7 @@
       "label": "basomedial nucleus accessory basal nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 150
     },
     {
@@ -1270,7 +1270,7 @@
       "label": "anterior cortical nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 180
     },
     {
@@ -1278,7 +1278,7 @@
       "label": "posterior cortical nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 102
     },
     {
@@ -1286,7 +1286,7 @@
       "label": "medial nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 86
     },
     {
@@ -1294,7 +1294,7 @@
       "label": "amygdalohippocampal area",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 106
     },
     {
@@ -1302,7 +1302,7 @@
       "label": "bed nucleus of stria terminalis",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 576
     },
     {
@@ -1310,7 +1310,7 @@
       "label": "thalamus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 5702
     },
     {
@@ -1318,7 +1318,7 @@
       "label": "anterior nuclear complex of thalamus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 244
     },
     {
@@ -1326,7 +1326,7 @@
       "label": "lateral dorsal nucleus of thalamus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 222
     },
     {
@@ -1334,7 +1334,7 @@
       "label": "mediodorsal nucleus of thalamus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 760
     },
     {
@@ -1342,7 +1342,7 @@
       "label": "reuniens nucleus medioventral nucleus of thalamus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 160
     },
     {
@@ -1350,7 +1350,7 @@
       "label": "lateral posterior nucleus of thalamus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 380
     },
     {
@@ -1358,7 +1358,7 @@
       "label": "pulvinar of thalamus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 894
     },
     {
@@ -1366,7 +1366,7 @@
       "label": "ventral anterior nucleus of thalamus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 820
     },
     {
@@ -1374,7 +1374,7 @@
       "label": "ventral lateral nucleus of thalamus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 878
     },
     {
@@ -1382,7 +1382,7 @@
       "label": "ventral posterior lateral nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 442
     },
     {
@@ -1390,7 +1390,7 @@
       "label": "ventral posterior medial nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 186
     },
     {
@@ -1398,7 +1398,7 @@
       "label": "dorsal lateral geniculate nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 170
     },
     {
@@ -1406,7 +1406,7 @@
       "label": "medial geniculate nuclei",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 120
     },
     {
@@ -1414,7 +1414,7 @@
       "label": "centromedian nucleus of thalamus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 246
     },
     {
@@ -1422,7 +1422,7 @@
       "label": "parafascicular nucleus of thalamus",
       "side": "right",
       "group": "whiteMatter",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 112
     },
     {
@@ -1430,7 +1430,7 @@
       "label": "habenular nuclei",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 110
     },
     {
@@ -1446,7 +1446,7 @@
       "label": "zona incerta",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 314
     },
     {
@@ -1454,7 +1454,7 @@
       "label": "supraoptic region of HTH",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 340
     },
     {
@@ -1462,7 +1462,7 @@
       "label": "white matter of forebrain",
       "side": "right",
       "group": "whiteMatter",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 44758
     },
     {
@@ -1494,7 +1494,7 @@
       "label": "mammillothalamic tract",
       "side": "right",
       "group": "whiteMatter",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 124
     },
     {
@@ -1510,7 +1510,7 @@
       "label": "anterior horn of lateral ventricle",
       "side": "right",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 2708
     },
     {
@@ -1518,7 +1518,7 @@
       "label": "body of lateral ventricle",
       "side": "right",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1544
     },
     {
@@ -1526,7 +1526,7 @@
       "label": "posterior horn of lateral ventricle",
       "side": "right",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 418
     },
     {
@@ -1534,7 +1534,7 @@
       "label": "inferior horn of lateral ventricle",
       "side": "right",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1328
     },
     {
@@ -1542,7 +1542,7 @@
       "label": "third ventricle",
       "side": "right",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1168
     },
     {
@@ -1550,7 +1550,7 @@
       "label": "cerebellar vermis",
       "side": "right",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 4732
     },
     {
@@ -1558,7 +1558,7 @@
       "label": "cerebellar deep nuclei",
       "side": "right",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 654
     },
     {
@@ -1566,7 +1566,7 @@
       "label": "white matter of hindbrain",
       "side": "right",
       "group": "whiteMatter",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 14264
     },
     {
@@ -1574,7 +1574,7 @@
       "label": "olfactory tract",
       "side": "right",
       "group": "whiteMatter",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 142
     },
     {
@@ -1686,7 +1686,7 @@
       "label": "supraparietal lobule",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 9278
     },
     {
@@ -1694,7 +1694,7 @@
       "label": "supramarginal gyrus",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 4734
     },
     {
@@ -1702,7 +1702,7 @@
       "label": "angular gyrus",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 6246
     },
     {
@@ -1718,7 +1718,7 @@
       "label": "paracentral lobule caudal part",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 2020
     },
     {
@@ -1750,7 +1750,7 @@
       "label": "occipitotemporal fusiform gyrus temporal part",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 4584
     },
     {
@@ -1758,7 +1758,7 @@
       "label": "transverse temporal gyrus Heschls gyrus",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1434
     },
     {
@@ -1886,7 +1886,7 @@
       "label": "gyrus ambiens",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 180
     },
     {
@@ -1894,7 +1894,7 @@
       "label": "long insular gyri",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1218
     },
     {
@@ -1902,7 +1902,7 @@
       "label": "short insular gyri",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1480
     },
     {
@@ -1910,7 +1910,7 @@
       "label": "limen insula",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 64
     },
     {
@@ -1918,7 +1918,7 @@
       "label": "pretectal region",
       "side": "right",
       "group": "brainstem",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 56
     },
     {
@@ -1966,7 +1966,7 @@
       "label": "superior cerebellar peduncle brachium conjunctivum",
       "side": "right",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 258
     },
     {
@@ -1974,7 +1974,7 @@
       "label": "cerebral aqueduct",
       "side": "right",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 76
     },
     {
@@ -1982,7 +1982,7 @@
       "label": "paravermis of cerebellum",
       "side": "right",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 3423
     },
     {
@@ -1990,7 +1990,7 @@
       "label": "lateral hemisphere of cerebellum",
       "side": "right",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 11928
     },
     {
@@ -2014,7 +2014,7 @@
       "label": "pyramidal part of medulla oblongata",
       "side": "right",
       "group": "brainstem",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 116
     },
     {
@@ -2022,7 +2022,7 @@
       "label": "tegmentum of medulla oblongata",
       "side": "right",
       "group": "brainstem",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 632
     },
     {
@@ -2030,7 +2030,7 @@
       "label": "inferior olive",
       "side": "right",
       "group": "brainstem",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 124
     },
     {
@@ -2038,7 +2038,7 @@
       "label": "inferior cerebellar peduncle",
       "side": "right",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 112
     },
     {
@@ -2046,7 +2046,7 @@
       "label": "middle cerebellar peduncle",
       "side": "right",
       "group": "cerebellum",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 332
     },
     {
@@ -2062,7 +2062,7 @@
       "label": "central canal of medulla oblongata",
       "side": "right",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 12
     },
     {
@@ -2070,7 +2070,7 @@
       "label": "midline nuclear complex",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 248
     },
     {
@@ -2078,7 +2078,7 @@
       "label": "lateral olfactory gyrus",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 130
     },
     {
@@ -2102,7 +2102,7 @@
       "label": "posteroventral putamen",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 2100
     },
     {
@@ -2110,7 +2110,7 @@
       "label": "atrium of lateral ventricle",
       "side": "right",
       "group": "ventricles",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 622
     },
     {
@@ -2118,7 +2118,7 @@
       "label": "paracingulate gyrus",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 824
     },
     {
@@ -2126,7 +2126,7 @@
       "label": "rostral gyrus",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1160
     },
     {
@@ -2134,7 +2134,7 @@
       "label": "frontomarginal gyrus",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 1084
     },
     {
@@ -2142,7 +2142,7 @@
       "label": "frontal pole",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 2116
     },
     {
@@ -2150,7 +2150,7 @@
       "label": "perirhinal gyrus rostral part of FuGt",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 90
     },
     {
@@ -2174,7 +2174,7 @@
       "label": "subthalamic nucleus",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 204
     },
     {
@@ -2182,7 +2182,7 @@
       "label": "mammillary region of HTH",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 462
     },
     {
@@ -2190,7 +2190,7 @@
       "label": "midbrain tegmentum",
       "side": "right",
       "group": "brainstem",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 724
     },
     {
@@ -2198,7 +2198,7 @@
       "label": "tuberal region of HTH",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 642
     },
     {
@@ -2206,7 +2206,7 @@
       "label": "preoptic region of HTH",
       "side": "right",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 222
     },
     {
@@ -2214,7 +2214,7 @@
       "label": "midbrain tegmentum",
       "side": "left",
       "group": "brainstem",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 724
     },
     {
@@ -2238,7 +2238,7 @@
       "label": "mammillary region of HTH",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 462
     },
     {
@@ -2246,7 +2246,7 @@
       "label": "subthalamic nucleus",
       "side": "left",
       "group": "deepNuclei",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 204
     },
     {
@@ -2254,7 +2254,7 @@
       "label": "head of hippocampus",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 516
     },
     {
@@ -2262,7 +2262,7 @@
       "label": "body of hippocampus",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 430
     },
     {
@@ -2270,7 +2270,7 @@
       "label": "tail of hippocampus",
       "side": "right",
       "group": "cortex",
-      "ontologyId": "-",
+      "ontologyId": "",
       "triangles": 524
     },
     {

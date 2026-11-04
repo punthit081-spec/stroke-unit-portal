@@ -41,7 +41,7 @@ def build():
         for p in meshes[node["mesh"]]["primitives"]:
             attrs = p.get("attributes", {})
             triangles += (acc[p["indices"]]["count"] if "indices" in p else acc[attrs["POSITION"]]["count"]) // 3
-        parts.append({"id":name,"label":label,"side":"left" if name.endswith("_L") else "right" if name.endswith("_R") else "midline","group":group(name),"ontologyId":str(extra.get("ontologyid") or ""),"triangles":triangles})
+        parts.append({"id":name,"label":label,"side":"left" if name.endswith("_L") else "right" if name.endswith("_R") else "midline","group":group(name),"ontologyId":str(extra.get("ontologyid") or "").replace("-", ""),"triangles":triangles})
     if len(parts) < 100 or len({p["id"] for p in parts}) != len(parts):
         raise ValueError("Insufficient or duplicate meshes")
     return {

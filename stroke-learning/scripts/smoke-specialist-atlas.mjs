@@ -24,9 +24,11 @@ try {
   // A study card must orient to deep nuclei, select the right mesh and show sourced teaching.
   await page.getByRole("button",{name:/Thalamus/}).first().click();
   await page.getByText("Allen Human Reference Atlas",{exact:false}).first().waitFor();
-  await page.getByText("การเชื่อมโยงกับ Stroke").count().then((count)=>assert(count>=0));
+  assert((await page.getByText("ความสัมพันธ์กับ Stroke",{exact:true}).count())>0,"Clinical correlation panel must be visible");
   assert.equal(await page.getByRole("button",{name:"โครงสร้างภายใน"}).getAttribute("aria-pressed"),"true");
-  await page.getByText("Ontology: UBERON", {exact:false}).first().waitFor({timeout:10000});
+  const selectedPanel = page.locator('section[aria-label="ข้อมูลการเรียนรู้กายวิภาค"]');
+  assert.match(await selectedPanel.locator("h4").innerText(),/thalamus/i,"Thalamus guide must select the anatomical mesh");
+  await selectedPanel.getByText("Ontology ID: ไม่ระบุในข้อมูลต้นทาง").waitFor({timeout:10000});
   await page.locator('[data-testid="atlas-viewport"]').scrollIntoViewIfNeeded();
   await page.screenshot({path:"reports/atlas-v2-thalamus-viewport.png",fullPage:false});
 
