@@ -39,6 +39,7 @@ jobs:
           test -f stroke-learning/out/atlas/index.html
           test -f stroke-learning/out/territories/index.html
           test -f stroke-learning/out/models/specialist-v2/allen-human-brain-v1.4.glb
+          test -f stroke-learning/out/models/specialist-v2/cortical-surface-zanatomy.glb
           test -f stroke-learning/out/models/brain_anatomy.glb
       - name: Package isolated local atlas preview
         run: |

@@ -1,0 +1,1009 @@
+{
+  "version": 1,
+  "asset": "cortical-surface-zanatomy.glb",
+  "sha256": "a06c1a365dcc4ed98c21345f31db4934e8741a3a7e5e12c59d521dd7fd95ff81",
+  "bytes": 4541388,
+  "meshCount": 142,
+  "triangles": 229540,
+  "clinicalReview": "required",
+  "sourceId": "Brain Project / Z-Anatomy & BodyParts3D",
+  "license": "CC BY-SA 4.0",
+  "sourceUrl": "https://github.com/itayinbarr/brainproject",
+  "notRegisteredTo": "allen-human-brain-v1.4.glb",
+  "structures": [
+    {
+      "id": " Posterior transverse collateral sulcus.l",
+      "label": "Posterior transverse collateral sulcus",
+      "side": "left",
+      "triangles": 184,
+      "category": "sulcus"
+    },
+    {
+      "id": " Posterior transverse collateral sulcus.r",
+      "label": "Posterior transverse collateral sulcus",
+      "side": "right",
+      "triangles": 184,
+      "category": "sulcus"
+    },
+    {
+      "id": "Angular gyrus.l",
+      "label": "Angular gyrus",
+      "side": "left",
+      "triangles": 1511,
+      "category": "cortical"
+    },
+    {
+      "id": "Angular gyrus.r",
+      "label": "Angular gyrus",
+      "side": "right",
+      "triangles": 1511,
+      "category": "cortical"
+    },
+    {
+      "id": "Anterior occipital sulcus*.l",
+      "label": "Anterior occipital sulcus*",
+      "side": "left",
+      "triangles": 364,
+      "category": "sulcus"
+    },
+    {
+      "id": "Anterior occipital sulcus*.r",
+      "label": "Anterior occipital sulcus*",
+      "side": "right",
+      "triangles": 364,
+      "category": "sulcus"
+    },
+    {
+      "id": "Anterior quadrangular lobule.l",
+      "label": "Anterior quadrangular lobule",
+      "side": "left",
+      "triangles": 6520,
+      "category": "cortical"
+    },
+    {
+      "id": "Anterior quadrangular lobule.r",
+      "label": "Anterior quadrangular lobule",
+      "side": "right",
+      "triangles": 6520,
+      "category": "cortical"
+    },
+    {
+      "id": "Biventral lobule.l",
+      "label": "Biventral lobule",
+      "side": "left",
+      "triangles": 8902,
+      "category": "cortical"
+    },
+    {
+      "id": "Biventral lobule.r",
+      "label": "Biventral lobule",
+      "side": "right",
+      "triangles": 8902,
+      "category": "cortical"
+    },
+    {
+      "id": "Calcarine sulcus.l",
+      "label": "Calcarine sulcus",
+      "side": "left",
+      "triangles": 872,
+      "category": "sulcus"
+    },
+    {
+      "id": "Calcarine sulcus.r",
+      "label": "Calcarine sulcus",
+      "side": "right",
+      "triangles": 872,
+      "category": "sulcus"
+    },
+    {
+      "id": "Central lobule",
+      "label": "Central lobule",
+      "side": "midline",
+      "triangles": 1006,
+      "category": "cortical"
+    },
+    {
+      "id": "Central sulcus.l",
+      "label": "Central sulcus",
+      "side": "left",
+      "triangles": 1440,
+      "category": "sulcus"
+    },
+    {
+      "id": "Central sulcus.r",
+      "label": "Central sulcus",
+      "side": "right",
+      "triangles": 1440,
+      "category": "sulcus"
+    },
+    {
+      "id": "Cingulate gyrus (Posteroventral part*).l",
+      "label": "Cingulate gyrus (Posteroventral part*)",
+      "side": "left",
+      "triangles": 298,
+      "category": "cortical"
+    },
+    {
+      "id": "Cingulate gyrus (Posteroventral part*).r",
+      "label": "Cingulate gyrus (Posteroventral part*)",
+      "side": "right",
+      "triangles": 298,
+      "category": "cortical"
+    },
+    {
+      "id": "Cingulate gyrus and sulcus (Middle anterior part).l",
+      "label": "Cingulate gyrus and sulcus (Middle anterior part)",
+      "side": "left",
+      "triangles": 736,
+      "category": "sulcus"
+    },
+    {
+      "id": "Cingulate gyrus and sulcus (Middle anterior part).r",
+      "label": "Cingulate gyrus and sulcus (Middle anterior part)",
+      "side": "right",
+      "triangles": 736,
+      "category": "sulcus"
+    },
+    {
+      "id": "Cingulate gyrus and sulcus (Middle posterior part).l",
+      "label": "Cingulate gyrus and sulcus (Middle posterior part)",
+      "side": "left",
+      "triangles": 600,
+      "category": "sulcus"
+    },
+    {
+      "id": "Cingulate gyrus and sulcus (Middle posterior part).r",
+      "label": "Cingulate gyrus and sulcus (Middle posterior part)",
+      "side": "right",
+      "triangles": 600,
+      "category": "sulcus"
+    },
+    {
+      "id": "Cingulate gyrus and sulcus (Posterior dorsal part).l",
+      "label": "Cingulate gyrus and sulcus (Posterior dorsal part)",
+      "side": "left",
+      "triangles": 410,
+      "category": "sulcus"
+    },
+    {
+      "id": "Cingulate gyrus and sulcus (Posterior dorsal part).r",
+      "label": "Cingulate gyrus and sulcus (Posterior dorsal part)",
+      "side": "right",
+      "triangles": 410,
+      "category": "sulcus"
+    },
+    {
+      "id": "Cingulate sulcus (Marginal part*).l",
+      "label": "Cingulate sulcus (Marginal part*)",
+      "side": "left",
+      "triangles": 544,
+      "category": "sulcus"
+    },
+    {
+      "id": "Cingulate sulcus (Marginal part*).r",
+      "label": "Cingulate sulcus (Marginal part*)",
+      "side": "right",
+      "triangles": 544,
+      "category": "sulcus"
+    },
+    {
+      "id": "Circular sulcus of insula.l",
+      "label": "Circular sulcus of insula",
+      "side": "left",
+      "triangles": 798,
+      "category": "sulcus"
+    },
+    {
+      "id": "Circular sulcus of insula.r",
+      "label": "Circular sulcus of insula",
+      "side": "right",
+      "triangles": 798,
+      "category": "sulcus"
+    },
+    {
+      "id": "Collateral sulcus.l",
+      "label": "Collateral sulcus",
+      "side": "left",
+      "triangles": 1142,
+      "category": "sulcus"
+    },
+    {
+      "id": "Collateral sulcus.r",
+      "label": "Collateral sulcus",
+      "side": "right",
+      "triangles": 1142,
+      "category": "sulcus"
+    },
+    {
+      "id": "Cuneus.l",
+      "label": "Cuneus",
+      "side": "left",
+      "triangles": 946,
+      "category": "cortical"
+    },
+    {
+      "id": "Cuneus.r",
+      "label": "Cuneus",
+      "side": "right",
+      "triangles": 946,
+      "category": "cortical"
+    },
+    {
+      "id": "Gracile lobule.l",
+      "label": "Gracile lobule",
+      "side": "left",
+      "triangles": 6961,
+      "category": "cortical"
+    },
+    {
+      "id": "Gracile lobule.r",
+      "label": "Gracile lobule",
+      "side": "right",
+      "triangles": 6961,
+      "category": "cortical"
+    },
+    {
+      "id": "Inferior cerebellar peduncle.l",
+      "label": "Inferior cerebellar peduncle",
+      "side": "left",
+      "triangles": 956,
+      "category": "cortical"
+    },
+    {
+      "id": "Inferior cerebellar peduncle.r",
+      "label": "Inferior cerebellar peduncle",
+      "side": "right",
+      "triangles": 956,
+      "category": "cortical"
+    },
+    {
+      "id": "Inferior frontal sulcus.l",
+      "label": "Inferior frontal sulcus",
+      "side": "left",
+      "triangles": 742,
+      "category": "sulcus"
+    },
+    {
+      "id": "Inferior frontal sulcus.r",
+      "label": "Inferior frontal sulcus",
+      "side": "right",
+      "triangles": 742,
+      "category": "sulcus"
+    },
+    {
+      "id": "Inferior occipital gyrus and sulcus*.l",
+      "label": "Inferior occipital gyrus and sulcus*",
+      "side": "left",
+      "triangles": 894,
+      "category": "sulcus"
+    },
+    {
+      "id": "Inferior occipital gyrus and sulcus*.r",
+      "label": "Inferior occipital gyrus and sulcus*",
+      "side": "right",
+      "triangles": 894,
+      "category": "sulcus"
+    },
+    {
+      "id": "Inferior semilunar lobule.l",
+      "label": "Inferior semilunar lobule",
+      "side": "left",
+      "triangles": 7787,
+      "category": "cortical"
+    },
+    {
+      "id": "Inferior semilunar lobule.r",
+      "label": "Inferior semilunar lobule",
+      "side": "right",
+      "triangles": 7787,
+      "category": "cortical"
+    },
+    {
+      "id": "Inferior temporal gyrus.l",
+      "label": "Inferior temporal gyrus",
+      "side": "left",
+      "triangles": 1498,
+      "category": "cortical"
+    },
+    {
+      "id": "Inferior temporal gyrus.r",
+      "label": "Inferior temporal gyrus",
+      "side": "right",
+      "triangles": 1498,
+      "category": "cortical"
+    },
+    {
+      "id": "Inferior temporal sulcus.l",
+      "label": "Inferior temporal sulcus",
+      "side": "left",
+      "triangles": 246,
+      "category": "sulcus"
+    },
+    {
+      "id": "Inferior temporal sulcus.r",
+      "label": "Inferior temporal sulcus",
+      "side": "right",
+      "triangles": 246,
+      "category": "sulcus"
+    },
+    {
+      "id": "Insula (Subcentral gyrus and ant. and post. sulci*).l",
+      "label": "Insula (Subcentral gyrus and ant. and post. sulci*)",
+      "side": "left",
+      "triangles": 740,
+      "category": "sulcus"
+    },
+    {
+      "id": "Insula (Subcentral gyrus and ant. and post. sulci*).r",
+      "label": "Insula (Subcentral gyrus and ant. and post. sulci*)",
+      "side": "right",
+      "triangles": 740,
+      "category": "sulcus"
+    },
+    {
+      "id": "Intraparietal sulcus.l",
+      "label": "Intraparietal sulcus",
+      "side": "left",
+      "triangles": 852,
+      "category": "sulcus"
+    },
+    {
+      "id": "Intraparietal sulcus.r",
+      "label": "Intraparietal sulcus",
+      "side": "right",
+      "triangles": 852,
+      "category": "sulcus"
+    },
+    {
+      "id": "Lateral occipital gyrus (Middle occipital gyrus*).l",
+      "label": "Lateral occipital gyrus (Middle occipital gyrus*)",
+      "side": "left",
+      "triangles": 854,
+      "category": "cortical"
+    },
+    {
+      "id": "Lateral occipital gyrus (Middle occipital gyrus*).r",
+      "label": "Lateral occipital gyrus (Middle occipital gyrus*)",
+      "side": "right",
+      "triangles": 854,
+      "category": "cortical"
+    },
+    {
+      "id": "Lateral occipitotemporal gyrus.l",
+      "label": "Lateral occipitotemporal gyrus",
+      "side": "left",
+      "triangles": 866,
+      "category": "cortical"
+    },
+    {
+      "id": "Lateral occipitotemporal gyrus.r",
+      "label": "Lateral occipitotemporal gyrus",
+      "side": "right",
+      "triangles": 866,
+      "category": "cortical"
+    },
+    {
+      "id": "Lingual gyrus.l",
+      "label": "Lingual gyrus",
+      "side": "left",
+      "triangles": 1658,
+      "category": "cortical"
+    },
+    {
+      "id": "Lingual gyrus.r",
+      "label": "Lingual gyrus",
+      "side": "right",
+      "triangles": 1658,
+      "category": "cortical"
+    },
+    {
+      "id": "Lingula of cerebellum",
+      "label": "Lingula of cerebellum",
+      "side": "midline",
+      "triangles": 1028,
+      "category": "cortical"
+    },
+    {
+      "id": "Lunate sulcus.l",
+      "label": "Lunate sulcus",
+      "side": "left",
+      "triangles": 382,
+      "category": "sulcus"
+    },
+    {
+      "id": "Lunate sulcus.r",
+      "label": "Lunate sulcus",
+      "side": "right",
+      "triangles": 382,
+      "category": "sulcus"
+    },
+    {
+      "id": "Medial occipitotemporal gyrus (Parahippocampal*).l",
+      "label": "Medial occipitotemporal gyrus (Parahippocampal*)",
+      "side": "left",
+      "triangles": 858,
+      "category": "cortical"
+    },
+    {
+      "id": "Medial occipitotemporal gyrus (Parahippocampal*).r",
+      "label": "Medial occipitotemporal gyrus (Parahippocampal*)",
+      "side": "right",
+      "triangles": 858,
+      "category": "cortical"
+    },
+    {
+      "id": "Middle cerebellar peduncle",
+      "label": "Middle cerebellar peduncle",
+      "side": "midline",
+      "triangles": 956,
+      "category": "cortical"
+    },
+    {
+      "id": "Middle frontal gyrus.l",
+      "label": "Middle frontal gyrus",
+      "side": "left",
+      "triangles": 2277,
+      "category": "cortical"
+    },
+    {
+      "id": "Middle frontal gyrus.r",
+      "label": "Middle frontal gyrus",
+      "side": "right",
+      "triangles": 2277,
+      "category": "cortical"
+    },
+    {
+      "id": "Middle temporal gyrus.l",
+      "label": "Middle temporal gyrus",
+      "side": "left",
+      "triangles": 1312,
+      "category": "cortical"
+    },
+    {
+      "id": "Middle temporal gyrus.r",
+      "label": "Middle temporal gyrus",
+      "side": "right",
+      "triangles": 1312,
+      "category": "cortical"
+    },
+    {
+      "id": "Occipital pole.l",
+      "label": "Occipital pole",
+      "side": "left",
+      "triangles": 954,
+      "category": "cortical"
+    },
+    {
+      "id": "Occipital pole.r",
+      "label": "Occipital pole",
+      "side": "right",
+      "triangles": 954,
+      "category": "cortical"
+    },
+    {
+      "id": "Occipitotemporal sulcus (Lateral part*).l",
+      "label": "Occipitotemporal sulcus (Lateral part*)",
+      "side": "left",
+      "triangles": 487,
+      "category": "sulcus"
+    },
+    {
+      "id": "Occipitotemporal sulcus (Lateral part*).r",
+      "label": "Occipitotemporal sulcus (Lateral part*)",
+      "side": "right",
+      "triangles": 487,
+      "category": "sulcus"
+    },
+    {
+      "id": "Olfactory sulcus.l",
+      "label": "Olfactory sulcus",
+      "side": "left",
+      "triangles": 548,
+      "category": "sulcus"
+    },
+    {
+      "id": "Olfactory sulcus.r",
+      "label": "Olfactory sulcus",
+      "side": "right",
+      "triangles": 548,
+      "category": "sulcus"
+    },
+    {
+      "id": "Opercular part of inferior frontal gyrus.l",
+      "label": "Opercular part of inferior frontal gyrus",
+      "side": "left",
+      "triangles": 740,
+      "category": "cortical"
+    },
+    {
+      "id": "Opercular part of inferior frontal gyrus.r",
+      "label": "Opercular part of inferior frontal gyrus",
+      "side": "right",
+      "triangles": 740,
+      "category": "cortical"
+    },
+    {
+      "id": "Orbital gyri (Frontomarginal gyrus and sulcus*).l",
+      "label": "Orbital gyri (Frontomarginal gyrus and sulcus*)",
+      "side": "left",
+      "triangles": 656,
+      "category": "sulcus"
+    },
+    {
+      "id": "Orbital gyri (Frontomarginal gyrus and sulcus*).r",
+      "label": "Orbital gyri (Frontomarginal gyrus and sulcus*)",
+      "side": "right",
+      "triangles": 656,
+      "category": "sulcus"
+    },
+    {
+      "id": "Orbital gyri.l",
+      "label": "Orbital gyri",
+      "side": "left",
+      "triangles": 1512,
+      "category": "cortical"
+    },
+    {
+      "id": "Orbital gyri.r",
+      "label": "Orbital gyri",
+      "side": "right",
+      "triangles": 1512,
+      "category": "cortical"
+    },
+    {
+      "id": "Orbital part of  inferior frontal gyrus.l",
+      "label": "Orbital part of  inferior frontal gyrus",
+      "side": "left",
+      "triangles": 186,
+      "category": "cortical"
+    },
+    {
+      "id": "Orbital part of  inferior frontal gyrus.r",
+      "label": "Orbital part of  inferior frontal gyrus",
+      "side": "right",
+      "triangles": 186,
+      "category": "cortical"
+    },
+    {
+      "id": "Orbital sulci (H-shaped orbital sulci*).l",
+      "label": "Orbital sulci (H-shaped orbital sulci*)",
+      "side": "left",
+      "triangles": 762,
+      "category": "sulcus"
+    },
+    {
+      "id": "Orbital sulci (H-shaped orbital sulci*).r",
+      "label": "Orbital sulci (H-shaped orbital sulci*)",
+      "side": "right",
+      "triangles": 762,
+      "category": "sulcus"
+    },
+    {
+      "id": "Orbital sulci (Lateral Orbital sulcus*).l",
+      "label": "Orbital sulci (Lateral Orbital sulcus*)",
+      "side": "left",
+      "triangles": 200,
+      "category": "sulcus"
+    },
+    {
+      "id": "Orbital sulci (Lateral Orbital sulcus*).r",
+      "label": "Orbital sulci (Lateral Orbital sulcus*)",
+      "side": "right",
+      "triangles": 200,
+      "category": "sulcus"
+    },
+    {
+      "id": "Paracentral gyrus and sulcus*.l",
+      "label": "Paracentral gyrus and sulcus*",
+      "side": "left",
+      "triangles": 746,
+      "category": "sulcus"
+    },
+    {
+      "id": "Paracentral gyrus and sulcus*.r",
+      "label": "Paracentral gyrus and sulcus*",
+      "side": "right",
+      "triangles": 746,
+      "category": "sulcus"
+    },
+    {
+      "id": "Paracentral sulcus.l",
+      "label": "Paracentral sulcus",
+      "side": "left",
+      "triangles": 668,
+      "category": "sulcus"
+    },
+    {
+      "id": "Paracentral sulcus.r",
+      "label": "Paracentral sulcus",
+      "side": "right",
+      "triangles": 668,
+      "category": "sulcus"
+    },
+    {
+      "id": "Parieto-occipital sulcus.l",
+      "label": "Parieto-occipital sulcus",
+      "side": "left",
+      "triangles": 1636,
+      "category": "sulcus"
+    },
+    {
+      "id": "Parieto-occipital sulcus.r",
+      "label": "Parieto-occipital sulcus",
+      "side": "right",
+      "triangles": 1636,
+      "category": "sulcus"
+    },
+    {
+      "id": "Postcentral gyrus.l",
+      "label": "Postcentral gyrus",
+      "side": "left",
+      "triangles": 1153,
+      "category": "cortical"
+    },
+    {
+      "id": "Postcentral gyrus.r",
+      "label": "Postcentral gyrus",
+      "side": "right",
+      "triangles": 1153,
+      "category": "cortical"
+    },
+    {
+      "id": "Postcentral sulcus.l",
+      "label": "Postcentral sulcus",
+      "side": "left",
+      "triangles": 1189,
+      "category": "sulcus"
+    },
+    {
+      "id": "Postcentral sulcus.r",
+      "label": "Postcentral sulcus",
+      "side": "right",
+      "triangles": 1189,
+      "category": "sulcus"
+    },
+    {
+      "id": "Posterior quadrangular lobule.l",
+      "label": "Posterior quadrangular lobule",
+      "side": "left",
+      "triangles": 3618,
+      "category": "cortical"
+    },
+    {
+      "id": "Posterior quadrangular lobule.r",
+      "label": "Posterior quadrangular lobule",
+      "side": "right",
+      "triangles": 3618,
+      "category": "cortical"
+    },
+    {
+      "id": "Precentral gyrus.l",
+      "label": "Precentral gyrus",
+      "side": "left",
+      "triangles": 1532,
+      "category": "cortical"
+    },
+    {
+      "id": "Precentral gyrus.r",
+      "label": "Precentral gyrus",
+      "side": "right",
+      "triangles": 1532,
+      "category": "cortical"
+    },
+    {
+      "id": "Precentral sulcus (inferior part)*.l",
+      "label": "Precentral sulcus (inferior part)*",
+      "side": "left",
+      "triangles": 780,
+      "category": "sulcus"
+    },
+    {
+      "id": "Precentral sulcus (inferior part)*.r",
+      "label": "Precentral sulcus (inferior part)*",
+      "side": "right",
+      "triangles": 780,
+      "category": "sulcus"
+    },
+    {
+      "id": "Precentral sulcus (Superior part)*.l",
+      "label": "Precentral sulcus (Superior part)*",
+      "side": "left",
+      "triangles": 568,
+      "category": "sulcus"
+    },
+    {
+      "id": "Precentral sulcus (Superior part)*.r",
+      "label": "Precentral sulcus (Superior part)*",
+      "side": "right",
+      "triangles": 568,
+      "category": "sulcus"
+    },
+    {
+      "id": "Precuneus.l",
+      "label": "Precuneus",
+      "side": "left",
+      "triangles": 1300,
+      "category": "cortical"
+    },
+    {
+      "id": "Precuneus.r",
+      "label": "Precuneus",
+      "side": "right",
+      "triangles": 1300,
+      "category": "cortical"
+    },
+    {
+      "id": "Straight gyrus (Gyrus rectus).l",
+      "label": "Straight gyrus (Gyrus rectus)",
+      "side": "left",
+      "triangles": 508,
+      "category": "cortical"
+    },
+    {
+      "id": "Straight gyrus (Gyrus rectus).r",
+      "label": "Straight gyrus (Gyrus rectus)",
+      "side": "right",
+      "triangles": 508,
+      "category": "cortical"
+    },
+    {
+      "id": "Subparietal sulcus.l",
+      "label": "Subparietal sulcus",
+      "side": "left",
+      "triangles": 561,
+      "category": "sulcus"
+    },
+    {
+      "id": "Subparietal sulcus.r",
+      "label": "Subparietal sulcus",
+      "side": "right",
+      "triangles": 561,
+      "category": "sulcus"
+    },
+    {
+      "id": "Sulcus interm_prim-Jensen.l",
+      "label": "Sulcus interm_prim-Jensen",
+      "side": "left",
+      "triangles": 360,
+      "category": "sulcus"
+    },
+    {
+      "id": "Sulcus interm_prim-Jensen.r",
+      "label": "Sulcus interm_prim-Jensen",
+      "side": "right",
+      "triangles": 360,
+      "category": "sulcus"
+    },
+    {
+      "id": "Superior cerebellar peduncle",
+      "label": "Superior cerebellar peduncle",
+      "side": "midline",
+      "triangles": 956,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior cerebellar peduncle.l",
+      "label": "Superior cerebellar peduncle",
+      "side": "left",
+      "triangles": 8474,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior cerebellar peduncle.r",
+      "label": "Superior cerebellar peduncle",
+      "side": "right",
+      "triangles": 8474,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior frontal gyrus.l",
+      "label": "Superior frontal gyrus",
+      "side": "left",
+      "triangles": 3735,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior frontal gyrus.r",
+      "label": "Superior frontal gyrus",
+      "side": "right",
+      "triangles": 3735,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior frontal sulcus.l",
+      "label": "Superior frontal sulcus",
+      "side": "left",
+      "triangles": 1290,
+      "category": "sulcus"
+    },
+    {
+      "id": "Superior frontal sulcus.r",
+      "label": "Superior frontal sulcus",
+      "side": "right",
+      "triangles": 1290,
+      "category": "sulcus"
+    },
+    {
+      "id": "Superior occipital gyri.l",
+      "label": "Superior occipital gyri",
+      "side": "left",
+      "triangles": 670,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior occipital gyri.r",
+      "label": "Superior occipital gyri",
+      "side": "right",
+      "triangles": 670,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior parietal lobule.l",
+      "label": "Superior parietal lobule",
+      "side": "left",
+      "triangles": 1199,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior parietal lobule.r",
+      "label": "Superior parietal lobule",
+      "side": "right",
+      "triangles": 1199,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior semilunar lobule.l",
+      "label": "Superior semilunar lobule",
+      "side": "left",
+      "triangles": 8688,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior semilunar lobule.r",
+      "label": "Superior semilunar lobule",
+      "side": "right",
+      "triangles": 8688,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior temporal gyrus (Lateral part).l",
+      "label": "Superior temporal gyrus (Lateral part)",
+      "side": "left",
+      "triangles": 1072,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior temporal gyrus (Lateral part).r",
+      "label": "Superior temporal gyrus (Lateral part)",
+      "side": "right",
+      "triangles": 1072,
+      "category": "cortical"
+    },
+    {
+      "id": "Superior temporal sulcus.l",
+      "label": "Superior temporal sulcus",
+      "side": "left",
+      "triangles": 2374,
+      "category": "sulcus"
+    },
+    {
+      "id": "Superior temporal sulcus.r",
+      "label": "Superior temporal sulcus",
+      "side": "right",
+      "triangles": 2374,
+      "category": "sulcus"
+    },
+    {
+      "id": "Supramarginal gyrus.l",
+      "label": "Supramarginal gyrus",
+      "side": "left",
+      "triangles": 1510,
+      "category": "cortical"
+    },
+    {
+      "id": "Supramarginal gyrus.r",
+      "label": "Supramarginal gyrus",
+      "side": "right",
+      "triangles": 1510,
+      "category": "cortical"
+    },
+    {
+      "id": "Temporal pole.l",
+      "label": "Temporal pole",
+      "side": "left",
+      "triangles": 523,
+      "category": "cortical"
+    },
+    {
+      "id": "Temporal pole.r",
+      "label": "Temporal pole",
+      "side": "right",
+      "triangles": 523,
+      "category": "cortical"
+    },
+    {
+      "id": "Tonsil of cerebellum.l",
+      "label": "Tonsil of cerebellum",
+      "side": "left",
+      "triangles": 3638,
+      "category": "cortical"
+    },
+    {
+      "id": "Tonsil of cerebellum.r",
+      "label": "Tonsil of cerebellum",
+      "side": "right",
+      "triangles": 3638,
+      "category": "cortical"
+    },
+    {
+      "id": "Transverse frontopolar gyrus and sulcus*.l",
+      "label": "Transverse frontopolar gyrus and sulcus*",
+      "side": "left",
+      "triangles": 242,
+      "category": "sulcus"
+    },
+    {
+      "id": "Transverse frontopolar gyrus and sulcus*.r",
+      "label": "Transverse frontopolar gyrus and sulcus*",
+      "side": "right",
+      "triangles": 242,
+      "category": "sulcus"
+    },
+    {
+      "id": "Transverse occipital sulcus.l",
+      "label": "Transverse occipital sulcus",
+      "side": "left",
+      "triangles": 686,
+      "category": "sulcus"
+    },
+    {
+      "id": "Transverse occipital sulcus.r",
+      "label": "Transverse occipital sulcus",
+      "side": "right",
+      "triangles": 686,
+      "category": "sulcus"
+    },
+    {
+      "id": "Transverse temporal gyri.l",
+      "label": "Transverse temporal gyri",
+      "side": "left",
+      "triangles": 234,
+      "category": "cortical"
+    },
+    {
+      "id": "Transverse temporal gyri.r",
+      "label": "Transverse temporal gyri",
+      "side": "right",
+      "triangles": 234,
+      "category": "cortical"
+    },
+    {
+      "id": "Triangular part of inferior frontal gyrus.l",
+      "label": "Triangular part of inferior frontal gyrus",
+      "side": "left",
+      "triangles": 504,
+      "category": "cortical"
+    },
+    {
+      "id": "Triangular part of inferior frontal gyrus.r",
+      "label": "Triangular part of inferior frontal gyrus",
+      "side": "right",
+      "triangles": 504,
+      "category": "cortical"
+    },
+    {
+      "id": "Wing of central lobule.l",
+      "label": "Wing of central lobule",
+      "side": "left",
+      "triangles": 3144,
+      "category": "cortical"
+    },
+    {
+      "id": "Wing of central lobule.r",
+      "label": "Wing of central lobule",
+      "side": "right",
+      "triangles": 3144,
+      "category": "cortical"
+    }
+  ]
+}

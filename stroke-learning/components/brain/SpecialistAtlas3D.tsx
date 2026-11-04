@@ -11,13 +11,16 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
 import { Brain, RotateCcw, Search, ShieldAlert, ChevronDown, Eye, EyeOff } from "lucide-react";
 import { specialistAtlasGuides } from "@/data/specialistAtlasGuides";
+import { CorticalSurfaceModel, corticalRegionMap, corticalStudyLandmarks } from "./CorticalSurfaceModel";
+import corticalManifest from "@/public/models/specialist-v2/cortical-surface-manifest.json";
 import { assetPath } from "@/lib/assetPath";
 import sourceManifest from "@/public/models/specialist-v2/manifest.json";
 
 type Region = (typeof sourceManifest.structures)[number];
 type Side = "both" | "left" | "right";
 type ViewMode = "surface" | "deep" | "focus";
-type CameraPreset = "front" | "back" | "left" | "right" | "top";
+type SurfaceSource = "detail" | "hra";
+type CameraPreset = "oblique" | "front" | "back" | "left" | "right" | "top";
 type ClipAxis = "none" | "x" | "y" | "z";
 type LayerId = "cortex" | "deepNuclei" | "whiteMatter" | "brainstem" | "cerebellum" | "ventricles" | "other";
 
@@ -25,6 +28,7 @@ const MODEL = assetPath("/models/specialist-v2/allen-human-brain-v1.4.glb");
 const SURFACE_LAYERS: LayerId[] = ["cortex", "cerebellum", "brainstem", "other"];
 const DEEP_LAYERS: LayerId[] = ["deepNuclei", "cerebellum", "brainstem", "other"];
 const CAMERA_POSITIONS: Record<CameraPreset, [number, number, number]> = {
+  oblique: [3.2, 1.15, 4.1],
   front: [0, 0.35, 4.5], back: [0, 0.35, -4.5],
   left: [-4.5, 0.25, 0], right: [4.5, 0.25, 0], top: [0, 4.5, 0.01]
 };
@@ -138,7 +142,14 @@ class AtlasErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
   }
 }
 
-function Scene(props: ModelProps & { cameraPreset: CameraPreset; resetCount: number }) {
+function Scene(props: ModelProps & {
+  cameraPreset: CameraPreset;
+  resetCount: number;
+  showCorticalDetail: boolean;
+  corticalSelectedId: string | null;
+  onCorticalSelect: (id: string) => void;
+  onCorticalHover: (id: string | null) => void;
+}) {
   const controls = useRef<OrbitControlsImpl>(null);
   useEffect(() => {
     if (!controls.current) return;
@@ -153,7 +164,11 @@ function Scene(props: ModelProps & { cameraPreset: CameraPreset; resetCount: num
     <directionalLight position={[-3, 1, -3]} intensity={0.5} color="#c4dce5" />
     <AtlasErrorBoundary>
       <Suspense fallback={<Html center><div className="rounded-lg bg-white p-3 text-sm text-slate-800">กำลังโหลด Atlas 3 มิติ...</div></Html>}>
-        <AtlasModel {...props} />
+        {props.showCorticalDetail
+          ? <CorticalSurfaceModel laterality={props.laterality}
+              selectedId={props.corticalSelectedId}
+              onSelect={props.onCorticalSelect} onHover={props.onCorticalHover} />
+          : <AtlasModel {...props} />}
       </Suspense>
     </AtlasErrorBoundary>
     <OrbitControls ref={controls} enablePan enableDamping dampingFactor={0.09}
@@ -164,7 +179,10 @@ function Scene(props: ModelProps & { cameraPreset: CameraPreset; resetCount: num
 export default function SpecialistAtlas3D() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<ViewMode>("surface");
-  const [cameraPreset, setCameraPreset] = useState<CameraPreset>("front");
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>("oblique");
+  const [surfaceSource, setSurfaceSource] = useState<SurfaceSource>("detail");
+  const [corticalId, setCorticalId] = useState<string | null>(null);
+  const [corticalHoverId, setCorticalHoverId] = useState<string | null>(null);
   const [ghostCortex, setGhostCortex] = useState(false);
   const [guideId, setGuideId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
@@ -178,6 +196,9 @@ export default function SpecialistAtlas3D() {
   const selectedLayers = useMemo(() => new Set<LayerId>(
     layerOverride ?? (mode === "surface" ? SURFACE_LAYERS : mode === "deep" ? DEEP_LAYERS : GROUPS.map((g) => g.id))
   ), [layerOverride, mode]);
+  const detailed = mode === "surface" && surfaceSource === "detail";
+  const corticalSelected = corticalId ? corticalRegionMap.get(corticalId) : undefined;
+  const corticalHovered = corticalHoverId ? corticalRegionMap.get(corticalHoverId) : undefined;
   const selected = selectedId ? regionMap.get(selectedId) : undefined;
   const guide = specialistAtlasGuides.find((item) => item.id === guideId && item.meshId === selectedId);
   const hovered = hoverId ? regionMap.get(hoverId) : undefined;
@@ -191,6 +212,8 @@ export default function SpecialistAtlas3D() {
     const region = regionMap.get(id);
     if (!region) return;
     setMode(desiredMode ?? (region.group === "cortex" ? "surface" : "deep"));
+    setSurfaceSource("hra");
+    setCorticalId(null);
     setLayerOverride(null);
     setGhostCortex(false);
     setLaterality("both");
@@ -201,7 +224,8 @@ export default function SpecialistAtlas3D() {
 
   const reset = () => {
     setSelectedId(null); setHoverId(null); setLaterality("both"); setLayerOverride(null);
-    setMode("surface"); setCameraPreset("front"); setGhostCortex(false); setGuideId(null);
+    setMode("surface"); setCameraPreset("oblique"); setGhostCortex(false); setGuideId(null);
+    setSurfaceSource("detail"); setCorticalId(null); setCorticalHoverId(null);
     setClipAxis("none"); setClipAmount(0); setSearch("");
     setResetCount((n) => n + 1);
   };
@@ -209,6 +233,12 @@ export default function SpecialistAtlas3D() {
 
   const changeMode = (next: ViewMode) => {
     setMode(next);
+    if (next === "surface") {
+      setSurfaceSource("detail");
+      setSelectedId(null);
+      setGuideId(null);
+      setCorticalId(null);
+    }
     setLayerOverride(null);
     setGhostCortex(false);
     setClipAxis("none");
@@ -218,6 +248,18 @@ export default function SpecialistAtlas3D() {
       setGuideId(null);
     }
   };
+
+  const chooseCortex = (id: string) => {
+    if (!corticalRegionMap.has(id)) return;
+    setMode("surface");
+    setSurfaceSource("detail");
+    setCorticalId(id);
+    setSelectedId(null);
+    setGuideId(null);
+    setLaterality("both");
+    setClipAxis("none");
+  };
+  const selectedLandmark = corticalStudyLandmarks.find((landmark) => landmark.id === corticalId);
 
   return <div className="space-y-4">
     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" aria-label="บทเรียนตัวอย่าง">
@@ -247,8 +289,20 @@ export default function SpecialistAtlas3D() {
                 (mode === id ? "border-cyan-700 bg-cyan-700 text-white" : "border-ui-border bg-white text-ui-heading hover:bg-slate-50")}>
               {label}
             </button>)}
-          <span className="ml-auto text-xs text-ui-subtle">{mode === "surface" ? "ผิวสมองทึบแสง" : mode === "deep" ? "ซ่อนผิวสมอง" : "Isolate Mesh"}</span>
+          <span className="ml-auto text-xs text-ui-subtle">
+            {mode === "surface" ? (detailed ? "Cortical detail · Z-Anatomy" : "HRA parcellation") : mode === "deep" ? "HRA deep anatomy" : "Isolate HRA mesh"}
+          </span>
         </div>
+        {mode === "surface" && <div className="flex flex-wrap items-center gap-2 border-b border-ui-border px-3 py-2 text-xs">
+          <span className="text-ui-subtle">แหล่งกายวิภาค:</span>
+          <button type="button" aria-pressed={detailed}
+            onClick={() => {setSurfaceSource("detail"); setSelectedId(null); setGuideId(null); setCorticalId(null);}}
+            className={"focus-ring rounded-lg border px-3 py-2 " + (detailed ? "border-cyan-700 bg-cyan-50 font-semibold text-cyan-900" : "border-ui-border text-ui-text")}>Gyri / Sulci ละเอียด</button>
+          <button type="button" aria-pressed={!detailed}
+            onClick={() => {setSurfaceSource("hra"); setCorticalId(null);}}
+            className={"focus-ring rounded-lg border px-3 py-2 " + (!detailed ? "border-cyan-700 bg-cyan-50 font-semibold text-cyan-900" : "border-ui-border text-ui-text")}>HRA parcellation</button>
+          <span className="basis-full text-[11px] text-ui-subtle">ต่างแหล่งข้อมูลและต่างพิกัด · ดูทีละชุด ไม่ซ้อนทับกัน</span>
+        </div>}
         <div className="relative h-[370px] bg-[radial-gradient(ellipse_at_55%_35%,#f8f9f9_0%,#dfe9ea_65%,#cbd8de_100%)] sm:h-[510px]" data-testid="atlas-viewport">
           <Canvas camera={{position:[0,0.35,4.5],fov:42,near:0.1,far:100}}
             gl={{antialias:true,alpha:true}} dpr={[1,1.7]}
@@ -256,11 +310,13 @@ export default function SpecialistAtlas3D() {
             <Scene selectedId={selectedId} onSelect={(id)=>choose(id)} onHover={setHoverId}
               selectedLayers={selectedLayers} laterality={laterality}
               viewMode={mode} ghostCortex={ghostCortex} clipAxis={clipAxis} clipAmount={clipAmount}
-              cameraPreset={cameraPreset} resetCount={resetCount}/>
+              cameraPreset={cameraPreset} resetCount={resetCount}
+              showCorticalDetail={detailed} corticalSelectedId={corticalId}
+              onCorticalSelect={chooseCortex} onCorticalHover={setCorticalHoverId} />
           </Canvas>
           <div className="pointer-events-none absolute left-3 top-3 max-w-[85%] rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-slate-900 shadow-sm">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{selected?.side ?? "REFERENCE ANATOMY"} · {mode}</p>
-            <p className="mt-0.5 text-sm font-semibold">{hovered?.label ?? selected?.label ?? "เลือกบทเรียนด้านบนหรือคลิกสมอง"}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{detailed ? (corticalSelected?.side ?? "CORTICAL SURFACE") : (selected?.side ?? "HRA ANATOMY")} · {mode}</p>
+            <p className="mt-0.5 text-sm font-semibold">{detailed ? (corticalHovered?.label ?? corticalSelected?.label ?? "สำรวจ Gyri / Sulci หรือกด Landmark") : (hovered?.label ?? selected?.label ?? "เลือกบทเรียนด้านบนหรือคลิกสมอง")}</p>
           </div>
           <div className="pointer-events-none absolute bottom-3 left-3 right-3 text-center text-[11px] font-medium text-slate-700">ลากเพื่อหมุน · เลื่อนเพื่อซูม · คลิกเลือกโครงสร้าง · L/R อ้างอิงจากข้อมูลโมเดล</div>
         </div>
@@ -270,6 +326,7 @@ export default function SpecialistAtlas3D() {
               <select aria-label="มุมกล้องโมเดล" value={cameraPreset}
                 onChange={(e)=>setCameraPreset(e.target.value as CameraPreset)}
                 className="focus-ring ml-2 min-h-10 rounded-lg border border-ui-border bg-ui-surface px-2 text-sm text-ui-heading">
+                <option value="oblique">3/4 Perspective</option>
                 <option value="front">Z+ หน้า</option><option value="back">Z- หลัง</option>
                 <option value="left">-X</option><option value="right">+X</option><option value="top">+Y บน</option>
               </select>
@@ -282,7 +339,7 @@ export default function SpecialistAtlas3D() {
               </select>
             </label>
           </div>
-          <details className="rounded-xl border border-ui-border px-3 py-2">
+          {!detailed && <details className="rounded-xl border border-ui-border px-3 py-2">
             <summary className="focus-ring flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-ui-heading">
               <Eye className="size-4"/> เครื่องมือขั้นสูง / Geometry <ChevronDown className="ml-auto size-4"/>
             </summary>
@@ -320,13 +377,35 @@ export default function SpecialistAtlas3D() {
               </label>}
               <p className="text-xs leading-5 text-ui-subtle">Clipping เป็นการตัด Mesh ทางเรขาคณิต ไม่ใช่ภาพ CT หรือ MRI และไม่มีพื้นผิวปิดรอยตัด</p>
             </div>
-          </details>
+          </details>}
         </div>
       </section>
       <aside className="min-w-0 space-y-4">
         <section className="rounded-2xl border border-ui-border bg-ui-surface p-4 shadow-panel" aria-label="ข้อมูลการเรียนรู้กายวิภาค">
           <div className="flex items-center gap-2"><Brain className="size-5 text-ui-brand"/><h3 className="text-base font-semibold text-ui-heading">เรียนจากโครงสร้างที่เลือก</h3></div>
-          {selected ? <>
+          {detailed ? <div className="mt-3 space-y-3">
+            {corticalSelected ? <>
+              <div className="rounded-xl border border-cyan-200/70 bg-cyan-50 p-3">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-cyan-900">{corticalSelected.side} · {corticalSelected.category}</p>
+                <h4 className="mt-1 text-lg font-semibold text-slate-900">{corticalSelected.label}</h4>
+                <p className="mt-1 text-xs leading-5 text-slate-700">ชื่อ Mesh จาก Z-Anatomy · ไม่ใช่ตำแหน่ง Vascular Territory ที่รับรองแล้ว</p>
+              </div>
+              {selectedLandmark && <div className="space-y-2 text-sm leading-6 text-ui-text">
+                <p className="font-semibold text-ui-brand">Anatomical landmark</p>
+                <p>{selectedLandmark.prompt}</p>
+                <p className="rounded-lg bg-ui-muted p-3"><strong>คำถามทบทวน:</strong> {selectedLandmark.question}</p>
+              </div>}
+            </> : <p className="text-sm leading-6 text-ui-text">คลิกบนผิวสมองหรือเลือก Landmark เพื่อฝึกระบุ Gyri / Sulci จากโครงสร้าง 3D ที่ละเอียดขึ้น</p>}
+            <div className="border-t border-ui-border pt-3">
+              <p className="mb-2 text-xs font-semibold text-ui-heading">Landmarks สำหรับเริ่มเรียน</p>
+              <div className="grid grid-cols-2 gap-2">
+                {corticalStudyLandmarks.map((item) => <button key={item.id} type="button"
+                  aria-pressed={corticalId === item.id} onClick={() => chooseCortex(item.id)}
+                  className={"focus-ring min-h-10 rounded-lg border px-2 py-2 text-left text-xs " + (corticalId === item.id ? "border-cyan-700 bg-cyan-50 font-semibold text-cyan-900" : "border-ui-border text-ui-text hover:bg-ui-muted")}>{item.title}</button>)}
+              </div>
+            </div>
+            <p className="text-xs leading-5 text-ui-subtle">โมเดลนี้แสดงผิวสมองจากอีกแหล่งหนึ่ง ไม่ซ้อนพิกัดกับ HRA deep anatomy; คำอธิบายเป็นร่างเพื่อการเรียน ยังไม่ได้ตรวจรับทางการแพทย์</p>
+          </div> : selected ? <>
             <div className="mt-3 border-b border-ui-border pb-3">
               <p className="text-[10px] font-semibold uppercase tracking-widest text-ui-brand">{selected.side} · {selected.group}</p>
               <h4 className="mt-1 text-lg font-semibold text-ui-heading">{selected.label}</h4>
@@ -348,7 +427,7 @@ export default function SpecialistAtlas3D() {
           </div>}
           <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900"><ShieldAlert className="mr-1 inline size-4"/> เนื้อหายังเป็นฉบับรอตรวจรับจากผู้เชี่ยวชาญ ห้ามใช้วินิจฉัยหรือวางแผนการรักษา</p>
         </section>
-        <details className="rounded-2xl border border-ui-border bg-ui-surface p-4 shadow-panel">
+        {!detailed && <details className="rounded-2xl border border-ui-border bg-ui-surface p-4 shadow-panel">
           <summary className="focus-ring flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-ui-heading">
             <Search className="size-4 text-ui-brand"/> ค้นหาโครงสร้างทั้งหมด ({sourceManifest.structureCount}) <ChevronDown className="ml-auto size-4"/>
           </summary>
@@ -365,13 +444,14 @@ export default function SpecialistAtlas3D() {
             </button>)}
           </div>
           <p className="mt-2 text-[11px] text-ui-subtle">แสดงสูงสุด 110 รายการ · ค้นหาชื่อเพื่อกรองผลลัพธ์</p>
-        </details>
+        </details>}
         <div className="rounded-2xl border border-ui-border bg-ui-surface p-4 text-xs leading-5 text-ui-subtle">
           <p className="flex items-center gap-2 font-semibold text-ui-heading"><EyeOff className="size-4"/> ข้อจำกัดของข้อมูล</p>
-          <p className="mt-2">{sourceManifest.structureCount} Mesh · แหล่งอ้างอิง Allen Human Reference Atlas 3D / HRA · CC BY 4.0</p>
-          <p className="mt-2">มี Ontology ID จากต้นทาง {sourceManifest.ontologyMappedCount}/{sourceManifest.structureCount} Mesh · รายการที่ไม่มี ID จะไม่ถูกเติมข้อมูลโดยคาดเดา</p>
+          {detailed ? <p className="mt-2">{corticalManifest.meshCount} Mesh · {corticalManifest.triangles.toLocaleString()} Triangles · Brain Project / Z-Anatomy / BodyParts3D · CC BY-SA 4.0</p> :
+            <p className="mt-2">{sourceManifest.structureCount} Mesh · แหล่งอ้างอิง Allen Human Reference Atlas 3D / HRA · CC BY 4.0</p>}
+          {!detailed && <p className="mt-2">มี Ontology ID จากต้นทาง {sourceManifest.ontologyMappedCount}/{sourceManifest.structureCount} Mesh · รายการที่ไม่มี ID จะไม่ถูกเติมข้อมูลโดยคาดเดา</p>}
           <p className="mt-2">เป็นโมเดลกายวิภาคอ้างอิง ไม่ใช่ CTA/MRA ไม่ผ่านการทำ Vascular Registration และไม่ใช่สมองของผู้ป่วย</p>
-          <a className="mt-3 block text-ui-brand underline" href={sourceManifest.source.reference} target="_blank" rel="noopener noreferrer">ดูข้อมูลแหล่งที่มา</a>
+          <a className="mt-3 block text-ui-brand underline" href={detailed ? corticalManifest.sourceUrl : sourceManifest.source.reference} target="_blank" rel="noopener noreferrer">ดูข้อมูลแหล่งที่มาและลิขสิทธิ์</a>
           <Link className="mt-3 block text-ui-brand underline" href="/territories">กลับไป Vascular Territory แบบ Schematic</Link>
         </div>
       </aside>

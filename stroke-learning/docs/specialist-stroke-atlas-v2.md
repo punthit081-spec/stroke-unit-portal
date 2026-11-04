@@ -53,3 +53,12 @@ Source: 283 named meshes, 656,268 triangles, 11,982,812 bytes, 2 materials. No r
 ## Browser QA
 
 The isolated GitHub Actions workflow builds the Next.js export, serves it under `/learning/`, runs headless Chromium WebGL2 interaction checks, and saves a screenshot as a workflow artifact. Local Windows runner access to Node was blocked; do not claim local browser QA succeeded before the CI browser job reports success.
+
+
+## Detailed cortical surface: independent atlas source
+
+The Surface mode now offers a new detailed cortical reference from [Brain Project](https://github.com/itayinbarr/brainproject), Z-Anatomy contributors and BodyParts3D / DBCLS. Derivative asset `public/models/specialist-v2/cortical-surface-zanatomy.glb` is licensed **CC BY-SA 4.0** with attribution and changes recorded in `CORTICAL_SURFACE_NOTICE.md`. A Blender 5.2 headless extraction from the original source retains 142 selected named cortical/cerebellar Mesh (229,540 triangles) and left/right node IDs. It does not fabricate extra anatomy.
+
+The original Allen Human Reference Atlas remains the independent deep-anatomy dataset (283 Mesh, CC BY 4.0). **These meshes have separate coordinate systems and must not be overlaid or treated as registered anatomical landmarks.** A dedicated source switch in the Viewer separates them. The new cortical surface contains no photographic tissue textures, so the more detailed shape is not yet photorealistic. Medical/surgical use and specialist teaching claims remain blocked pending expert review.
+
+Visual QA must check the default detailed surface, selection of a cortical landmark, the HRA thalamus lesson, source switching, and mobile viewport usability. GitHub staging artifacts are not deployed to Render production.
