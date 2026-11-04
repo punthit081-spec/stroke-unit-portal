@@ -72,9 +72,9 @@ function AtlasModel({ selectedId, onSelect, onHover, selectedLayers, laterality,
     const normal = clipAxis === "x" ? new THREE.Vector3(1, 0, 0) :
       clipAxis === "y" ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
     const planes = clipAxis === "none" ? [] : [new THREE.Plane(normal, clipAmount)];
-    for (const [id, mesh] of base.byId.entries()) {
+    base.byId.forEach((mesh, id) => {
       const r = regionMap.get(id);
-      if (!r) { mesh.visible = false; continue; }
+      if (!r) { mesh.visible = false; return; }
       const visible = selectedLayers.has(r.group) &&
         (laterality === "both" || r.side === laterality || r.side === "midline") &&
         (!isolate || !selectedId || id === selectedId);
@@ -89,13 +89,13 @@ function AtlasModel({ selectedId, onSelect, onHover, selectedLayers, laterality,
       mat.depthWrite = mat.opacity >= 0.85;
       mat.clippingPlanes = planes;
       mat.needsUpdate = true;
-    }
+    });
   }, [base, selectedId, selectedLayers, laterality, clipAxis, clipAmount, isolate, tissueOpacity]);
 
   useEffect(() => () => {
-    for (const mesh of base.byId.values()) {
+    base.byId.forEach((mesh) => {
       (mesh.material as THREE.Material).dispose();
-    }
+    });
   }, [base]);
 
   const handlePick = (event: ThreeEvent<MouseEvent>) => {
