@@ -9,16 +9,25 @@ import { OrbitControls, Html } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as THREE from "three";
-import { Brain, RotateCcw, Search, ShieldAlert } from "lucide-react";
+import { Brain, RotateCcw, Search, ShieldAlert, ChevronDown, Eye, EyeOff } from "lucide-react";
+import { specialistAtlasGuides } from "@/data/specialistAtlasGuides";
 import { assetPath } from "@/lib/assetPath";
 import sourceManifest from "@/public/models/specialist-v2/manifest.json";
 
 type Region = (typeof sourceManifest.structures)[number];
 type Side = "both" | "left" | "right";
+type ViewMode = "surface" | "deep" | "focus";
+type CameraPreset = "front" | "back" | "left" | "right" | "top";
 type ClipAxis = "none" | "x" | "y" | "z";
 type LayerId = "cortex" | "deepNuclei" | "whiteMatter" | "brainstem" | "cerebellum" | "ventricles" | "other";
 
 const MODEL = assetPath("/models/specialist-v2/allen-human-brain-v1.4.glb");
+const SURFACE_LAYERS: LayerId[] = ["cortex", "cerebellum", "brainstem", "other"];
+const DEEP_LAYERS: LayerId[] = ["deepNuclei", "cerebellum", "brainstem", "other"];
+const CAMERA_POSITIONS: Record<CameraPreset, [number, number, number]> = {
+  front: [0, 0.35, 4.5], back: [0, 0.35, -4.5],
+  left: [-4.5, 0.25, 0], right: [4.5, 0.25, 0], top: [0, 4.5, 0.01]
+};
 const GROUPS: { id: LayerId; title: string; color: string }[] = [
   { id: "cortex", title: "Cortex / Gyri", color: "#dc9da1" },
   { id: "deepNuclei", title: "Deep nuclei", color: "#e2af65" },
@@ -32,7 +41,7 @@ const GROUPS: { id: LayerId; title: string; color: string }[] = [
 const groupColors: Record<string, string> = Object.fromEntries(GROUPS.map((g) => [g.id, g.color]));
 const regions = sourceManifest.structures as Region[];
 const regionMap = new Map(regions.map((region) => [region.id, region]));
-const PRIMARY: LayerId[] = ["cortex", "brainstem", "cerebellum", "other"];
+
 
 interface ModelProps {
   selectedId: string | null;
@@ -43,10 +52,11 @@ interface ModelProps {
   clipAxis: ClipAxis;
   clipAmount: number;
   isolate: boolean;
-  tissueOpacity: number;
+  viewMode: ViewMode;
+  ghostCortex: boolean;
 }
 
-function AtlasModel({ selectedId, onSelect, onHover, selectedLayers, laterality, clipAxis, clipAmount, isolate, tissueOpacity }: ModelProps) {
+function AtlasModel({ selectedId, onSelect, onHover, selectedLayers, laterality, clipAxis, clipAmount, viewMode, ghostCortex }: ModelProps) {
   const gltf = useLoader(GLTFLoader, MODEL);
   const base = useMemo(() => {
     // Clone the original cached GLTF scene, never mutate source materials or geometry.
@@ -57,7 +67,7 @@ function AtlasModel({ selectedId, onSelect, onHover, selectedLayers, laterality,
       byId.set(part.name, part);
       part.material = new THREE.MeshStandardMaterial({
         color: groupColors[regionMap.get(part.name)?.group ?? "other"],
-        roughness: 0.78, metalness: 0.02, side: THREE.DoubleSide
+        roughness: 0.88, metalness: 0, side: THREE.FrontSide
       });
     });
     const bounds = new THREE.Box3().setFromObject(scene);
@@ -75,22 +85,22 @@ function AtlasModel({ selectedId, onSelect, onHover, selectedLayers, laterality,
     base.byId.forEach((mesh, id) => {
       const r = regionMap.get(id);
       if (!r) { mesh.visible = false; return; }
-      const visible = selectedLayers.has(r.group) &&
-        (laterality === "both" || r.side === laterality || r.side === "midline") &&
-        (!isolate || !selectedId || id === selectedId);
+      const visible = (viewMode === "focus" ? id === selectedId :
+        selectedLayers.has(r.group) || (ghostCortex && viewMode === "deep" && r.group === "cortex")) &&
+        (laterality === "both" || r.side === laterality || r.side === "midline");
       mesh.visible = visible;
       const mat = mesh.material as THREE.MeshStandardMaterial;
       const active = id === selectedId;
-      mat.color.set(active ? "#3bdae2" : groupColors[r.group] ?? "#9eb8b4");
-      mat.emissive.set(active ? "#086d77" : "#000000");
-      mat.emissiveIntensity = active ? 0.28 : 0;
-      mat.opacity = active ? 1 : selectedId && !isolate ? Math.min(tissueOpacity, 0.33) : tissueOpacity;
+      mat.color.set(active ? "#087f88" : groupColors[r.group] ?? "#9eb8b4");
+      mat.emissive.set(active ? "#154e53" : "#000000");
+      mat.emissiveIntensity = active ? 0.14 : 0;
+      mat.opacity = ghostCortex && viewMode === "deep" && r.group === "cortex" && !active ? 0.12 : 1;
       mat.transparent = mat.opacity < 1;
       mat.depthWrite = mat.opacity >= 0.85;
       mat.clippingPlanes = planes;
       mat.needsUpdate = true;
     });
-  }, [base, selectedId, selectedLayers, laterality, clipAxis, clipAmount, isolate, tissueOpacity]);
+  }, [base, selectedId, selectedLayers, laterality, clipAxis, clipAmount, viewMode, ghostCortex]);
 
   useEffect(() => () => {
     base.byId.forEach((mesh) => {
@@ -129,41 +139,48 @@ class AtlasErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
   }
 }
 
-function Scene(props: ModelProps & { spin: boolean; resetCount: number }) {
+function Scene(props: ModelProps & { cameraPreset: CameraPreset; resetCount: number }) {
   const controls = useRef<OrbitControlsImpl>(null);
   useEffect(() => {
-    controls.current?.reset();
-  }, [props.resetCount]);
+    if (!controls.current) return;
+    controls.current.target.set(0, 0, 0);
+    controls.current.object.position.set(...CAMERA_POSITIONS[props.cameraPreset]);
+    controls.current.update();
+  }, [props.resetCount, props.cameraPreset]);
   return <>
-    <ambientLight intensity={1.05} />
-    <hemisphereLight args={["#ffffff", "#b1c9d5", 0.9]} />
-    <directionalLight position={[2, 4, 5]} intensity={1.8} />
-    <directionalLight position={[-3, 1, -3]} intensity={0.55} color="#bbdff6" />
+    <ambientLight intensity={0.78} />
+    <hemisphereLight args={["#fff9f5", "#a7bfcc", 0.7]} />
+    <directionalLight position={[3, 4, 6]} intensity={1.85} />
+    <directionalLight position={[-3, 1, -3]} intensity={0.5} color="#c4dce5" />
     <AtlasErrorBoundary>
       <Suspense fallback={<Html center><div className="rounded-lg bg-white p-3 text-sm text-slate-800">กำลังโหลด Atlas 3 มิติ...</div></Html>}>
         <AtlasModel {...props} />
       </Suspense>
     </AtlasErrorBoundary>
     <OrbitControls ref={controls} enablePan enableDamping dampingFactor={0.09}
-      minDistance={2.3} maxDistance={9} autoRotate={props.spin} autoRotateSpeed={0.35} />
+      minDistance={2.3} maxDistance={9} />
   </>;
 }
 
 export default function SpecialistAtlas3D() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mode, setMode] = useState<ViewMode>("surface");
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>("front");
+  const [ghostCortex, setGhostCortex] = useState(false);
+  const [guideId, setGuideId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
-  const [layers, setLayers] = useState<LayerId[]>(PRIMARY);
+  const [layerOverride, setLayerOverride] = useState<LayerId[] | null>(null);
   const [laterality, setLaterality] = useState<Side>("both");
   const [clipAxis, setClipAxis] = useState<ClipAxis>("none");
   const [clipAmount, setClipAmount] = useState(0);
-  const [isolate, setIsolate] = useState(false);
-  const [opacity, setOpacity] = useState(1);
-  const [spin, setSpin] = useState(false);
+
   const [resetCount, setResetCount] = useState(0);
   const [search, setSearch] = useState("");
-  const canvasWrap = useRef<HTMLDivElement>(null);
-  const selectedLayers = useMemo(() => new Set(layers), [layers]);
+  const selectedLayers = useMemo(() => new Set<LayerId>(
+    layerOverride ?? (mode === "surface" ? SURFACE_LAYERS : mode === "deep" ? DEEP_LAYERS : GROUPS.map((g) => g.id))
+  ), [layerOverride, mode]);
   const selected = selectedId ? regionMap.get(selectedId) : undefined;
+  const guide = specialistAtlasGuides.find((item) => item.id === guideId && item.meshId === selectedId);
   const hovered = hoverId ? regionMap.get(hoverId) : undefined;
   const matches = useMemo(() => regions.filter((r) => {
     const q = search.trim().toLowerCase();
@@ -171,126 +188,191 @@ export default function SpecialistAtlas3D() {
       (laterality === "both" || r.side === laterality || r.side === "midline");
   }).slice(0, 110), [search, laterality]);
 
-  const choose = (id: string) => {
+  const choose = (id: string, desiredMode?: ViewMode, desiredGuide?: string) => {
     const region = regionMap.get(id);
     if (!region) return;
-    setLayers((current) => current.includes(region.group as LayerId) ? current : [...current, region.group as LayerId]);
-    setLaterality((current) => current !== "both" && region.side !== "midline" && current !== region.side ? "both" : current);
+    setMode(desiredMode ?? (region.group === "cortex" ? "surface" : "deep"));
+    setLayerOverride(null);
+    setGhostCortex(false);
+    setLaterality("both");
     setSelectedId(id);
+    setGuideId(desiredGuide ?? null);
+    setClipAxis("none");
   };
 
   const reset = () => {
-    setSelectedId(null); setHoverId(null); setLaterality("both"); setLayers(PRIMARY);
-    setIsolate(false); setOpacity(1); setSpin(false); setClipAxis("none"); setClipAmount(0);
+    setSelectedId(null); setHoverId(null); setLaterality("both"); setLayerOverride(null);
+    setMode("surface"); setCameraPreset("front"); setGhostCortex(false); setGuideId(null);
+    setClipAxis("none"); setClipAmount(0); setSearch("");
     setResetCount((n) => n + 1);
   };
 
-  return <div className="space-y-5">
-    <div className="rounded-2xl border border-amber-300/50 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
-      <div className="flex gap-2"><ShieldAlert className="mt-1 size-5 shrink-0" />
-        <div><strong>Specialist Atlas V2 · Research Preview</strong>
-          <p>ยังไม่ได้ผ่านการตรวจรับจากแพทย์เฉพาะทาง ไม่ใช้วินิจฉัย รักษา วัดระยะ หรือวางแผนหัตถการ ชุดนี้เป็น anatomical parcellation จาก reference brain ไม่ใช่ภาพ CT/MRI ผู้ป่วย</p>
-        </div>
-      </div>
+
+  const changeMode = (next: ViewMode) => {
+    setMode(next);
+    setLayerOverride(null);
+    setGhostCortex(false);
+    setClipAxis("none");
+    if ((next === "surface" && selected?.group !== "cortex") ||
+        (next === "deep" && selected?.group === "cortex")) {
+      setSelectedId(null);
+      setGuideId(null);
+    }
+  };
+
+  return <div className="space-y-4">
+    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" aria-label="???????????????">
+      {specialistAtlasGuides.map((item, i) => <button type="button" key={item.id}
+        onClick={() => choose(item.meshId, item.learningMode, item.id)}
+        aria-pressed={guideId === item.id}
+        className={"focus-ring flex min-h-20 flex-col justify-center rounded-2xl border px-4 py-3 text-left transition " +
+          (guideId === item.id ? "border-cyan-600 bg-cyan-50 text-slate-900 shadow-sm" : "border-ui-border bg-ui-surface text-ui-text hover:border-cyan-400/50 hover:bg-ui-muted")}>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ui-brand">0{i + 1} ? {item.subtitle}</span>
+        <span className="mt-1 text-sm font-semibold">{item.label}</span>
+      </button>)}
     </div>
-    <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <section className="min-w-0 overflow-hidden rounded-2xl border border-ui-border bg-ui-surface">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ui-border px-4 py-3">
+    <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
+      <section className="min-w-0 overflow-hidden rounded-2xl border border-ui-border bg-ui-surface shadow-panel">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ui-border px-4 py-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-ui-brand">Allen Human Reference Atlas · 3D</p>
-            <h2 className="mt-1 text-lg font-semibold text-ui-heading">สำรวจกายวิภาคสมองความละเอียดสูง</h2>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-ui-brand">Atlas ? Anatomical Study</p>
+            <h2 className="mt-1 text-base font-semibold text-ui-heading">?????????????????</h2>
           </div>
-          <button type="button" onClick={reset} className="focus-ring flex min-h-10 items-center gap-2 rounded-lg border border-ui-border px-3 text-xs text-ui-text"><RotateCcw className="size-4" />รีเซ็ตมุมมอง</button>
+          <button type="button" onClick={reset} className="focus-ring flex min-h-10 items-center gap-2 rounded-lg border border-ui-border px-3 text-xs text-ui-text"><RotateCcw className="size-4" />??????????????</button>
         </div>
-        <div ref={canvasWrap} className="relative h-[420px] bg-[radial-gradient(circle_at_50%_40%,#eef5f7_0%,#cfdde5_80%)] sm:h-[570px]">
-          <Canvas camera={{ position: [0, 0.45, 4.5], fov: 42, near: 0.1, far: 100 }}
-            gl={{ antialias: true, alpha: true }} dpr={[1, 1.7]}
-            onCreated={({ gl }) => { gl.localClippingEnabled = true; }}>
-            <Scene selectedId={selectedId} onSelect={choose} onHover={setHoverId}
-              selectedLayers={selectedLayers} laterality={laterality} clipAxis={clipAxis}
-              clipAmount={clipAmount} isolate={isolate} tissueOpacity={opacity}
-              spin={spin} resetCount={resetCount} />
+        <div className="flex flex-wrap items-center gap-2 border-b border-ui-border bg-ui-muted/60 p-3" role="group" aria-label="?????????????????">
+          {([["surface", "???????"], ["deep", "??????????????"], ["focus", "?????????????"]] as const).map(([id, label]) =>
+            <button type="button" key={id} onClick={() => changeMode(id)}
+              disabled={id === "focus" && !selectedId} aria-pressed={mode === id}
+              className={"focus-ring min-h-10 rounded-xl border px-3 text-xs font-semibold transition disabled:opacity-40 " +
+                (mode === id ? "border-cyan-700 bg-cyan-700 text-white" : "border-ui-border bg-white text-ui-heading hover:bg-slate-50")}>
+              {label}
+            </button>)}
+          <span className="ml-auto text-xs text-ui-subtle">{mode === "surface" ? "?????? ? ????????????" : mode === "deep" ? "???????????" : "Isolate Mesh"}</span>
+        </div>
+        <div className="relative h-[370px] bg-[radial-gradient(ellipse_at_55%_35%,#f8f9f9_0%,#dfe9ea_65%,#cbd8de_100%)] sm:h-[510px]" data-testid="atlas-viewport">
+          <Canvas camera={{position:[0,0.35,4.5],fov:42,near:0.1,far:100}}
+            gl={{antialias:true,alpha:true}} dpr={[1,1.7]}
+            onCreated={({gl})=>{gl.localClippingEnabled=true;}}>
+            <Scene selectedId={selectedId} onSelect={(id)=>choose(id)} onHover={setHoverId}
+              selectedLayers={selectedLayers} laterality={laterality}
+              viewMode={mode} ghostCortex={ghostCortex} clipAxis={clipAxis} clipAmount={clipAmount}
+              cameraPreset={cameraPreset} resetCount={resetCount}/>
           </Canvas>
-          <div className="pointer-events-none absolute left-3 top-3 rounded-lg bg-white/90 px-3 py-2 text-xs text-slate-800 shadow">
-            <span className="font-semibold">{hovered?.label ?? selected?.label ?? "เลือกบริเวณสมอง"}</span>
-            <span className="block text-[10px]">{hovered?.side ?? selected?.side ?? "หมุน · ซูม · คลิก"}</span>
+          <div className="pointer-events-none absolute left-3 top-3 max-w-[85%] rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-slate-900 shadow-sm">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{selected?.side ?? "REFERENCE ANATOMY"} ? {mode}</p>
+            <p className="mt-0.5 text-sm font-semibold">{hovered?.label ?? selected?.label ?? "??????????????????????????????"}</p>
           </div>
-          <p className="pointer-events-none absolute bottom-3 left-3 right-3 text-center text-xs text-slate-700">ลากเพื่อหมุน · เลื่อนเพื่อซูม · คลิก Mesh เพื่อดูรายละเอียด · ซ้าย/ขวาอ้างอิงตัวสมอง</p>
+          <div className="pointer-events-none absolute bottom-3 left-3 right-3 text-center text-[11px] font-medium text-slate-700">Drag ???? ? Scroll ??? ? Click ?????????????? ? L/R ???????????????</div>
         </div>
-        <div className="space-y-3 border-t border-ui-border p-4">
+        <div className="space-y-3 border-t border-ui-border bg-ui-surface p-4">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="text-xs text-ui-text">ซีกสมอง
-              <select value={laterality} onChange={(e) => setLaterality(e.target.value as Side)} className="focus-ring ml-2 rounded-lg border border-ui-border bg-ui-surface px-2 py-2 text-sm">
-                <option value="both">ทั้งสองซีก</option><option value="left">ซ้าย</option><option value="right">ขวา</option>
+            <label className="text-xs text-ui-text">????????????????
+              <select aria-label="?????????????" value={cameraPreset}
+                onChange={(e)=>setCameraPreset(e.target.value as CameraPreset)}
+                className="focus-ring ml-2 min-h-10 rounded-lg border border-ui-border bg-ui-surface px-2 text-sm text-ui-heading">
+                <option value="front">Z+ ????</option><option value="back">Z? ????</option>
+                <option value="left">?X</option><option value="right">+X</option><option value="top">+Y ??</option>
               </select>
             </label>
-            <label className="flex items-center gap-2 text-xs text-ui-text">
-              <input type="checkbox" checked={spin} onChange={(e) => setSpin(e.target.checked)} />หมุนอัตโนมัติ
-            </label>
-            <label className="flex items-center gap-2 text-xs text-ui-text">
-              <input type="checkbox" checked={isolate} onChange={(e) => setIsolate(e.target.checked)} disabled={!selectedId} />แยกโครงสร้างที่เลือก
+            <label className="text-xs text-ui-text">????????
+              <select aria-label="????????????" value={laterality}
+                onChange={(e)=>{setLaterality(e.target.value as Side);setSelectedId(null);setGuideId(null);}}
+                className="focus-ring ml-2 min-h-10 rounded-lg border border-ui-border bg-ui-surface px-2 text-sm text-ui-heading">
+                <option value="both">??????????</option><option value="left">????</option><option value="right">???</option>
+              </select>
             </label>
           </div>
-          <fieldset>
-            <legend className="text-xs font-semibold text-ui-heading">ชั้นกายวิภาค</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {GROUPS.map((g) => <label key={g.id} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-ui-border px-2 py-2 text-xs text-ui-text">
-                <input type="checkbox" checked={layers.includes(g.id)} onChange={() => setLayers((old) => old.includes(g.id) ? old.filter((x) => x !== g.id) : [...old, g.id])} />
-                <span className="size-2 rounded-full" style={{ backgroundColor: g.color }} />{g.title}
-              </label>)}
+          <details className="rounded-xl border border-ui-border px-3 py-2">
+            <summary className="focus-ring flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-ui-heading">
+              <Eye className="size-4"/> ????????????????? / Geometry <ChevronDown className="ml-auto size-4"/>
+            </summary>
+            <div className="mt-3 space-y-3 border-t border-ui-border pt-3">
+              {mode === "deep" && <label className="flex items-center gap-2 text-xs text-ui-text">
+                <input type="checkbox" checked={ghostCortex} onChange={(e)=>setGhostCortex(e.target.checked)} />
+                ???? Cortex ??????? (X-ray context)
+              </label>}
+              <fieldset>
+                <legend className="text-xs font-semibold text-ui-heading">????????????</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {GROUPS.map((g)=><label key={g.id} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-ui-border px-2 py-2 text-xs text-ui-text">
+                    <input type="checkbox" checked={selectedLayers.has(g.id)}
+                      onChange={()=>setLayerOverride((old)=>{
+                        const cur = old ?? (mode === "surface" ? SURFACE_LAYERS : mode === "deep" ? DEEP_LAYERS : GROUPS.map((x)=>x.id));
+                        const next = new Set<LayerId>(cur);
+                        if(next.has(g.id)) next.delete(g.id); else next.add(g.id);
+                        return Array.from(next);
+                      })}/>
+                    <span className="size-2 rounded-full" style={{backgroundColor:g.color}}/>{g.title}
+                  </label>)}
+                </div>
+              </fieldset>
+              <label className="text-xs text-ui-text">Clipping Plane
+                <select aria-label="????????????????????" value={clipAxis}
+                  onChange={(e)=>setClipAxis(e.target.value as ClipAxis)}
+                  className="focus-ring ml-2 rounded-lg border border-ui-border bg-ui-surface px-2 py-2 text-sm">
+                  <option value="none">??????</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option>
+                </select>
+              </label>
+              {clipAxis !== "none" && <label className="block text-xs text-ui-text">??????????
+                <input aria-label="???????????????" className="ml-2 w-full" type="range"
+                  min="-1.6" max="1.6" step="0.05" value={clipAmount}
+                  onChange={(e)=>setClipAmount(Number(e.target.value))}/>
+              </label>}
+              <p className="text-xs leading-5 text-ui-subtle">Clipping ?????????? Mesh ??????????? ????????? CT ???? MRI ????????????????????????</p>
             </div>
-          </fieldset>
-          <label className="block text-xs text-ui-text">ความโปร่งใสของ Mesh ที่ไม่ได้เลือก: {Math.round(opacity * 100)}%
-            <input className="mt-1 w-full accent-sky-600" aria-label="ความโปร่งใสของสมอง" type="range" min="0.15" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} />
-          </label>
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="text-xs text-ui-text">ตัดภาพตามแกนเรขาคณิต
-              <select value={clipAxis} onChange={(e) => setClipAxis(e.target.value as ClipAxis)} className="focus-ring ml-2 rounded-lg border border-ui-border bg-ui-surface px-2 py-2 text-sm">
-                <option value="none">ไม่ตัด</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option>
-              </select>
-            </label>
-            {clipAxis !== "none" && <label className="min-w-36 flex-1 text-xs text-ui-text">ตำแหน่งตัด
-              <input className="ml-2 w-full accent-sky-600" aria-label="ตำแหน่งตัดโมเดล" type="range" min="-1.6" max="1.6" step="0.05" value={clipAmount} onChange={(e) => setClipAmount(Number(e.target.value))} />
-            </label>}
-          </div>
-          <p className="text-xs leading-5 text-ui-subtle">การตัดภาพเป็น clipping geometry ตามแกนโมเดล ไม่ใช่ภาพตัด MRI/CT และไม่ได้สร้างพื้นผิวปิดรอยตัด</p>
+          </details>
         </div>
       </section>
       <aside className="min-w-0 space-y-4">
-        <div className="rounded-2xl border border-ui-border bg-ui-surface p-4">
-          <div className="flex items-center gap-2"><Brain className="size-5 text-ui-brand" /><h3 className="font-semibold text-ui-heading">Anatomical Structures</h3></div>
-          <p className="mt-2 text-xs text-ui-subtle">โครงสร้างจากโมเดลจริง {sourceManifest.structureCount} รายการ · {sourceManifest.totalTriangles.toLocaleString()} triangles</p>
-          <label className="relative mt-4 block">
-            <Search className="pointer-events-none absolute left-3 top-3 size-4 text-ui-subtle" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ค้นหา gyrus, thalamus, UBERON..." aria-label="ค้นหาโครงสร้างสมอง"
-              className="focus-ring min-h-11 w-full rounded-xl border border-ui-border bg-ui-surface pl-9 pr-3 text-sm text-ui-heading" />
-          </label>
-          <div className="clinical-scrollbar mt-3 max-h-[300px] overflow-y-auto rounded-lg border border-ui-border">
-            {matches.map((r) => <button type="button" key={r.id} onClick={() => choose(r.id)}
-              className={"focus-ring flex min-h-10 w-full items-center gap-2 border-b border-ui-border px-3 py-2 text-left text-xs hover:bg-ui-muted " + (selectedId === r.id ? "bg-cyan-50 text-sky-900" : "text-ui-text")}>
-              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: groupColors[r.group] }} />
-              <span className="min-w-0">{r.label}<span className="block text-[10px] text-ui-subtle">{r.side}</span></span>
-            </button>)}
-            {matches.length === 0 && <p className="p-3 text-xs text-ui-subtle">ไม่พบโครงสร้างตามคำค้น</p>}
-          </div>
-          <p className="mt-2 text-xs text-ui-subtle">แสดงไม่เกิน 110 รายการต่อการค้นหา กรุณาระบุชื่อเพื่อจำกัดผลลัพธ์</p>
-        </div>
-        <div aria-live="polite" className="rounded-2xl border border-ui-border bg-ui-surface p-4">
-          <h3 className="text-sm font-semibold text-ui-heading">ข้อมูลโครงสร้างที่เลือก</h3>
+        <section className="rounded-2xl border border-ui-border bg-ui-surface p-4 shadow-panel" aria-label="?????????????????????????">
+          <div className="flex items-center gap-2"><Brain className="size-5 text-ui-brand"/><h3 className="text-base font-semibold text-ui-heading">?????????????????????????</h3></div>
           {selected ? <>
-            <h4 className="mt-3 text-base font-semibold text-ui-brand">{selected.label}</h4>
-            <p className="mt-2 break-words text-xs text-ui-text">Mesh: {selected.id}</p>
-            <p className="mt-1 text-xs text-ui-text">Laterality: {selected.side}</p>
-            <p className="mt-1 text-xs text-ui-text">Layer: {GROUPS.find((g) => g.id === selected.group)?.title}</p>
-            <p className="mt-1 text-xs text-ui-text">Triangles: {selected.triangles.toLocaleString()}</p>
-            {selected.ontologyId && <p className="mt-1 text-xs text-ui-text">Ontology: {selected.ontologyId}</p>}
-            <p className="mt-3 rounded-lg bg-amber-50 p-2 text-xs leading-5 text-amber-900">การระบุตำแหน่งและความสัมพันธ์กับอาการ stroke ยังต้องผ่านการตรวจโดยผู้เชี่ยวชาญ จึงยังไม่แสดง clinical localization ที่ไม่ได้รับรอง</p>
-          </> : <p className="mt-3 text-sm leading-6 text-ui-text">เลือก Mesh บนสมองหรือค้นหาชื่อโครงสร้างเพื่อดูป้ายกำกับและ Ontology ID จากต้นทาง</p>}
-          <div className="mt-4 border-t border-ui-border pt-3 text-xs leading-5 text-ui-subtle">
-            <strong>ที่มา:</strong> Allen Human Reference Atlas – 3D, 2020; Human Reference Atlas Brain Male v1.4 · CC BY 4.0
-            <a className="mt-2 block break-all text-ui-brand underline" href={sourceManifest.source.reference} target="_blank" rel="noreferrer">ดูที่มาและเงื่อนไขสิทธิ์ใช้งาน</a>
+            <div className="mt-3 border-b border-ui-border pb-3">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-ui-brand">{selected.side} ? {selected.group}</p>
+              <h4 className="mt-1 text-lg font-semibold text-ui-heading">{selected.label}</h4>
+              <p className="mt-1 text-[11px] text-ui-subtle">Ontology: {selected.ontologyId}</p>
+            </div>
+            {guide ? <div className="mt-4 space-y-3 text-sm leading-6 text-ui-text">
+              <div><p className="font-semibold text-ui-brand">???????????????</p><p>{guide.location}</p></div>
+              <div><p className="font-semibold text-ui-brand">????????????</p><p>{guide.role}</p></div>
+              <div><p className="font-semibold text-ui-brand">??????????????? Stroke</p><p>{guide.clinicalCorrelation}</p></div>
+              <div className="rounded-xl bg-ui-muted p-3"><p className="text-xs font-semibold text-ui-heading">??????????</p><p className="mt-1">{guide.reviewQuestion}</p></div>
+              <a href={guide.reference.url} target="_blank" rel="noopener noreferrer" className="block text-xs text-ui-brand underline">{guide.reference.label}</a>
+            </div> : <div className="mt-4 rounded-xl bg-ui-muted p-3 text-sm leading-6 text-ui-text">
+              <p className="font-semibold text-ui-heading">?????? Anatomy ??? Atlas</p>
+              <p className="mt-1">??????????????????????????? Clinical Localization ????????????????? ??????????????????????????????</p>
+            </div>}
+          </> : <div className="mt-4 rounded-xl bg-ui-muted p-4 text-sm leading-6 text-ui-text">
+            <p className="font-semibold text-ui-heading">???????? 4 ?????????????</p>
+            <p className="mt-1">????? Motor cortex, Thalamus, Putamen ???? Pons ?????????????????? 3D ???????????????????????????????</p>
+          </div>}
+          <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900"><ShieldAlert className="mr-1 inline size-4"/> ?????????????????????????????????????????? ?????????????????????????????????</p>
+        </section>
+        <details className="rounded-2xl border border-ui-border bg-ui-surface p-4 shadow-panel">
+          <summary className="focus-ring flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-ui-heading">
+            <Search className="size-4 text-ui-brand"/> ????????????????????? ({sourceManifest.structureCount}) <ChevronDown className="ml-auto size-4"/>
+          </summary>
+          <label className="relative mt-4 block">
+            <Search className="pointer-events-none absolute left-3 top-3 size-4 text-ui-subtle"/>
+            <input aria-label="??????????????????" value={search} onChange={(e)=>setSearch(e.target.value)}
+              placeholder="????????????? / Ontology..." className="focus-ring min-h-11 w-full rounded-xl border border-ui-border bg-ui-surface pl-9 pr-3 text-sm text-ui-heading"/>
+          </label>
+          <div className="clinical-scrollbar mt-3 max-h-[270px] overflow-y-auto rounded-lg border border-ui-border">
+            {matches.map((item)=><button type="button" key={item.id} onClick={()=>choose(item.id)}
+              className={"focus-ring flex min-h-10 w-full items-start gap-2 border-b border-ui-border px-3 py-2 text-left text-xs hover:bg-ui-muted "+(selectedId===item.id?"bg-cyan-50 text-sky-900":"text-ui-text")}>
+              <span className="mt-1 size-2 shrink-0 rounded-full" style={{backgroundColor:groupColors[item.group]}}/>
+              <span>{item.label}<span className="block text-[10px] text-ui-subtle">{item.side}</span></span>
+            </button>)}
           </div>
-          <Link className="focus-ring mt-4 block text-xs text-ui-brand underline" href="/territories">กลับไป Vascular Territory / Arterial Schematic</Link>
+          <p className="mt-2 text-[11px] text-ui-subtle">?????????? 110 ?????? ? ????????????????????????</p>
+        </details>
+        <div className="rounded-2xl border border-ui-border bg-ui-surface p-4 text-xs leading-5 text-ui-subtle">
+          <p className="flex items-center gap-2 font-semibold text-ui-heading"><EyeOff className="size-4"/> ?????????????????</p>
+          <p className="mt-2">{sourceManifest.structureCount} Mesh ? ???????????? Allen Human Reference Atlas 3D / HRA ? CC BY 4.0</p>
+          <p className="mt-2">???????????????????????? ?????? CTA/MRA ???????????? Vascular Registration ???????????????????????</p>
+          <a className="mt-3 block text-ui-brand underline" href={sourceManifest.source.reference} target="_blank" rel="noopener noreferrer">??????????????????</a>
+          <Link className="mt-3 block text-ui-brand underline" href="/territories">?????? Vascular Territory ??? Schematic</Link>
         </div>
       </aside>
     </div>

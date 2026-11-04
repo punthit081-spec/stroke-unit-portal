@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import manifest from "../public/models/specialist-v2/manifest.json";
+import { specialistAtlasGuides } from "../data/specialistAtlasGuides";
 
 describe("Specialist Brain Atlas V2 data contract", () => {
   it("pins third-party source bytes and licence", () => {
@@ -27,6 +28,19 @@ describe("Specialist Brain Atlas V2 data contract", () => {
       expect(["left", "right", "midline"]).toContain(part.side);
       expect(["cortex", "deepNuclei", "whiteMatter", "brainstem", "cerebellum", "ventricles", "other"]).toContain(part.group);
       expect(part.triangles).toBeGreaterThan(0);
+    }
+  });
+
+  it("offers curated learning anchors that all resolve to real named atlas meshes", () => {
+    const id = new Set(manifest.structures.map((r) => r.id));
+    expect(specialistAtlasGuides.length).toBeGreaterThanOrEqual(4);
+    for (const guide of specialistAtlasGuides) {
+      expect(id.has(guide.meshId)).toBe(true);
+      expect(["surface", "deep"]).toContain(guide.learningMode);
+      expect(guide.location.length).toBeGreaterThan(20);
+      expect(guide.role.length).toBeGreaterThan(20);
+      expect(guide.clinicalCorrelation.length).toBeGreaterThan(30);
+      expect(guide.reference.url.startsWith("https://www.ncbi.nlm.nih.gov/")).toBe(true);
     }
   });
 

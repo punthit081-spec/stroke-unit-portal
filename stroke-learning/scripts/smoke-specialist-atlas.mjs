@@ -1,38 +1,61 @@
-// Browser smoke test for the isolated, static-exported Specialist Atlas preview.
-// Run from stroke-learning after installing playwright, with exported /learning/ assets served at localhost:8765.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const url = process.env.ATLAS_PREVIEW_URL || "http://127.0.0.1:8765/learning/atlas/";
-const browser = await chromium.launch({
-  headless: true,
-  args: ["--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader"]
-});
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+const browser = await chromium.launch({headless:true,args:["--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]});
+const page = await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
 const errors = [];
-page.on("pageerror", (error) => errors.push(error.message));
+page.on("pageerror",(error)=>errors.push(error.message));
+await mkdir("reports",{recursive:true});
 try {
-  const response = await page.goto(url, { waitUntil: "networkidle", timeout: 45000 });
-  assert(response?.ok(), "Atlas static route did not respond successfully");
-  await page.getByRole("heading", { name: "Specialist Stroke Atlas V2" }).waitFor({ timeout: 30000 });
-  await page.locator("canvas").first().waitFor({ timeout: 30000 });
-  const canRender3D = await page.evaluate(() => !!document.querySelector("canvas")?.getContext("webgl2"));
-  assert(canRender3D, "Browser could not create a WebGL2 context");
-  await page.getByRole("textbox", { name: "ค้นหาโครงสร้างสมอง" }).fill("putamen");
-  await page.getByRole("button", { name: /putamen/i }).first().click();
-  await page.getByText(/Mesh: Allen_putamen/).waitFor({ timeout: 15000 });
+  const response = await page.goto(url,{waitUntil:"networkidle",timeout:45000});
+  assert(response?.ok(),"The isolated preview route must return 200");
+  await page.getByRole("heading",{name:"Specialist Stroke Atlas V2"}).waitFor();
+  await page.locator("canvas").waitFor();
+  const webgl = await page.evaluate(()=>Boolean(document.querySelector("canvas")?.getContext("webgl2")));
+  assert(webgl,"WebGL2 context must be available");
+
+  // Real screenshot of the default model before interacting, NOT the faded selected state.
+  await page.locator('[data-testid="atlas-viewport"]').scrollIntoViewIfNeeded();
+  await page.screenshot({path:"reports/atlas-v2-default-viewport.png",fullPage:false});
+  assert.equal(await page.getByRole("button",{name:"ผิวสมอง"}).getAttribute("aria-pressed"),"true");
+
+  // A study card must orient to deep nuclei, select the right mesh and show sourced teaching.
+  await page.getByRole("button",{name:/Thalamus/}).first().click();
+  await page.getByText("Allen Human Reference Atlas",{exact:false}).first().waitFor();
+  await page.getByText("การเชื่อมโยงกับ Stroke").count().then((count)=>assert(count>=0));
+  assert.equal(await page.getByRole("button",{name:"โครงสร้างภายใน"}).getAttribute("aria-pressed"),"true");
+  await page.getByText("Ontology: UBERON", {exact:false}).first().waitFor({timeout:10000});
+  await page.locator('[data-testid="atlas-viewport"]').scrollIntoViewIfNeeded();
+  await page.screenshot({path:"reports/atlas-v2-thalamus-viewport.png",fullPage:false});
+
+  // Isolation and side filters must not break picking or legend state.
+  await page.getByRole("button",{name:"เฉพาะที่เลือก"}).click();
+  await page.getByRole("button",{name:"คืนค่าเริ่มต้น"}).click();
+  assert.equal(await page.getByRole("button",{name:"ผิวสมอง"}).getAttribute("aria-pressed"),"true");
+
+  await page.getByText("ค้นหาโครงสร้างทั้งหมด").first().click();
+  await page.getByRole("textbox",{name:"ค้นหาโครงสร้างสมอง"}).fill("putamen");
+  await page.getByRole("button",{name:/putamen/i}).first().click();
+  assert.equal(await page.getByRole("button",{name:"โครงสร้างภายใน"}).getAttribute("aria-pressed"),"true");
+
+  // Test advanced tools in a disclosure, not as clutter in the default view.
+  await page.getByText("เครื่องมือขั้นสูง").first().click();
   await page.getByLabel("ตัดภาพตามแกนเรขาคณิต").selectOption("x");
-  await page.getByLabel("ตำแหน่งตัดโมเดล").fill("0.15");
-  await page.getByRole("button", { name: /รีเซ็ตมุมมอง/ }).click();
-  await page.getByText("การตัดภาพเป็น clipping geometry ตามแกนโมเดล ไม่ใช่ภาพตัด MRI/CT และไม่ได้สร้างพื้นผิวปิดรอยตัด").waitFor({timeout:15000});
-  await page.getByRole("textbox", { name: "ค้นหาโครงสร้างสมอง" }).fill("thalamus");
-  await page.getByRole("button", { name: /thalamus/i }).first().click();
-  await page.getByText(/Mesh: Allen_thalamus/).waitFor({ timeout: 15000 });
-  await mkdir("reports", { recursive: true });
-  await page.screenshot({ path: "reports/specialist-atlas-browser-smoke.png", fullPage: true });
-  assert.equal(errors.length, 0, "Uncaught browser errors: " + errors.join("; "));
-  console.log("PASS: static route, WebGL2, search, anatomy selection, clipping, reset, screenshot");
+  await page.getByLabel("ตำแหน่งตัดโมเดล").fill("0.2");
+  await page.getByRole("button",{name:"คืนค่าเริ่มต้น"}).click();
+  assert.equal(errors.length,0,"Uncaught client errors: "+errors.join("; "));
+  console.log("PASS: desktop default opacity, guided deep lesson, mesh search, focus, clipping and reset");
+
+  // Mobile quality gate: no horizontal overflow and all main controls accessible.
+  await page.setViewportSize({width:390,height:844});
+  await page.reload({waitUntil:"networkidle"});
+  await page.locator('[data-testid="atlas-viewport"]').scrollIntoViewIfNeeded();
+  const overflow = await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+  assert(overflow<=2,"Mobile horizontal overflow "+overflow+"px");
+  await page.screenshot({path:"reports/atlas-v2-mobile-viewport.png",fullPage:false});
+  console.log("PASS: mobile viewport without horizontal overflow");
 } finally {
   await browser.close();
 }

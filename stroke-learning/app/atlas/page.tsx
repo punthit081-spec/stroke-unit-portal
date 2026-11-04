@@ -5,16 +5,14 @@ const SpecialistAtlas3D = dynamic(() => import("@/components/brain/SpecialistAtl
 
 export default function SpecialistAtlasPage() {
   return <div className="space-y-5">
-    <header className="max-w-4xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ui-brand">Stroke Unit · Advanced neuroanatomy</p>
-      <h1 className="mt-2 text-3xl font-semibold text-ui-heading">Specialist Stroke Atlas V2</h1>
-      <p className="mt-3 text-sm leading-7 text-ui-text">
-        สำรวจกายวิภาค 3 มิติจาก Allen Human Reference Atlas 2020 / Human Reference Atlas
-        โดยมีชื่อโครงสร้างและ ontology ต้นทาง รองรับการค้นหา ซ่อนชั้น เลือกซีกสมอง และการตัดภาพเชิงเรขาคณิต
-      </p>
-      <p className="mt-2 text-xs leading-6 text-ui-subtle">Research Preview · ยังไม่ผ่านการรับรองทางคลินิก · ไม่ใช่ภาพหลอดเลือดจาก CTA/MRA</p>
-      <Link className="focus-ring mt-3 inline-block text-sm text-ui-brand underline" href="/territories">
-        กลับไปเรียน Vascular Territory และการวางตำแหน่งโรคหลอดเลือดสมอง
+    <header className="flex flex-wrap items-start justify-between gap-3 border-b border-ui-border pb-4">
+      <div className="max-w-3xl">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ui-brand">Stroke Unit · Neuroanatomy Lab</p>
+        <h1 className="mt-1 text-2xl font-semibold text-ui-heading sm:text-3xl">Specialist Stroke Atlas V2</h1>
+        <p className="mt-2 text-sm leading-6 text-ui-text">สำรวจโครงสร้างสมองตามบทเรียน เลือกซีก ดู Deep Anatomy และทบทวนความสัมพันธ์เชิงคลินิกพร้อมแหล่งอ้างอิง</p>
+      </div>
+      <Link className="focus-ring inline-flex min-h-10 items-center rounded-lg border border-ui-border px-3 py-2 text-xs text-ui-brand hover:bg-ui-muted" href="/territories">
+        กลับ Vascular Territory
       </Link>
     </header>
     <SpecialistAtlas3D />
