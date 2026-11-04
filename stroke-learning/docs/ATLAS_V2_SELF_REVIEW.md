@@ -26,7 +26,10 @@ Review date: 2026-11-04. Target: isolated `feature/specialist-stroke-atlas-v2`; 
 - [x] Four pedagogical entry points map to actual source mesh IDs; no guessed coordinates.
 - [x] Medical statements link to NCBI educational sources; all are unreviewed instructional drafts.
 - [x] Model and lesson changes are isolated from the ward login, order, and clinical database systems.
-- [ ] Independently inspect fresh desktop and mobile QA screenshots and confirm no major visual regression.
+- [x] Independently reviewed detailed cortical surface and HRA deep-anatomy desktop screenshots, plus 390px mobile layout (2026-11-04, browser QA run 41805387435). A previously blank 3D viewport was discovered and fixed; the automated test now rejects canvases without visible tissue pixels.
+- [x] Added 142-mesh detailed Gyri/Sulci surface (229,540 triangles) under CC BY-SA 4.0 with attribution. It is distinct from the independent HRA deep-anatomy model and never overlaid.
+- [x] A dedicated isolate/restore control lets learners examine a source mesh when its 3D highlight is visually occluded.
+- [ ] Achieve photorealistic tissue textures from a correctly licensed high-fidelity specimen or scan; current model is anatomically illustrated PBR, not a specimen photograph.
 - [ ] Validate clinical orientation and anatomical-label correctness with neuroanatomy / stroke specialists.
 - [ ] Measure frame rate on the actual target desktop and mobile hardware.
 - [ ] Obtain validated cerebral arterial geometry and anatomical registration before advertising a specialist vascular atlas.

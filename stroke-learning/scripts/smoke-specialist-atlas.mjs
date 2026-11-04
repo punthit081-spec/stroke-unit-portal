@@ -58,6 +58,10 @@ try {
   await page.getByRole("button",{name:"Gyri / Sulci ละเอียด"}).waitFor();
   await page.getByRole("button",{name:"Central sulcus"}).click();
   await page.locator('section[aria-label="ข้อมูลการเรียนรู้กายวิภาค"]').getByRole("heading",{name:/Central sulcus/}).waitFor();
+  await page.getByRole("button",{name:"แสดงเฉพาะโครงสร้างที่เลือก"}).click();
+  assert.equal(await page.getByRole("button",{name:"กลับมาแสดงสมองทั้งหมด"}).getAttribute("aria-pressed"),"true");
+  await page.screenshot({path:"reports/atlas-v3-cortical-isolated.png",fullPage:false});
+  await page.getByRole("button",{name:"กลับมาแสดงสมองทั้งหมด"}).click();
   await page.screenshot({path:"reports/atlas-v3-cortical-landmark.png",fullPage:false});
   // Independently sourced HRA model must not be superposed over the detailed cortical asset.
   await page.getByRole("button",{name:"HRA parcellation"}).click();

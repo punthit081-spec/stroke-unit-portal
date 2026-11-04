@@ -16,6 +16,7 @@ type Hemisphere = "both" | "left" | "right";
 interface Props {
   laterality: Hemisphere;
   selectedId: string | null;
+  isolateSelected: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
 }
@@ -24,7 +25,7 @@ const MODEL_PATH = assetPath("/models/specialist-v2/cortical-surface-zanatomy.gl
 const NORMAL_TISSUE = "#bb8b87";
 const SULCAL_TISSUE = "#af817e";
 
-export function CorticalSurfaceModel({ laterality, selectedId, onSelect, onHover }: Props) {
+export function CorticalSurfaceModel({ laterality, selectedId, isolateSelected, onSelect, onHover }: Props) {
   const gltf = useLoader(GLTFLoader, MODEL_PATH);
   const normalized = useMemo(() => {
     const obj = gltf.scene.clone(true);
@@ -58,14 +59,14 @@ export function CorticalSurfaceModel({ laterality, selectedId, onSelect, onHover
   useEffect(() => {
     normalized.byId.forEach((mesh, id) => {
       const region = corticalRegionMap.get(id);
-      mesh.visible = laterality === "both" || region?.side === laterality || region?.side === "midline";
+      mesh.visible = (laterality === "both" || region?.side === laterality || region?.side === "midline") && (!isolateSelected || !selectedId || selectedId === id);
       const material = mesh.material as THREE.MeshPhysicalMaterial;
       const chosen = selectedId === id;
       material.color.set(chosen ? "#008f98" : region?.category === "sulcus" ? SULCAL_TISSUE : NORMAL_TISSUE);
       material.emissive.set(chosen ? "#0b464c" : "#000000");
       material.emissiveIntensity = chosen ? 0.15 : 0;
     });
-  }, [normalized, selectedId, laterality]);
+  }, [normalized, selectedId, isolateSelected, laterality]);
 
   useEffect(() => () => {
     normalized.byId.forEach((mesh) => (mesh.material as THREE.Material).dispose());

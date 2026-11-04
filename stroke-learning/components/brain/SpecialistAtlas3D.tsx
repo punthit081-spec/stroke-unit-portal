@@ -147,6 +147,7 @@ function Scene(props: ModelProps & {
   resetCount: number;
   showCorticalDetail: boolean;
   corticalSelectedId: string | null;
+  corticalIsolated: boolean;
   onCorticalSelect: (id: string) => void;
   onCorticalHover: (id: string | null) => void;
 }) {
@@ -166,7 +167,7 @@ function Scene(props: ModelProps & {
       <Suspense fallback={<Html center><div className="rounded-lg bg-white p-3 text-sm text-slate-800">กำลังโหลด Atlas 3 มิติ...</div></Html>}>
         {props.showCorticalDetail
           ? <CorticalSurfaceModel laterality={props.laterality}
-              selectedId={props.corticalSelectedId}
+              selectedId={props.corticalSelectedId} isolateSelected={props.corticalIsolated}
               onSelect={props.onCorticalSelect} onHover={props.onCorticalHover} />
           : <AtlasModel {...props} />}
       </Suspense>
@@ -182,6 +183,7 @@ export default function SpecialistAtlas3D() {
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>("oblique");
   const [surfaceSource, setSurfaceSource] = useState<SurfaceSource>("detail");
   const [corticalId, setCorticalId] = useState<string | null>(null);
+  const [corticalIsolated, setCorticalIsolated] = useState(false);
   const [corticalHoverId, setCorticalHoverId] = useState<string | null>(null);
   const [ghostCortex, setGhostCortex] = useState(false);
   const [guideId, setGuideId] = useState<string | null>(null);
@@ -225,7 +227,7 @@ export default function SpecialistAtlas3D() {
   const reset = () => {
     setSelectedId(null); setHoverId(null); setLaterality("both"); setLayerOverride(null);
     setMode("surface"); setCameraPreset("oblique"); setGhostCortex(false); setGuideId(null);
-    setSurfaceSource("detail"); setCorticalId(null); setCorticalHoverId(null);
+    setSurfaceSource("detail"); setCorticalId(null); setCorticalHoverId(null); setCorticalIsolated(false);
     setClipAxis("none"); setClipAmount(0); setSearch("");
     setResetCount((n) => n + 1);
   };
@@ -254,6 +256,7 @@ export default function SpecialistAtlas3D() {
     setMode("surface");
     setSurfaceSource("detail");
     setCorticalId(id);
+    setCorticalIsolated(false);
     setSelectedId(null);
     setGuideId(null);
     setLaterality("both");
@@ -311,7 +314,7 @@ export default function SpecialistAtlas3D() {
               selectedLayers={selectedLayers} laterality={laterality}
               viewMode={mode} ghostCortex={ghostCortex} clipAxis={clipAxis} clipAmount={clipAmount}
               cameraPreset={cameraPreset} resetCount={resetCount}
-              showCorticalDetail={detailed} corticalSelectedId={corticalId}
+              showCorticalDetail={detailed} corticalSelectedId={corticalId} corticalIsolated={corticalIsolated}
               onCorticalSelect={chooseCortex} onCorticalHover={setCorticalHoverId} />
           </Canvas>
           <div className="pointer-events-none absolute left-3 top-3 max-w-[85%] rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-slate-900 shadow-sm">
@@ -390,6 +393,11 @@ export default function SpecialistAtlas3D() {
                 <h4 className="mt-1 text-lg font-semibold text-slate-900">{corticalSelected.label}</h4>
                 <p className="mt-1 text-xs leading-5 text-slate-700">ชื่อ Mesh จาก Z-Anatomy · ไม่ใช่ตำแหน่ง Vascular Territory ที่รับรองแล้ว</p>
               </div>
+              <button type="button" onClick={() => setCorticalIsolated((value) => !value)}
+                aria-pressed={corticalIsolated}
+                className="focus-ring w-full rounded-lg border border-cyan-300 bg-cyan-50 px-3 py-2 text-left text-xs font-semibold text-cyan-900">
+                {corticalIsolated ? "กลับมาแสดงสมองทั้งหมด" : "แสดงเฉพาะโครงสร้างที่เลือก"}
+              </button>
               {selectedLandmark && <div className="space-y-2 text-sm leading-6 text-ui-text">
                 <p className="font-semibold text-ui-brand">Anatomical landmark</p>
                 <p>{selectedLandmark.prompt}</p>
