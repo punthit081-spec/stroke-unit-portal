@@ -63,7 +63,7 @@ function AtlasModel({ selectedId, onSelect, onHover, selectedLayers, laterality,
     const bounds = new THREE.Box3().setFromObject(scene);
     const center = bounds.getCenter(new THREE.Vector3());
     const size = bounds.getSize(new THREE.Vector3());
-    const scale = 3.1 / Math.max(size.x, size.y, size.z, 1);
+    const scale = 3.1 / (Math.max(size.x, size.y, size.z) || 1);
     scene.position.sub(center);
     return { scene, byId, scale };
   }, [gltf]);
