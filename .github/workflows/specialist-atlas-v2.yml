@@ -24,6 +24,8 @@ jobs:
           python-version: "3.11"
       - name: Verify pinned atlas geometry and attribution
         run: python stroke-learning/scripts/build-specialist-manifest.py --check
+      - name: Validate source GLB binary geometry
+        run: python stroke-learning/scripts/validate-specialist-geometry.py
       - name: Install and build portal + learning static export
         run: npm ci
       - name: Check learning lint

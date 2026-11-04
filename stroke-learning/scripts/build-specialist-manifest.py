@@ -12,9 +12,9 @@ def group(name):
     tests = [
         ("ventricles", r"ventricle|aqueduct|central_canal"),
         ("cerebellum", r"cerebell|vermis|floccul|dentate"),
-        ("brainstem", r"pons|pontine|medulla|midbrain|collicul|tegmentum|inferior_olive"),
-        ("whiteMatter", r"white_matter|capsule|callosum|commissure|fornix|tract|radiation|peduncle|fascicul"),
-        ("deepNuclei", r"caudate|putamen|pallid|thalam|hypothal|amygdal|claustrum|nucleus|nuclei|substantia|accumbens|septal|basal_forebrain|pineal|zona_incerta"),
+        ("brainstem", r"pons|pontine|medulla|midbrain|collicul|tegmentum|inferior_olive|pretectal"),
+        ("whiteMatter", r"white_matter|capsule|callosum|commissure|fornix|tract|radiation|peduncle|fascicul|optic_chiasm"),
+        ("deepNuclei", r"caudate|putamen|pallid|thalam|hypothal|amygdal|claustrum|nucleus|nuclei|nuclear|substantia|accumbens|septal|basal_forebrain|pineal|zona_incerta|_of_hth"),
         ("cortex", r"cortex|cortical|gyrus|gyri|insula|insular|hippocamp|frontal|parietal|temporal|occipital|cuneus|precuneus|lobule|olfactory|cingulate|operculum|planum|limen|pretectal|piriform")
     ]
     return next((k for k,p in tests if re.search(p,s)), "other")

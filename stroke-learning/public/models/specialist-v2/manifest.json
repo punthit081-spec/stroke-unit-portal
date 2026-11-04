@@ -157,7 +157,7 @@
       "id": "Allen_central_nuclear_group_L",
       "label": "central nuclear group",
       "side": "left",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 92
     },
@@ -373,7 +373,7 @@
       "id": "Allen_supraoptic_region_of_HTH_L",
       "label": "supraoptic region of HTH",
       "side": "left",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 340
     },
@@ -381,7 +381,7 @@
       "id": "Allen_preoptic_region_of_HTH_L",
       "label": "preoptic region of HTH",
       "side": "left",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 222
     },
@@ -389,7 +389,7 @@
       "id": "Allen_tuberal_region_of_HTH_L",
       "label": "tuberal region of HTH",
       "side": "left",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 642
     },
@@ -853,7 +853,7 @@
       "id": "Allen_pretectal_region_L",
       "label": "pretectal region",
       "side": "left",
-      "group": "cortex",
+      "group": "brainstem",
       "ontologyId": "-",
       "triangles": 56
     },
@@ -981,7 +981,7 @@
       "id": "Allen_midline_nuclear_complex_L",
       "label": "midline nuclear complex",
       "side": "left",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 248
     },
@@ -1237,7 +1237,7 @@
       "id": "Allen_central_nuclear_group_R",
       "label": "central nuclear group",
       "side": "right",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 92
     },
@@ -1453,7 +1453,7 @@
       "id": "Allen_supraoptic_region_of_HTH_R",
       "label": "supraoptic region of HTH",
       "side": "right",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 340
     },
@@ -1917,7 +1917,7 @@
       "id": "Allen_pretectal_region_R",
       "label": "pretectal region",
       "side": "right",
-      "group": "cortex",
+      "group": "brainstem",
       "ontologyId": "-",
       "triangles": 56
     },
@@ -2069,7 +2069,7 @@
       "id": "Allen_midline_nuclear_complex_R",
       "label": "midline nuclear complex",
       "side": "right",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 248
     },
@@ -2181,7 +2181,7 @@
       "id": "Allen_mammillary_region_of_HTH_R",
       "label": "mammillary region of HTH",
       "side": "right",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 462
     },
@@ -2197,7 +2197,7 @@
       "id": "Allen_tuberal_region_of_HTH_R",
       "label": "tuberal region of HTH",
       "side": "right",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 642
     },
@@ -2205,7 +2205,7 @@
       "id": "Allen_preoptic_region_of_HTH_R",
       "label": "preoptic region of HTH",
       "side": "right",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 222
     },
@@ -2237,7 +2237,7 @@
       "id": "Allen_mammillary_region_of_HTH_L",
       "label": "mammillary region of HTH",
       "side": "left",
-      "group": "other",
+      "group": "deepNuclei",
       "ontologyId": "-",
       "triangles": 462
     },
@@ -2277,7 +2277,7 @@
       "id": "VH_M_optic_chiasm",
       "label": "optic chiasma",
       "side": "midline",
-      "group": "other",
+      "group": "whiteMatter",
       "ontologyId": "UBERON:0000959",
       "triangles": 3706
     }

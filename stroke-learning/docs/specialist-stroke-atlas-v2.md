@@ -29,11 +29,12 @@ Source: 283 named meshes, 656,268 triangles, 11,982,812 bytes, 2 materials. No r
 ## Reproduction
 
 1. Run `python stroke-learning/scripts/build-specialist-manifest.py --check` from repository root (no Python third-party package required).
-2. `npm ci` from repository root; the root postinstall builds the lesson static export with `NEXT_PUBLIC_BASE_PATH=/learning`.
-3. `npm --prefix stroke-learning run lint` then `npm --prefix stroke-learning run test`.
-4. Verify output `stroke-learning/out/atlas/index.html` and `out/models/specialist-v2/allen-human-brain-v1.4.glb` exist.
-5. Browser: navigate after login to `/learning/atlas/`, verify geometry loads, picking works on mouse/touch, search/filter/isolation/layer controls, clipping, screen readers, mobile performance, and fallback WebGL behavior.
-6. Keep Render deployment on `main` only until manual clinical review and product owner sign-off.
+2. Run `python stroke-learning/scripts/validate-specialist-geometry.py` (validates 283 Mesh index references, finite positions, source SHA-256 and missing normals).
+3. `npm ci` from repository root; the root postinstall builds the lesson static export with `NEXT_PUBLIC_BASE_PATH=/learning`.
+4. `npm --prefix stroke-learning run lint` then `npm --prefix stroke-learning run test`.
+5. Verify output `stroke-learning/out/atlas/index.html` and `out/models/specialist-v2/allen-human-brain-v1.4.glb` exist.
+6. Browser: navigate after login to `/learning/atlas/`, verify geometry loads, picking works on mouse/touch, search/filter/isolation/layer controls, clipping, screen readers, mobile performance, and fallback WebGL behavior.
+7. Keep Render deployment on `main` only until manual clinical review and product owner sign-off.
 
 ## Completion gates not yet cleared
 

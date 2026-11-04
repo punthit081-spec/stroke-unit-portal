@@ -22,7 +22,7 @@ describe("Specialist Brain Atlas V2 data contract", () => {
     );
     expect(manifest.totalTriangles).toBeGreaterThan(600_000);
     for (const part of manifest.structures) {
-      expect(part.id.startsWith("Allen_")).toBe(true);
+      expect(part.id.startsWith("Allen_") || part.id === "VH_M_optic_chiasm").toBe(true);
       expect(part.label.length).toBeGreaterThan(2);
       expect(["left", "right", "midline"]).toContain(part.side);
       expect(["cortex", "deepNuclei", "whiteMatter", "brainstem", "cerebellum", "ventricles", "other"]).toContain(part.group);
