@@ -51,7 +51,6 @@ interface ModelProps {
   laterality: Side;
   clipAxis: ClipAxis;
   clipAmount: number;
-  isolate: boolean;
   viewMode: ViewMode;
   ghostCortex: boolean;
 }
