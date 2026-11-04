@@ -1,0 +1,2285 @@
+{
+  "schemaVersion": 1,
+  "asset": "allen-human-brain-v1.4.glb",
+  "sha256": "c97d7d0b9ff0baebbdec5566fa7b08d789195ef965e0bd04cf743a8d683882db",
+  "bytes": 11982812,
+  "totalTriangles": 656268,
+  "structureCount": 283,
+  "clinicalReview": "required",
+  "arterialRegistration": "not_available",
+  "source": {
+    "title": "Allen Human Reference Atlas - 3D, 2020 / HRA Brain Male v1.4",
+    "authors": "Ding et al.; Allen Institute for Brain Science / Human Reference Atlas",
+    "uri": "https://cdn.humanatlas.io/digital-objects/ref-organ/brain-male/v1.4/assets/3d-allen-m-brain.glb",
+    "reference": "https://humanatlas.io/3d-reference-library",
+    "license": "CC BY 4.0",
+    "licenseUri": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "Template-derived atlas; not patient-specific imaging or angiographic vessel reconstruction."
+  },
+  "structures": [
+    {
+      "id": "Allen_olfactory_bulb_L",
+      "label": "olfactory bulb",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002264",
+      "triangles": 8
+    },
+    {
+      "id": "Allen_anterior_olfactory_nucleus_L",
+      "label": "anterior olfactory nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0002266",
+      "triangles": 14
+    },
+    {
+      "id": "Allen_piriform_region_L",
+      "label": "piriform cortex",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0004725",
+      "triangles": 492
+    },
+    {
+      "id": "Allen_frontal_agranular_insular_cortex_area_Fl_L",
+      "label": "frontal agranular insular cortex area Fl",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 88
+    },
+    {
+      "id": "Allen_temporal_agranular_insular_cortex_area_Tl_L",
+      "label": "temporal agranular insular cortex area Tl",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 480
+    },
+    {
+      "id": "Allen_head_of_caudate_L",
+      "label": "head of caudate",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 2466
+    },
+    {
+      "id": "Allen_body_of_caudate_L",
+      "label": "body of caudate",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 1708
+    },
+    {
+      "id": "Allen_tail_of_caudate_L",
+      "label": "tail of caudate",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 610
+    },
+    {
+      "id": "Allen_putamen_L",
+      "label": "left putamen",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0008884",
+      "triangles": 2098
+    },
+    {
+      "id": "Allen_nucleus_accumbens_L",
+      "label": "nucleus accumbens",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 472
+    },
+    {
+      "id": "Allen_external_segment_of_globus_pallidus_L",
+      "label": "external segment of globus pallidus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 638
+    },
+    {
+      "id": "Allen_internal_segment_of_globus_pallidus_L",
+      "label": "internal segment of globus pallidus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 454
+    },
+    {
+      "id": "Allen_claustrum_L",
+      "label": "claustrum",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 3258
+    },
+    {
+      "id": "Allen_basal_forebrain_L",
+      "label": "basal forebrain",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 868
+    },
+    {
+      "id": "Allen_septal_nuclei_L",
+      "label": "septal nuclei",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 902
+    },
+    {
+      "id": "Allen_amygdaloid_complex_L",
+      "label": "amygdaloid complex",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 680
+    },
+    {
+      "id": "Allen_anterior_amygdaloid_area_L",
+      "label": "anterior amygdaloid area",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 166
+    },
+    {
+      "id": "Allen_central_nuclear_group_L",
+      "label": "central nuclear group",
+      "side": "left",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 92
+    },
+    {
+      "id": "Allen_lateral_nucleus_L",
+      "label": "lateral nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 498
+    },
+    {
+      "id": "Allen_basolateral_nucleus_basal_nucleus_L",
+      "label": "basolateral nucleus basal nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 424
+    },
+    {
+      "id": "Allen_basomedial_nucleus_accessory_basal_nucleus_L",
+      "label": "basomedial nucleus accessory basal nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 150
+    },
+    {
+      "id": "Allen_anterior_cortical_nucleus_L",
+      "label": "anterior cortical nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 180
+    },
+    {
+      "id": "Allen_posterior_cortical_nucleus_L",
+      "label": "posterior cortical nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 102
+    },
+    {
+      "id": "Allen_medial_nucleus_L",
+      "label": "medial nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 86
+    },
+    {
+      "id": "Allen_amygdalohippocampal_area_L",
+      "label": "amygdalohippocampal area",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 106
+    },
+    {
+      "id": "Allen_bed_nucleus_of_stria_terminalis_L",
+      "label": "bed nucleus of stria terminalis",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 576
+    },
+    {
+      "id": "Allen_thalamus_L",
+      "label": "thalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 5702
+    },
+    {
+      "id": "Allen_anterior_nuclear_complex_of_thalamus_L",
+      "label": "anterior nuclear complex of thalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 244
+    },
+    {
+      "id": "Allen_lateral_dorsal_nucleus_of_thalamus_L",
+      "label": "lateral dorsal nucleus of thalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 222
+    },
+    {
+      "id": "Allen_mediodorsal_nucleus_of_thalamus_L",
+      "label": "mediodorsal nucleus of thalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 760
+    },
+    {
+      "id": "Allen_reuniens_nucleus_medioventral_nucleus_of_thalamus_L",
+      "label": "reuniens nucleus medioventral nucleus of thalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 160
+    },
+    {
+      "id": "Allen_lateral_posterior_nucleus_of_thalamus_L",
+      "label": "lateral posterior nucleus of thalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 380
+    },
+    {
+      "id": "Allen_pulvinar_of_thalamus_L",
+      "label": "pulvinar of thalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 894
+    },
+    {
+      "id": "Allen_ventral_anterior_nucleus_of_thalamus_L",
+      "label": "ventral anterior nucleus of thalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 820
+    },
+    {
+      "id": "Allen_ventral_lateral_nucleus_of_thalamus_L",
+      "label": "ventral lateral nucleus of thalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 878
+    },
+    {
+      "id": "Allen_ventral_posterior_lateral_nucleus_L",
+      "label": "ventral posterior lateral nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 442
+    },
+    {
+      "id": "Allen_ventral_posterior_medial_nucleus_L",
+      "label": "ventral posterior medial nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 186
+    },
+    {
+      "id": "Allen_dorsal_lateral_geniculate_nucleus_L",
+      "label": "dorsal lateral geniculate nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 170
+    },
+    {
+      "id": "Allen_medial_geniculate_nuclei_L",
+      "label": "medial geniculate nuclei",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 120
+    },
+    {
+      "id": "Allen_centromedian_nucleus_of_thalamus_L",
+      "label": "centromedian nucleus of thalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 246
+    },
+    {
+      "id": "Allen_parafascicular_nucleus_of_thalamus_L",
+      "label": "parafascicular nucleus of thalamus",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "-",
+      "triangles": 112
+    },
+    {
+      "id": "Allen_habenular_nuclei_L",
+      "label": "habenular nuclei",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 110
+    },
+    {
+      "id": "Allen_pineal_body_L",
+      "label": "pineal body",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0001905",
+      "triangles": 98
+    },
+    {
+      "id": "Allen_zona_incerta_L",
+      "label": "zona incerta",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 314
+    },
+    {
+      "id": "Allen_supraoptic_region_of_HTH_L",
+      "label": "supraoptic region of HTH",
+      "side": "left",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 340
+    },
+    {
+      "id": "Allen_preoptic_region_of_HTH_L",
+      "label": "preoptic region of HTH",
+      "side": "left",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 222
+    },
+    {
+      "id": "Allen_tuberal_region_of_HTH_L",
+      "label": "tuberal region of HTH",
+      "side": "left",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 642
+    },
+    {
+      "id": "Allen_white_matter_of_forebrain_L",
+      "label": "white matter of forebrain",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "-",
+      "triangles": 44758
+    },
+    {
+      "id": "Allen_anterior_commissure_L",
+      "label": "anterior commissure",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0000935",
+      "triangles": 274
+    },
+    {
+      "id": "Allen_corpus_callosum_L",
+      "label": "corpus callosum",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0002336",
+      "triangles": 6034
+    },
+    {
+      "id": "Allen_fornix_L",
+      "label": "fornix of brain",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0000052",
+      "triangles": 644
+    },
+    {
+      "id": "Allen_mammillothalamic_tract_L",
+      "label": "mammillothalamic tract",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "-",
+      "triangles": 124
+    },
+    {
+      "id": "Allen_optic_tract_L",
+      "label": "optic tract",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0001908",
+      "triangles": 276
+    },
+    {
+      "id": "Allen_anterior_horn_of_lateral_ventricle_L",
+      "label": "anterior horn of lateral ventricle",
+      "side": "left",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 2708
+    },
+    {
+      "id": "Allen_body_of_lateral_ventricle_L",
+      "label": "body of lateral ventricle",
+      "side": "left",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 1544
+    },
+    {
+      "id": "Allen_posterior_horn_of_lateral_ventricle_L",
+      "label": "posterior horn of lateral ventricle",
+      "side": "left",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 418
+    },
+    {
+      "id": "Allen_inferior_horn_of_lateral_ventricle_L",
+      "label": "inferior horn of lateral ventricle",
+      "side": "left",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 1328
+    },
+    {
+      "id": "Allen_third_ventricle_L",
+      "label": "third ventricle",
+      "side": "left",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 1168
+    },
+    {
+      "id": "Allen_cerebellar_vermis_L",
+      "label": "cerebellar vermis",
+      "side": "left",
+      "group": "cerebellum",
+      "ontologyId": "UBERON:0004720",
+      "triangles": 4732
+    },
+    {
+      "id": "Allen_cerebellar_deep_nuclei_L",
+      "label": "cerebellar deep nuclei",
+      "side": "left",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 654
+    },
+    {
+      "id": "Allen_white_matter_of_hindbrain_L",
+      "label": "white matter of hindbrain",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "-",
+      "triangles": 14264
+    },
+    {
+      "id": "Allen_olfactory_tract_L",
+      "label": "olfactory tract",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "-",
+      "triangles": 142
+    },
+    {
+      "id": "Allen_primary_motor_cortex_L",
+      "label": "primary motor cortex",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002703",
+      "triangles": 11082
+    },
+    {
+      "id": "Allen_superior_frontal_gyrus_L",
+      "label": "superior frontal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002661",
+      "triangles": 20300
+    },
+    {
+      "id": "Allen_middle_frontal_gyrus_L",
+      "label": "middle frontal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002702",
+      "triangles": 13462
+    },
+    {
+      "id": "Allen_inferior_frontal_gyrus_triangular_part_L",
+      "label": "triangular part of inferior frontal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002629",
+      "triangles": 5096
+    },
+    {
+      "id": "Allen_inferior_frontal_gyrus_opercular_part_L",
+      "label": "opercular part of inferior frontal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002980",
+      "triangles": 2974
+    },
+    {
+      "id": "Allen_gyrus_rectus_straight_gyrus_L",
+      "label": "gyrus rectus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0004671",
+      "triangles": 1866
+    },
+    {
+      "id": "Allen_medial_orbital_gyrus_L",
+      "label": "medial orbital gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002570",
+      "triangles": 2406
+    },
+    {
+      "id": "Allen_anterior_intermediate_orbital_gyrus_L",
+      "label": "intermediate orbital gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002644",
+      "triangles": 1162
+    },
+    {
+      "id": "Allen_posterior_intermediate_orbital_gyrus_L",
+      "label": "intermediate orbital gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002644",
+      "triangles": 1938
+    },
+    {
+      "id": "Allen_lateral_orbital_gyrus_L",
+      "label": "lateral orbital gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002564",
+      "triangles": 2986
+    },
+    {
+      "id": "Allen_paracentral_lobule_rostral_part_L",
+      "label": "anterior segment of paracentral lobule",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0035932",
+      "triangles": 3082
+    },
+    {
+      "id": "Allen_frontal_operculum_L",
+      "label": "frontal operculum",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002947",
+      "triangles": 1330
+    },
+    {
+      "id": "Allen_postcentral_gyrus_L",
+      "label": "postcentral gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002581",
+      "triangles": 9084
+    },
+    {
+      "id": "Allen_supraparietal_lobule_L",
+      "label": "supraparietal lobule",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 9278
+    },
+    {
+      "id": "Allen_supramarginal_gyrus_L",
+      "label": "supramarginal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 4734
+    },
+    {
+      "id": "Allen_angular_gyrus_L",
+      "label": "angular gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 6246
+    },
+    {
+      "id": "Allen_precuneus_L",
+      "label": "precuneus cortex",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0006093",
+      "triangles": 9366
+    },
+    {
+      "id": "Allen_paracentral_lobule_caudal_part_L",
+      "label": "paracentral lobule caudal part",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 2020
+    },
+    {
+      "id": "Allen_superior_temporal_gyrus_L",
+      "label": "superior temporal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002769",
+      "triangles": 4198
+    },
+    {
+      "id": "Allen_middle_temporal_gyrus_L",
+      "label": "middle temporal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002771",
+      "triangles": 10316
+    },
+    {
+      "id": "Allen_inferior_temporal_gyrus_L",
+      "label": "inferior temporal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002751",
+      "triangles": 7058
+    },
+    {
+      "id": "Allen_occipitotemporal_fusiform_gyrus_temporal_part_L",
+      "label": "occipitotemporal fusiform gyrus temporal part",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 4584
+    },
+    {
+      "id": "Allen_transverse_temporal_gyrus_Heschls_gyrus_L",
+      "label": "transverse temporal gyrus Heschls gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 1434
+    },
+    {
+      "id": "Allen_planum_temporale_L",
+      "label": "planum temporale",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0022268",
+      "triangles": 1646
+    },
+    {
+      "id": "Allen_temporal_pole_L",
+      "label": "temporal pole",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002576",
+      "triangles": 2570
+    },
+    {
+      "id": "Allen_planum_polare_L",
+      "label": "planum polare",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0023861",
+      "triangles": 2336
+    },
+    {
+      "id": "Allen_occipital_pole_L",
+      "label": "occipital pole",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002902",
+      "triangles": 1520
+    },
+    {
+      "id": "Allen_cuneus_L",
+      "label": "cuneus cortex",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0006092",
+      "triangles": 6032
+    },
+    {
+      "id": "Allen_lingual_gyrus_medial_occipitotemporal_gyrus_L",
+      "label": "lingual gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002943",
+      "triangles": 7406
+    },
+    {
+      "id": "Allen_lateral_occipitotemporal_fusiform_gyrus_occipital_part_L",
+      "label": "occipital fusiform gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0022364",
+      "triangles": 1908
+    },
+    {
+      "id": "Allen_inferior_occipital_gyrus_L",
+      "label": "inferior occipital gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0014608",
+      "triangles": 4628
+    },
+    {
+      "id": "Allen_superior_occipital_gyrus_L",
+      "label": "superior occipital gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002948",
+      "triangles": 6032
+    },
+    {
+      "id": "Allen_cingulate_gyrus_rostral_anterior_part_L",
+      "label": "anterior cingulate gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002756",
+      "triangles": 3508
+    },
+    {
+      "id": "Allen_cingulate_gyrus_caudal_posterior_part_L",
+      "label": "posterior cingulate gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002740",
+      "triangles": 4316
+    },
+    {
+      "id": "Allen_ingulo_parahippocampal_isthmus_L",
+      "label": "isthmus of cingulate gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002738",
+      "triangles": 246
+    },
+    {
+      "id": "Allen_subcallosal_gyrus_parolfactory_gyrus_L",
+      "label": "subcallosal area",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0003020",
+      "triangles": 406
+    },
+    {
+      "id": "Allen_anterior_parahippocampal_gyrus_L",
+      "label": "anterior parahippocampal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0022383",
+      "triangles": 1342
+    },
+    {
+      "id": "Allen_posterior_parahippocampal_gyrus_L",
+      "label": "posterior parahippocampal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002657",
+      "triangles": 1110
+    },
+    {
+      "id": "Allen_gyrus_ambiens_L",
+      "label": "gyrus ambiens",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 180
+    },
+    {
+      "id": "Allen_long_insular_gyri_L",
+      "label": "long insular gyri",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 1218
+    },
+    {
+      "id": "Allen_short_insular_gyri_L",
+      "label": "short insular gyri",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 1480
+    },
+    {
+      "id": "Allen_limen_insula_L",
+      "label": "limen insula",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 64
+    },
+    {
+      "id": "Allen_pretectal_region_L",
+      "label": "pretectal region",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 56
+    },
+    {
+      "id": "Allen_substantia_nigra_L",
+      "label": "substantia nigra",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0002038",
+      "triangles": 118
+    },
+    {
+      "id": "Allen_superior_colliculus_L",
+      "label": "superior colliculus",
+      "side": "left",
+      "group": "brainstem",
+      "ontologyId": "UBERON:0001945",
+      "triangles": 72
+    },
+    {
+      "id": "Allen_cerebral_peduncle_crus_cerebri_L",
+      "label": "cerebral peduncle",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0002623",
+      "triangles": 462
+    },
+    {
+      "id": "Allen_superior_cerebellar_peduncle_brachium_conjunctivum_L",
+      "label": "superior cerebellar peduncle brachium conjunctivum",
+      "side": "left",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 258
+    },
+    {
+      "id": "Allen_cerebral_aqueduct_L",
+      "label": "cerebral aqueduct",
+      "side": "left",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 76
+    },
+    {
+      "id": "Allen_paravermis_of_cerebellum_L",
+      "label": "paravermis of cerebellum",
+      "side": "left",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 3423
+    },
+    {
+      "id": "Allen_lateral_hemisphere_of_cerebellum_L",
+      "label": "lateral hemisphere of cerebellum",
+      "side": "left",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 11928
+    },
+    {
+      "id": "Allen_basilar_part_of_pons_L",
+      "label": "pontine nuclear group",
+      "side": "left",
+      "group": "brainstem",
+      "ontologyId": "UBERON:0002151",
+      "triangles": 940
+    },
+    {
+      "id": "Allen_pontine_tegmentum_L",
+      "label": "pontine tegmentum",
+      "side": "left",
+      "group": "brainstem",
+      "ontologyId": "UBERON:0003023",
+      "triangles": 528
+    },
+    {
+      "id": "Allen_pyramidal_part_of_medulla_oblongata_L",
+      "label": "pyramidal part of medulla oblongata",
+      "side": "left",
+      "group": "brainstem",
+      "ontologyId": "-",
+      "triangles": 116
+    },
+    {
+      "id": "Allen_tegmentum_of_medulla_oblongata_L",
+      "label": "tegmentum of medulla oblongata",
+      "side": "left",
+      "group": "brainstem",
+      "ontologyId": "-",
+      "triangles": 632
+    },
+    {
+      "id": "Allen_inferior_olive_L",
+      "label": "inferior olive",
+      "side": "left",
+      "group": "brainstem",
+      "ontologyId": "-",
+      "triangles": 124
+    },
+    {
+      "id": "Allen_middle_cerebellar_peduncle_L",
+      "label": "middle cerebellar peduncle",
+      "side": "left",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 332
+    },
+    {
+      "id": "Allen_fourth_ventricle_L",
+      "label": "fourth ventricle",
+      "side": "left",
+      "group": "ventricles",
+      "ontologyId": "UBERON:0002422",
+      "triangles": 426
+    },
+    {
+      "id": "Allen_central_canal_of_medulla_oblongata_L",
+      "label": "central canal of medulla oblongata",
+      "side": "left",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 12
+    },
+    {
+      "id": "Allen_midline_nuclear_complex_L",
+      "label": "midline nuclear complex",
+      "side": "left",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 248
+    },
+    {
+      "id": "Allen_lateral_olfactory_gyrus_L",
+      "label": "lateral olfactory gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 130
+    },
+    {
+      "id": "Allen_parietal_operculum_L",
+      "label": "parietal operculum",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002911",
+      "triangles": 1234
+    },
+    {
+      "id": "Allen_optic_radiation_L",
+      "label": "optic radiation",
+      "side": "left",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0022264",
+      "triangles": 84
+    },
+    {
+      "id": "Allen_posteroventral_putamen_L",
+      "label": "posteroventral putamen",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 2100
+    },
+    {
+      "id": "Allen_atrium_of_lateral_ventricle_L",
+      "label": "atrium of lateral ventricle",
+      "side": "left",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 622
+    },
+    {
+      "id": "Allen_paracingulate_gyrus_L",
+      "label": "paracingulate gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 824
+    },
+    {
+      "id": "Allen_rostral_gyrus_L",
+      "label": "rostral gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 1160
+    },
+    {
+      "id": "Allen_frontomarginal_gyrus_L",
+      "label": "frontomarginal gyrus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 1084
+    },
+    {
+      "id": "Allen_frontal_pole_L",
+      "label": "frontal pole",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 2116
+    },
+    {
+      "id": "Allen_inferior_cerebellar_peduncle_L",
+      "label": "inferior cerebellar peduncle",
+      "side": "left",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 112
+    },
+    {
+      "id": "Allen_perirhinal_gyrus_rostral_part_of_FuGt_L",
+      "label": "perirhinal gyrus rostral part of FuGt",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 90
+    },
+    {
+      "id": "Allen_head_of_hippocampus_L",
+      "label": "head of hippocampus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 516
+    },
+    {
+      "id": "Allen_body_of_hippocampus_L",
+      "label": "body of hippocampus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 430
+    },
+    {
+      "id": "Allen_tail_of_hippocampus_L",
+      "label": "tail of hippocampus",
+      "side": "left",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 524
+    },
+    {
+      "id": "Allen_olfactory_bulb_R",
+      "label": "olfactory bulb",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 8
+    },
+    {
+      "id": "Allen_anterior_olfactory_nucleus_R",
+      "label": "anterior olfactory nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 14
+    },
+    {
+      "id": "Allen_piriform_region_R",
+      "label": "piriform region",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 492
+    },
+    {
+      "id": "Allen_frontal_agranular_insular_cortex_area_Fl_R",
+      "label": "frontal agranular insular cortex area Fl",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 88
+    },
+    {
+      "id": "Allen_temporal_agranular_insular_cortex_area_Tl_R",
+      "label": "temporal agranular insular cortex area Tl",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 480
+    },
+    {
+      "id": "Allen_head_of_caudate_R",
+      "label": "head of caudate",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 2466
+    },
+    {
+      "id": "Allen_body_of_caudate_R",
+      "label": "body of caudate",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 1708
+    },
+    {
+      "id": "Allen_tail_of_caudate_R",
+      "label": "tail of caudate",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 610
+    },
+    {
+      "id": "Allen_putamen_R",
+      "label": "right putamen",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0008885",
+      "triangles": 2098
+    },
+    {
+      "id": "Allen_nucleus_accumbens_R",
+      "label": "nucleus accumbens",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 472
+    },
+    {
+      "id": "Allen_external_segment_of_globus_pallidus_R",
+      "label": "external segment of globus pallidus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 638
+    },
+    {
+      "id": "Allen_internal_segment_of_globus_pallidus_R",
+      "label": "internal segment of globus pallidus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 454
+    },
+    {
+      "id": "Allen_claustrum_R",
+      "label": "claustrum",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 3258
+    },
+    {
+      "id": "Allen_basal_forebrain_R",
+      "label": "basal forebrain",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 868
+    },
+    {
+      "id": "Allen_septal_nuclei_R",
+      "label": "septal nuclei",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 902
+    },
+    {
+      "id": "Allen_amygdaloid_complex_R",
+      "label": "amygdaloid complex",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 680
+    },
+    {
+      "id": "Allen_anterior_amygdaloid_area_R",
+      "label": "anterior amygdaloid area",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 166
+    },
+    {
+      "id": "Allen_central_nuclear_group_R",
+      "label": "central nuclear group",
+      "side": "right",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 92
+    },
+    {
+      "id": "Allen_lateral_nucleus_R",
+      "label": "lateral nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 498
+    },
+    {
+      "id": "Allen_basolateral_nucleus_basal_nucleus_R",
+      "label": "basolateral nucleus basal nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 424
+    },
+    {
+      "id": "Allen_basomedial_nucleus_accessory_basal_nucleus_R",
+      "label": "basomedial nucleus accessory basal nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 150
+    },
+    {
+      "id": "Allen_anterior_cortical_nucleus_R",
+      "label": "anterior cortical nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 180
+    },
+    {
+      "id": "Allen_posterior_cortical_nucleus_R",
+      "label": "posterior cortical nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 102
+    },
+    {
+      "id": "Allen_medial_nucleus_R",
+      "label": "medial nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 86
+    },
+    {
+      "id": "Allen_amygdalohippocampal_area_R",
+      "label": "amygdalohippocampal area",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 106
+    },
+    {
+      "id": "Allen_bed_nucleus_of_stria_terminalis_R",
+      "label": "bed nucleus of stria terminalis",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 576
+    },
+    {
+      "id": "Allen_thalamus_R",
+      "label": "thalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 5702
+    },
+    {
+      "id": "Allen_anterior_nuclear_complex_of_thalamus_R",
+      "label": "anterior nuclear complex of thalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 244
+    },
+    {
+      "id": "Allen_lateral_dorsal_nucleus_of_thalamus_R",
+      "label": "lateral dorsal nucleus of thalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 222
+    },
+    {
+      "id": "Allen_mediodorsal_nucleus_of_thalamus_R",
+      "label": "mediodorsal nucleus of thalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 760
+    },
+    {
+      "id": "Allen_reuniens_nucleus_medioventral_nucleus_of_thalamus_R",
+      "label": "reuniens nucleus medioventral nucleus of thalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 160
+    },
+    {
+      "id": "Allen_lateral_posterior_nucleus_of_thalamus_R",
+      "label": "lateral posterior nucleus of thalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 380
+    },
+    {
+      "id": "Allen_pulvinar_of_thalamus_R",
+      "label": "pulvinar of thalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 894
+    },
+    {
+      "id": "Allen_ventral_anterior_nucleus_of_thalamus_R",
+      "label": "ventral anterior nucleus of thalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 820
+    },
+    {
+      "id": "Allen_ventral_lateral_nucleus_of_thalamus_R",
+      "label": "ventral lateral nucleus of thalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 878
+    },
+    {
+      "id": "Allen_ventral_posterior_lateral_nucleus_R",
+      "label": "ventral posterior lateral nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 442
+    },
+    {
+      "id": "Allen_ventral_posterior_medial_nucleus_R",
+      "label": "ventral posterior medial nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 186
+    },
+    {
+      "id": "Allen_dorsal_lateral_geniculate_nucleus_R",
+      "label": "dorsal lateral geniculate nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 170
+    },
+    {
+      "id": "Allen_medial_geniculate_nuclei_R",
+      "label": "medial geniculate nuclei",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 120
+    },
+    {
+      "id": "Allen_centromedian_nucleus_of_thalamus_R",
+      "label": "centromedian nucleus of thalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 246
+    },
+    {
+      "id": "Allen_parafascicular_nucleus_of_thalamus_R",
+      "label": "parafascicular nucleus of thalamus",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "-",
+      "triangles": 112
+    },
+    {
+      "id": "Allen_habenular_nuclei_R",
+      "label": "habenular nuclei",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 110
+    },
+    {
+      "id": "Allen_pineal_body_R",
+      "label": "pineal body",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0001905",
+      "triangles": 98
+    },
+    {
+      "id": "Allen_zona_incerta_R",
+      "label": "zona incerta",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 314
+    },
+    {
+      "id": "Allen_supraoptic_region_of_HTH_R",
+      "label": "supraoptic region of HTH",
+      "side": "right",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 340
+    },
+    {
+      "id": "Allen_white_matter_of_forebrain_R",
+      "label": "white matter of forebrain",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "-",
+      "triangles": 44758
+    },
+    {
+      "id": "Allen_anterior_commissure_R",
+      "label": "anterior commissure",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0000935",
+      "triangles": 274
+    },
+    {
+      "id": "Allen_corpus_callosum_R",
+      "label": "corpus callosum",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0002336",
+      "triangles": 6034
+    },
+    {
+      "id": "Allen_fornix_R",
+      "label": "fornix of brain",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0000052",
+      "triangles": 644
+    },
+    {
+      "id": "Allen_mammillothalamic_tract_R",
+      "label": "mammillothalamic tract",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "-",
+      "triangles": 124
+    },
+    {
+      "id": "Allen_optic_tract_R",
+      "label": "optic tract",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0001908",
+      "triangles": 276
+    },
+    {
+      "id": "Allen_anterior_horn_of_lateral_ventricle_R",
+      "label": "anterior horn of lateral ventricle",
+      "side": "right",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 2708
+    },
+    {
+      "id": "Allen_body_of_lateral_ventricle_R",
+      "label": "body of lateral ventricle",
+      "side": "right",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 1544
+    },
+    {
+      "id": "Allen_posterior_horn_of_lateral_ventricle_R",
+      "label": "posterior horn of lateral ventricle",
+      "side": "right",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 418
+    },
+    {
+      "id": "Allen_inferior_horn_of_lateral_ventricle_R",
+      "label": "inferior horn of lateral ventricle",
+      "side": "right",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 1328
+    },
+    {
+      "id": "Allen_third_ventricle_R",
+      "label": "third ventricle",
+      "side": "right",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 1168
+    },
+    {
+      "id": "Allen_cerebellar_vermis_R",
+      "label": "cerebellar vermis",
+      "side": "right",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 4732
+    },
+    {
+      "id": "Allen_cerebellar_deep_nuclei_R",
+      "label": "cerebellar deep nuclei",
+      "side": "right",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 654
+    },
+    {
+      "id": "Allen_white_matter_of_hindbrain_R",
+      "label": "white matter of hindbrain",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "-",
+      "triangles": 14264
+    },
+    {
+      "id": "Allen_olfactory_tract_R",
+      "label": "olfactory tract",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "-",
+      "triangles": 142
+    },
+    {
+      "id": "Allen_primary_motor_cortex_R",
+      "label": "primary motor cortex",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002703",
+      "triangles": 11082
+    },
+    {
+      "id": "Allen_superior_frontal_gyrus_R",
+      "label": "superior frontal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002661",
+      "triangles": 20300
+    },
+    {
+      "id": "Allen_middle_frontal_gyrus_R",
+      "label": "middle frontal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002702",
+      "triangles": 13462
+    },
+    {
+      "id": "Allen_inferior_frontal_gyrus_triangular_part_R",
+      "label": "triangular part of inferior frontal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002629",
+      "triangles": 5096
+    },
+    {
+      "id": "Allen_inferior_frontal_gyrus_opercular_part_R",
+      "label": "opercular part of inferior frontal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002980",
+      "triangles": 2974
+    },
+    {
+      "id": "Allen_gyrus_rectus_straight_gyrus_R",
+      "label": "gyrus rectus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0004671",
+      "triangles": 1866
+    },
+    {
+      "id": "Allen_medial_orbital_gyrus_R",
+      "label": "medial orbital gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002570",
+      "triangles": 2406
+    },
+    {
+      "id": "Allen_anterior_intermediate_orbital_gyrus_R",
+      "label": "intermediate orbital gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002644",
+      "triangles": 1162
+    },
+    {
+      "id": "Allen_posterior_intermediate_orbital_gyrus_R",
+      "label": "intermediate orbital gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002644",
+      "triangles": 1938
+    },
+    {
+      "id": "Allen_lateral_orbital_gyrus_R",
+      "label": "lateral orbital gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002564",
+      "triangles": 2986
+    },
+    {
+      "id": "Allen_paracentral_lobule_rostral_part_R",
+      "label": "anterior segment of paracentral lobule",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0035932",
+      "triangles": 3082
+    },
+    {
+      "id": "Allen_frontal_operculum_R",
+      "label": "frontal operculum",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002947",
+      "triangles": 1330
+    },
+    {
+      "id": "Allen_postcentral_gyrus_R",
+      "label": "postcentral gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002581",
+      "triangles": 9084
+    },
+    {
+      "id": "Allen_supraparietal_lobule_R",
+      "label": "supraparietal lobule",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 9278
+    },
+    {
+      "id": "Allen_supramarginal_gyrus_R",
+      "label": "supramarginal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 4734
+    },
+    {
+      "id": "Allen_angular_gyrus_R",
+      "label": "angular gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 6246
+    },
+    {
+      "id": "Allen_precuneus_R",
+      "label": "precuneus cortex",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0006093",
+      "triangles": 9366
+    },
+    {
+      "id": "Allen_paracentral_lobule_caudal_part_R",
+      "label": "paracentral lobule caudal part",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 2020
+    },
+    {
+      "id": "Allen_superior_temporal_gyrus_R",
+      "label": "superior temporal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002769",
+      "triangles": 4198
+    },
+    {
+      "id": "Allen_middle_temporal_gyrus_R",
+      "label": "middle temporal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002771",
+      "triangles": 10316
+    },
+    {
+      "id": "Allen_inferior_temporal_gyrus_R",
+      "label": "inferior temporal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002751",
+      "triangles": 7058
+    },
+    {
+      "id": "Allen_occipitotemporal_fusiform_gyrus_temporal_part_R",
+      "label": "occipitotemporal fusiform gyrus temporal part",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 4584
+    },
+    {
+      "id": "Allen_transverse_temporal_gyrus_Heschls_gyrus_R",
+      "label": "transverse temporal gyrus Heschls gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 1434
+    },
+    {
+      "id": "Allen_planum_temporale_R",
+      "label": "planum temporale",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0022268",
+      "triangles": 1646
+    },
+    {
+      "id": "Allen_temporal_pole_R",
+      "label": "temporal pole",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002576",
+      "triangles": 2570
+    },
+    {
+      "id": "Allen_planum_polare_R",
+      "label": "planum polare",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0023861",
+      "triangles": 2336
+    },
+    {
+      "id": "Allen_occipital_pole_R",
+      "label": "occipital pole",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002902",
+      "triangles": 1520
+    },
+    {
+      "id": "Allen_cuneus_R",
+      "label": "cuneus cortex",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0006092",
+      "triangles": 6032
+    },
+    {
+      "id": "Allen_lingual_gyrus_medial_occipitotemporal_gyrus_R",
+      "label": "lingual gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002943",
+      "triangles": 7406
+    },
+    {
+      "id": "Allen_lateral_occipitotemporal_fusiform_gyrus_occipital_part_R",
+      "label": "occipital fusiform gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0022364",
+      "triangles": 1908
+    },
+    {
+      "id": "Allen_inferior_occipital_gyrus_R",
+      "label": "inferior occipital gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0014608",
+      "triangles": 4628
+    },
+    {
+      "id": "Allen_superior_occipital_gyrus_R",
+      "label": "superior occipital gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002948",
+      "triangles": 6032
+    },
+    {
+      "id": "Allen_cingulate_gyrus_rostral_anterior_part_R",
+      "label": "anterior cingulate gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002756",
+      "triangles": 3508
+    },
+    {
+      "id": "Allen_cingulate_gyrus_caudal_posterior_part_R",
+      "label": "posterior cingulate gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002740",
+      "triangles": 4316
+    },
+    {
+      "id": "Allen_ingulo_parahippocampal_isthmus_R",
+      "label": "isthmus of cingulate gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002738",
+      "triangles": 246
+    },
+    {
+      "id": "Allen_subcallosal_gyrus_parolfactory_gyrus_R",
+      "label": "subcallosal area",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0003020",
+      "triangles": 406
+    },
+    {
+      "id": "Allen_anterior_parahippocampal_gyrus_R",
+      "label": "anterior parahippocampal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0022383",
+      "triangles": 1342
+    },
+    {
+      "id": "Allen_posterior_parahippocampal_gyrus_R",
+      "label": "posterior parahippocampal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002657",
+      "triangles": 1110
+    },
+    {
+      "id": "Allen_gyrus_ambiens_R",
+      "label": "gyrus ambiens",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 180
+    },
+    {
+      "id": "Allen_long_insular_gyri_R",
+      "label": "long insular gyri",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 1218
+    },
+    {
+      "id": "Allen_short_insular_gyri_R",
+      "label": "short insular gyri",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 1480
+    },
+    {
+      "id": "Allen_limen_insula_R",
+      "label": "limen insula",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 64
+    },
+    {
+      "id": "Allen_pretectal_region_R",
+      "label": "pretectal region",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 56
+    },
+    {
+      "id": "Allen_red_nucleus_R",
+      "label": "red nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0001947",
+      "triangles": 100
+    },
+    {
+      "id": "Allen_substantia_nigra_R",
+      "label": "substantia nigra",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0002038",
+      "triangles": 118
+    },
+    {
+      "id": "Allen_superior_colliculus_R",
+      "label": "superior colliculus",
+      "side": "right",
+      "group": "brainstem",
+      "ontologyId": "UBERON:0001945",
+      "triangles": 72
+    },
+    {
+      "id": "Allen_inferior_colliculus_R",
+      "label": "inferior colliculus",
+      "side": "right",
+      "group": "brainstem",
+      "ontologyId": "UBERON:0001946",
+      "triangles": 168
+    },
+    {
+      "id": "Allen_cerebral_peduncle_crus_cerebri_R",
+      "label": "cerebral peduncle",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0002623",
+      "triangles": 462
+    },
+    {
+      "id": "Allen_superior_cerebellar_peduncle_brachium_conjunctivum_R",
+      "label": "superior cerebellar peduncle brachium conjunctivum",
+      "side": "right",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 258
+    },
+    {
+      "id": "Allen_cerebral_aqueduct_R",
+      "label": "cerebral aqueduct",
+      "side": "right",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 76
+    },
+    {
+      "id": "Allen_paravermis_of_cerebellum_R",
+      "label": "paravermis of cerebellum",
+      "side": "right",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 3423
+    },
+    {
+      "id": "Allen_lateral_hemisphere_of_cerebellum_R",
+      "label": "lateral hemisphere of cerebellum",
+      "side": "right",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 11928
+    },
+    {
+      "id": "Allen_basilar_part_of_pons_R",
+      "label": "pontine nuclear group",
+      "side": "right",
+      "group": "brainstem",
+      "ontologyId": "UBERON:0002151",
+      "triangles": 940
+    },
+    {
+      "id": "Allen_pontine_tegmentum_R",
+      "label": "pontine tegmentum",
+      "side": "right",
+      "group": "brainstem",
+      "ontologyId": "UBERON:0003023",
+      "triangles": 528
+    },
+    {
+      "id": "Allen_pyramidal_part_of_medulla_oblongata_R",
+      "label": "pyramidal part of medulla oblongata",
+      "side": "right",
+      "group": "brainstem",
+      "ontologyId": "-",
+      "triangles": 116
+    },
+    {
+      "id": "Allen_tegmentum_of_medulla_oblongata_R",
+      "label": "tegmentum of medulla oblongata",
+      "side": "right",
+      "group": "brainstem",
+      "ontologyId": "-",
+      "triangles": 632
+    },
+    {
+      "id": "Allen_inferior_olive_R",
+      "label": "inferior olive",
+      "side": "right",
+      "group": "brainstem",
+      "ontologyId": "-",
+      "triangles": 124
+    },
+    {
+      "id": "Allen_inferior_cerebellar_peduncle_R",
+      "label": "inferior cerebellar peduncle",
+      "side": "right",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 112
+    },
+    {
+      "id": "Allen_middle_cerebellar_peduncle_R",
+      "label": "middle cerebellar peduncle",
+      "side": "right",
+      "group": "cerebellum",
+      "ontologyId": "-",
+      "triangles": 332
+    },
+    {
+      "id": "Allen_fourth_ventricle_R",
+      "label": "fourth ventricle",
+      "side": "right",
+      "group": "ventricles",
+      "ontologyId": "UBERON:0002422",
+      "triangles": 426
+    },
+    {
+      "id": "Allen_central_canal_of_medulla_oblongata_R",
+      "label": "central canal of medulla oblongata",
+      "side": "right",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 12
+    },
+    {
+      "id": "Allen_midline_nuclear_complex_R",
+      "label": "midline nuclear complex",
+      "side": "right",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 248
+    },
+    {
+      "id": "Allen_lateral_olfactory_gyrus_R",
+      "label": "lateral olfactory gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 130
+    },
+    {
+      "id": "Allen_parietal_operculum_R",
+      "label": "parietal operculum",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "UBERON:0002911",
+      "triangles": 1234
+    },
+    {
+      "id": "Allen_optic_radiation_R",
+      "label": "optic radiation",
+      "side": "right",
+      "group": "whiteMatter",
+      "ontologyId": "UBERON:0022264",
+      "triangles": 84
+    },
+    {
+      "id": "Allen_posteroventral_putamen_R",
+      "label": "posteroventral putamen",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 2100
+    },
+    {
+      "id": "Allen_atrium_of_lateral_ventricle_R",
+      "label": "atrium of lateral ventricle",
+      "side": "right",
+      "group": "ventricles",
+      "ontologyId": "-",
+      "triangles": 622
+    },
+    {
+      "id": "Allen_paracingulate_gyrus_R",
+      "label": "paracingulate gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 824
+    },
+    {
+      "id": "Allen_rostral_gyrus_R",
+      "label": "rostral gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 1160
+    },
+    {
+      "id": "Allen_frontomarginal_gyrus_R",
+      "label": "frontomarginal gyrus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 1084
+    },
+    {
+      "id": "Allen_frontal_pole_R",
+      "label": "frontal pole",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 2116
+    },
+    {
+      "id": "Allen_perirhinal_gyrus_rostral_part_of_FuGt_R",
+      "label": "perirhinal gyrus rostral part of FuGt",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 90
+    },
+    {
+      "id": "Allen_hypothalamus_L",
+      "label": "hypothalamus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0001898",
+      "triangles": 150
+    },
+    {
+      "id": "Allen_hypothalamus_R",
+      "label": "hypothalamus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0001898",
+      "triangles": 150
+    },
+    {
+      "id": "Allen_subthalamic_nucleus_R",
+      "label": "subthalamic nucleus",
+      "side": "right",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 204
+    },
+    {
+      "id": "Allen_mammillary_region_of_HTH_R",
+      "label": "mammillary region of HTH",
+      "side": "right",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 462
+    },
+    {
+      "id": "Allen_midbrain_tegmentum_R",
+      "label": "midbrain tegmentum",
+      "side": "right",
+      "group": "brainstem",
+      "ontologyId": "-",
+      "triangles": 724
+    },
+    {
+      "id": "Allen_tuberal_region_of_HTH_R",
+      "label": "tuberal region of HTH",
+      "side": "right",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 642
+    },
+    {
+      "id": "Allen_preoptic_region_of_HTH_R",
+      "label": "preoptic region of HTH",
+      "side": "right",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 222
+    },
+    {
+      "id": "Allen_midbrain_tegmentum_L",
+      "label": "midbrain tegmentum",
+      "side": "left",
+      "group": "brainstem",
+      "ontologyId": "-",
+      "triangles": 724
+    },
+    {
+      "id": "Allen_red_nucleus_L",
+      "label": "red nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "UBERON:0001947",
+      "triangles": 100
+    },
+    {
+      "id": "Allen_inferior_colliculus_L",
+      "label": "inferior colliculus",
+      "side": "left",
+      "group": "brainstem",
+      "ontologyId": "UBERON:0001946",
+      "triangles": 168
+    },
+    {
+      "id": "Allen_mammillary_region_of_HTH_L",
+      "label": "mammillary region of HTH",
+      "side": "left",
+      "group": "other",
+      "ontologyId": "-",
+      "triangles": 462
+    },
+    {
+      "id": "Allen_subthalamic_nucleus_L",
+      "label": "subthalamic nucleus",
+      "side": "left",
+      "group": "deepNuclei",
+      "ontologyId": "-",
+      "triangles": 204
+    },
+    {
+      "id": "Allen_head_of_hippocampus_R",
+      "label": "head of hippocampus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 516
+    },
+    {
+      "id": "Allen_body_of_hippocampus_R",
+      "label": "body of hippocampus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 430
+    },
+    {
+      "id": "Allen_tail_of_hippocampus_R",
+      "label": "tail of hippocampus",
+      "side": "right",
+      "group": "cortex",
+      "ontologyId": "-",
+      "triangles": 524
+    },
+    {
+      "id": "VH_M_optic_chiasm",
+      "label": "optic chiasma",
+      "side": "midline",
+      "group": "other",
+      "ontologyId": "UBERON:0000959",
+      "triangles": 3706
+    }
+  ]
+}

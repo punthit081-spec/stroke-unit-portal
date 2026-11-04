@@ -1,0 +1,40 @@
+name: Specialist Atlas V2 (isolated QA)
+
+on:
+  push:
+    branches:
+      - feature/specialist-stroke-atlas-v2
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  atlas-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify pinned atlas geometry and attribution
+        run: python stroke-learning/scripts/build-specialist-manifest.py --check
+      - name: Install and build portal + learning static export
+        run: npm ci
+      - name: Check learning lint
+        run: npm --prefix stroke-learning run lint
+      - name: Run learning tests
+        run: npm --prefix stroke-learning test
+      - name: Run portal authentication/asset route tests
+        run: npm test
+      - name: Verify isolated exported atlas and original lessons
+        run: |
+          test -f stroke-learning/out/atlas/index.html
+          test -f stroke-learning/out/territories/index.html
+          test -f stroke-learning/out/models/specialist-v2/allen-human-brain-v1.4.glb
+          test -f stroke-learning/out/models/brain_anatomy.glb

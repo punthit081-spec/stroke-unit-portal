@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Brain3D } from "@/components/brain/Brain3D";
 import { TerritoryInfoPanel } from "@/components/brain/TerritoryInfoPanel";
 import { TerritorySelector } from "@/components/brain/TerritorySelector";
@@ -35,6 +36,8 @@ export function TerritoriesClient({ strokeTerritories }: TerritoriesClientProps)
           เลือกสมองหรือหลอดเลือด → เลือกโครงสร้าง → อ่านคำอธิบาย · ใช้เพื่อการเรียนรู้ ไม่ใช่การวินิจฉัยผู้ป่วย
         </p>
       </header>
+
+      <Link href="/atlas" className="focus-ring inline-flex min-h-11 items-center rounded-xl border border-cyan-400/30 bg-cyan-300/10 px-4 py-2 text-sm font-semibold text-ui-brand hover:bg-cyan-300/20">Specialist Brain Atlas V2 ? Research Preview (clinical review pending)</Link>
 
       <div className="space-y-5">
         <Brain3D territories={strokeTerritories} selectedId={selectedId} onSelect={setSelectedId} />

@@ -1,0 +1,41 @@
+import { describe, it, expect } from "vitest";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import manifest from "../public/models/specialist-v2/manifest.json";
+
+describe("Specialist Brain Atlas V2 data contract", () => {
+  it("pins third-party source bytes and licence", () => {
+    const model = readFileSync(join(process.cwd(), "public/models/specialist-v2", manifest.asset));
+    expect(createHash("sha256").update(model).digest("hex")).toBe(manifest.sha256);
+    expect(manifest.source.license).toBe("CC BY 4.0");
+    expect(manifest.clinicalReview).toBe("required");
+    expect(manifest.arterialRegistration).toBe("not_available");
+  });
+
+  it("keeps unique, correctly typed and reproducible anatomical IDs", () => {
+    expect(manifest.structureCount).toBeGreaterThan(250);
+    expect(manifest.structures).toHaveLength(manifest.structureCount);
+    expect(new Set(manifest.structures.map((r) => r.id)).size).toBe(manifest.structureCount);
+    expect(manifest.totalTriangles).toBe(
+      manifest.structures.reduce((count, part) => count + part.triangles, 0)
+    );
+    expect(manifest.totalTriangles).toBeGreaterThan(600_000);
+    for (const part of manifest.structures) {
+      expect(part.id.startsWith("Allen_")).toBe(true);
+      expect(part.label.length).toBeGreaterThan(2);
+      expect(["left", "right", "midline"]).toContain(part.side);
+      expect(["cortex", "deepNuclei", "whiteMatter", "brainstem", "cerebellum", "ventricles", "other"]).toContain(part.group);
+      expect(part.triangles).toBeGreaterThan(0);
+    }
+  });
+
+  it("contains bilateral cortex and deep structures", () => {
+    const id = new Set(manifest.structures.map((r) => r.id));
+    for (const name of ["Allen_putamen_L", "Allen_putamen_R", "Allen_thalamus_L", "Allen_thalamus_R"]) {
+      expect(id.has(name)).toBe(true);
+    }
+    expect(manifest.structures.some((r) => r.group === "cortex" && r.side === "left")).toBe(true);
+    expect(manifest.structures.some((r) => r.group === "cortex" && r.side === "right")).toBe(true);
+  });
+});

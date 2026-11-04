@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 const navigationItems = [
   { href: "/", label: "ศูนย์เรียนรู้", english: "Overview", icon: Home },
   { href: "/territories", label: "แผนที่หลอดเลือด", english: "Territories", icon: Brain },
+  { href: "/atlas", label: "Specialist Brain Atlas", english: "3D Anatomy Preview", icon: Brain },
   { href: "/simulator", label: "จำลอง Ischemia", english: "Simulator", icon: Activity },
   { href: "/cases", label: "ฝึกเคส", english: "Cases", icon: ClipboardList },
   { href: "/nihss", label: "NIHSS", english: "Training", icon: ListChecks },
