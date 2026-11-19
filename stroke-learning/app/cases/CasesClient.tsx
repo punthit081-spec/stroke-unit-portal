@@ -8,22 +8,26 @@ import { FeedbackPanel } from "@/components/cards/FeedbackPanel";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import type { StrokeCase } from "@/types/stroke";
 
+const nursingReview: Record<string, { topic: string; label: string }> = {
+  swallow: { topic: "dysphagia", label: "การคัดกรองการกลืน" },
+  discussion: { topic: "escalation", label: "การแจ้งทีม Stroke" },
+  priority: { topic: "fall-prevention", label: "การป้องกันการพลัดตกหกล้ม" },
+  warning: { topic: "escalation", label: "สัญญาณเตือนที่ต้องแจ้งทีม" }
+};
+
 interface CasesClientProps {
   strokeCases: StrokeCase[];
 }
 
 export function CasesClient({ strokeCases }: CasesClientProps) {
   const [selectedCaseId, setSelectedCaseId] = useState(strokeCases[0]?.id ?? "");
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answersByCase, setAnswersByCase] = useState<Record<string, Record<string, string>>>({});
   const selectedCase = useMemo(
     () => strokeCases.find((strokeCase) => strokeCase.id === selectedCaseId) ?? strokeCases[0],
     [selectedCaseId, strokeCases]
   );
 
-  const handleSelectCase = (caseId: string) => {
-    setSelectedCaseId(caseId);
-    setAnswers({});
-  };
+
 
   if (!selectedCase) {
     return (
@@ -35,6 +39,10 @@ export function CasesClient({ strokeCases }: CasesClientProps) {
       </GlassPanel>
     );
   }
+
+  const answers = answersByCase[selectedCase.id] ?? {};
+  const answeredCount = selectedCase.questions.filter((q) => answers[q.id] !== undefined).length;
+  const complete = answeredCount > 0 && answeredCount === selectedCase.questions.length;
 
   return (
     <div className="space-y-6">
@@ -64,7 +72,7 @@ export function CasesClient({ strokeCases }: CasesClientProps) {
                 key={strokeCase.id}
                 strokeCase={strokeCase}
                 selected={strokeCase.id === selectedCaseId}
-                onSelect={() => handleSelectCase(strokeCase.id)}
+                onSelect={() => setSelectedCaseId(strokeCase.id)}
               />
             ))}
           </div>
@@ -78,7 +86,7 @@ export function CasesClient({ strokeCases }: CasesClientProps) {
               </div>
               <div>
                 <h2 className="text-2xl font-semibold text-ui-heading">{selectedCase.title}</h2>
-                <p className="text-sm text-ui-subtle">{selectedCase.syndrome}</p>
+                {complete && <p className="text-sm text-ui-subtle">{selectedCase.syndrome}</p>}
               </div>
             </div>
 
@@ -127,17 +135,28 @@ export function CasesClient({ strokeCases }: CasesClientProps) {
           </GlassPanel>
 
           <div className="space-y-4">
-            {selectedCase.questions.map((question) => (
+            <p role="status" className="text-sm text-ui-subtle">ตอบแล้ว {answeredCount} จาก {selectedCase.questions.length} ข้อ · ตอบครบเพื่อดูสรุปเคส</p>
+            {selectedCase.questions.map((question) => {
+              const topic = nursingReview[question.id];
+              const review = question.id === "territory"
+                ? { href: `/territories/?region=${encodeURIComponent(selectedCase.likelyTerritory)}#territory-notes`, label: "เขตหลอดเลือดและอาการ" }
+                : topic && { href: `/nursing/#topic-${topic.topic}`, label: topic.label };
+              return (
               <CaseQuestion
-                key={question.id}
+                key={selectedCase.id + question.id}
+                review={review}
                 question={question}
                 selectedAnswer={answers[question.id]}
-                onAnswer={(answer) => setAnswers((current) => ({ ...current, [question.id]: answer }))}
+                onAnswer={(answer) => setAnswersByCase((current) => ({
+                  ...current,
+                  [selectedCase.id]: { ...current[selectedCase.id], [question.id]: answer }
+                }))}
               />
-            ))}
+            );
+            })}
           </div>
 
-          <FeedbackPanel strokeCase={selectedCase} />
+          {complete && <FeedbackPanel strokeCase={selectedCase} />}
         </div>
       </div>
     </div>

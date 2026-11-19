@@ -7,7 +7,7 @@ interface NursingTopicCardProps {
 
 export function NursingTopicCard({ topic }: NursingTopicCardProps) {
   return (
-    <article className="rounded-2xl border border-ui-border bg-ui-muted p-5 transition duration-200 hover:border-ui-brand/25 hover:bg-ui-muted">
+    <article id={`topic-${topic.id}`} className="scroll-mt-28 rounded-2xl border border-ui-border bg-ui-muted p-5 transition duration-200 hover:border-ui-brand/25 hover:bg-ui-muted">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ui-brand">{topic.titleEnglish}</p>

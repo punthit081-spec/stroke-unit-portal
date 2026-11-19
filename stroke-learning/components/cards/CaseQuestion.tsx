@@ -1,16 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { CheckCircle2, XCircle } from "lucide-react";
 import type { CaseQuestion as CaseQuestionType } from "@/types/stroke";
 import { cn } from "@/lib/utils";
 
 interface CaseQuestionProps {
   question: CaseQuestionType;
+  review?: { href: string; label: string };
   selectedAnswer?: string;
   onAnswer: (answer: string) => void;
 }
 
-export function CaseQuestion({ question, selectedAnswer, onAnswer }: CaseQuestionProps) {
+export function CaseQuestion({ question, selectedAnswer, onAnswer, review }: CaseQuestionProps) {
   return (
     <section className="rounded-2xl border border-ui-border bg-ui-muted p-4">
       <h3 className="font-semibold text-ui-heading">{question.prompt}</h3>
@@ -57,6 +59,12 @@ export function CaseQuestion({ question, selectedAnswer, onAnswer }: CaseQuestio
           </p>
           <p className="mt-1">Correct answer: {question.correctAnswer}</p>
           <p className="mt-2">{question.feedback}</p>
+          {selectedAnswer !== question.correctAnswer && review && (
+            <Link href={review.href} target="_blank" rel="noopener noreferrer"
+              className="focus-ring mt-3 inline-block rounded font-semibold text-ui-brand underline">
+              ทบทวน{review.label} (เปิดแท็บใหม่)
+            </Link>
+          )}
         </div>
       )}
     </section>

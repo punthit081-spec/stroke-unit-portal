@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Brain3D } from "@/components/brain/Brain3D";
 import { TerritoryInfoPanel } from "@/components/brain/TerritoryInfoPanel";
 import { TerritorySelector } from "@/components/brain/TerritorySelector";
@@ -11,8 +12,13 @@ interface TerritoriesClientProps {
   strokeTerritories: StrokeTerritory[];
 }
 
-export function TerritoriesClient({ strokeTerritories }: TerritoriesClientProps) {
-  const [selectedId, setSelectedId] = useState<TerritoryId>(strokeTerritories[0]?.id ?? "left-mca");
+export function TerritoriesClient(props: TerritoriesClientProps) {
+  return <Suspense fallback={<p role="status">กำลังเปิดแผนที่หลอดเลือด…</p>}><TerritoryExplorer {...props} /></Suspense>;
+}
+
+function TerritoryExplorer({ strokeTerritories }: TerritoriesClientProps) {
+  const region = useSearchParams().get("region");
+  const [selectedId, setSelectedId] = useState<TerritoryId>(strokeTerritories.find((item) => item.id === region)?.id ?? strokeTerritories[0]?.id ?? "left-mca");
   const selected = strokeTerritories.find((territory) => territory.id === selectedId) ?? strokeTerritories[0];
 
   if (!selected) {
@@ -48,7 +54,7 @@ export function TerritoriesClient({ strokeTerritories }: TerritoriesClientProps)
         </GlassPanel>
       </div>
 
-      <TerritoryInfoPanel territory={selected} />
+      <section id="territory-notes" className="scroll-mt-28"><TerritoryInfoPanel territory={selected} /></section>
     </div>
   );
 }
