@@ -1,12 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ReperfusionMode, StrokeTerritory } from "@/types/stroke";
+import type { ReperfusionMode } from "@/types/stroke";
 import { formatTeachingIndex } from "@/lib/utils";
 import { computeIschemiaSimulation } from "@/lib/ischemiaModel";
 
 interface IschemiaTimelineProps {
-  territory: StrokeTerritory;
   timeMinutes: number;
   reperfusionMode: ReperfusionMode;
 }
@@ -29,23 +28,20 @@ const IschemicBrainViewer = dynamic(
   }
 );
 
-export function IschemiaTimeline({ territory, timeMinutes, reperfusionMode }: IschemiaTimelineProps) {
+export function IschemiaTimeline({ timeMinutes, reperfusionMode }: IschemiaTimelineProps) {
   const state = computeIschemiaSimulation(timeMinutes, reperfusionMode);
 
   return (
     <section className="glass-panel min-w-0 overflow-hidden rounded-2xl p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-ui-heading">ภาพ CT สมองและชั้นภาพจำลอง</h2>
-          <p className="mt-2 text-sm leading-6 text-ui-text">บริเวณที่เลือกศึกษา: {territory.titleThai} · ภาพพื้นหลังมาจากการตรวจ CT สมองแบบไม่ฉีดสารทึบรังสีครั้งเดียวกันทั้งสามระนาบ แผนที่สีเป็นภาพสาธิตตำแหน่งโดยประมาณ ไม่ใช่ขอบเขตรอยโรคที่วัดจากภาพ CT</p>
+          <h2 className="text-xl font-semibold text-ui-heading">ภาพ CT สมองสำหรับศึกษากายวิภาค</h2>
+          <p className="mt-2 text-sm leading-6 text-ui-text">ภาพทั้งสามระนาบมาจากการตรวจ CT สมองแบบไม่ฉีดสารทึบรังสีครั้งเดียวกัน การเลือกเขตหลอดเลือดจะเปลี่ยนคำอธิบายอาการด้านล่าง</p>
         </div>
       </div>
 
       <div className="mt-7 grid min-w-0 gap-6">
-        <IschemicBrainViewer
-          territory={territory}
-          state={state}
-        />
+        <IschemicBrainViewer />
 
         <div className="grid gap-3 sm:grid-cols-2">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 sm:col-span-2">

@@ -6,28 +6,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  EyeOff,
   Layers3,
   Maximize2,
   Minus,
   Plus,
   X
 } from "lucide-react";
-import type {
-  StrokeTerritory,
-  TerritoryId
-} from "@/types/stroke";
-import type { IschemiaSimulationState } from "@/lib/ischemiaModel";
 import { cn } from "@/lib/utils";
 
-interface IschemicBrainViewerProps {
-  territory: StrokeTerritory;
-  state: IschemiaSimulationState;
-}
 
 type Plane = "axial" | "coronal" | "sagittal";
 type WindowPreset = "brain" | "narrow" | "bone";
-type LesionMode = "learning" | "off";
 
 const SERIES: Record<
   Plane,
@@ -87,104 +76,6 @@ function imagePath(plane: Plane, windowPreset: WindowPreset, zeroBasedIndex: num
   return assetPath(`/ct-learning/${plane}/${windowPreset}/${filename}.webp`);
 }
 
-function lesionPath(plane: Plane, territoryId: TerritoryId) {
-  if (plane === "coronal") {
-    switch (territoryId) {
-      case "left-mca":
-        return "M560 205 C685 176 821 245 851 390 C877 525 823 690 672 785 C629 758 595 695 581 622 C613 543 615 448 574 368 C548 316 541 254 560 205 Z";
-      case "right-mca":
-        return "M440 205 C315 176 179 245 149 390 C123 525 177 690 328 785 C371 758 405 695 419 622 C387 543 385 448 426 368 C452 316 459 254 440 205 Z";
-      case "aca":
-        return "M410 145 C458 113 542 113 590 145 C570 270 579 410 548 554 C534 616 466 616 452 554 C421 410 430 270 410 145 Z";
-      case "pca":
-        return "M260 565 C343 514 425 543 500 612 C575 543 657 514 740 565 C729 687 647 786 500 813 C353 786 271 687 260 565 Z";
-      case "vertebrobasilar":
-      case "brainstem":
-        return "M414 522 C458 488 542 488 586 522 C612 623 584 744 500 804 C416 744 388 623 414 522 Z";
-      case "cerebellum":
-        return "M234 603 C319 548 416 586 470 685 C417 800 299 829 210 748 C187 697 196 647 234 603 Z M766 603 C681 548 584 586 530 685 C583 800 701 829 790 748 C813 697 804 647 766 603 Z";
-      case "internal-capsule":
-        return "M386 355 C421 328 460 352 468 421 L454 603 C426 630 391 596 394 533 Z M614 355 C579 328 540 352 532 421 L546 603 C574 630 609 596 606 533 Z";
-      case "basal-ganglia":
-        return "M315 349 C365 300 444 330 469 417 C454 505 381 547 319 493 C289 452 291 394 315 349 Z M685 349 C635 300 556 330 531 417 C546 505 619 547 681 493 C711 452 709 394 685 349 Z";
-      default:
-        return "";
-    }
-  }
-
-  if (plane === "sagittal") {
-    switch (territoryId) {
-      case "left-mca":
-      case "right-mca":
-        return "M265 258 C360 174 553 159 713 236 C816 286 838 409 785 520 C741 611 647 665 535 688 C456 650 398 591 359 516 C310 422 273 343 265 258 Z";
-      case "aca":
-        return "M283 221 C397 151 578 151 696 211 C642 247 587 302 557 375 C525 449 458 477 371 446 C318 397 286 315 283 221 Z";
-      case "pca":
-        return "M568 351 C662 293 780 330 823 431 C845 530 786 635 665 681 C594 648 555 575 547 492 C541 432 548 385 568 351 Z";
-      case "vertebrobasilar":
-      case "brainstem":
-        return "M466 468 C518 429 594 450 622 520 C634 615 586 716 516 769 C463 724 440 634 449 548 C451 513 456 486 466 468 Z";
-      case "cerebellum":
-        return "M612 530 C703 476 818 521 850 621 C849 726 770 803 653 797 C589 739 571 632 612 530 Z";
-      case "internal-capsule":
-        return "M414 365 C463 331 514 356 530 421 L513 604 C477 632 433 590 426 527 Z";
-      case "basal-ganglia":
-        return "M367 335 C426 290 515 316 550 399 C546 490 474 543 400 508 C353 470 340 389 367 335 Z";
-      default:
-        return "";
-    }
-  }
-
-  switch (territoryId) {
-    case "left-mca":
-      return "M555 230 C690 190 835 275 846 442 C855 590 760 727 595 752 C650 642 637 538 584 451 C548 391 529 305 555 230 Z";
-    case "right-mca":
-      return "M445 230 C310 190 165 275 154 442 C145 590 240 727 405 752 C350 642 363 538 416 451 C452 391 471 305 445 230 Z";
-    case "aca":
-      return "M405 173 C456 142 544 142 595 173 C561 288 554 405 500 489 C446 405 439 288 405 173 Z";
-    case "pca":
-      return "M283 603 C348 548 424 548 500 614 C576 548 652 548 717 603 C692 733 606 806 500 801 C394 806 308 733 283 603 Z";
-    case "vertebrobasilar":
-      return "M355 604 C408 548 592 548 645 604 C620 747 567 821 500 825 C433 821 380 747 355 604 Z";
-    case "brainstem":
-      return "M427 542 C468 513 532 513 573 542 C594 626 564 729 500 766 C436 729 406 626 427 542 Z";
-    case "cerebellum":
-      return "M245 626 C327 561 413 611 463 689 C410 791 299 816 218 749 C195 706 205 661 245 626 Z M755 626 C673 561 587 611 537 689 C590 791 701 816 782 749 C805 706 795 661 755 626 Z";
-    case "internal-capsule":
-      return "M398 393 C430 360 463 376 474 425 L455 589 C429 620 394 586 400 534 Z M602 393 C570 360 537 376 526 425 L545 589 C571 620 606 586 600 534 Z";
-    case "basal-ganglia":
-      return "M326 381 C373 326 445 350 467 426 C455 505 388 539 329 493 C302 456 305 416 326 381 Z M674 381 C627 326 555 350 533 426 C545 505 612 539 671 493 C698 456 695 416 674 381 Z";
-    default:
-      return "";
-  }
-}
-
-function lesionVisibility(plane: Plane, territoryId: TerritoryId, sliceIndex: number, sliceCount: number) {
-  const position = sliceIndex / Math.max(sliceCount - 1, 1);
-  const rangesByPlane: Record<Plane, Partial<Record<TerritoryId, [number, number]>>> = {
-    axial: {
-      "left-mca": [0.28, 0.88], "right-mca": [0.28, 0.88], aca: [0.5, 0.96],
-      pca: [0.25, 0.72], vertebrobasilar: [0.05, 0.43], brainstem: [0.05, 0.35],
-      cerebellum: [0.02, 0.32], "internal-capsule": [0.35, 0.68], "basal-ganglia": [0.33, 0.65]
-    },
-    coronal: {
-      "left-mca": [0.16, 0.86], "right-mca": [0.16, 0.86], aca: [0.22, 0.82],
-      pca: [0.38, 0.92], vertebrobasilar: [0.3, 0.74], brainstem: [0.31, 0.7],
-      cerebellum: [0.35, 0.9], "internal-capsule": [0.25, 0.76], "basal-ganglia": [0.24, 0.78]
-    },
-    sagittal: {
-      "left-mca": [0.38, 0.98], "right-mca": [0.02, 0.62], aca: [0.25, 0.75],
-      pca: [0.24, 0.78], vertebrobasilar: [0.33, 0.69], brainstem: [0.36, 0.66],
-      cerebellum: [0.2, 0.8], "internal-capsule": [0.34, 0.68], "basal-ganglia": [0.29, 0.72]
-    }
-  };
-  const ranges = rangesByPlane[plane];
-  const [start, end] = ranges[territoryId] ?? [0, 1];
-  if (position < start || position > end) return 0;
-  const normalized = (position - start) / Math.max(end - start, 0.001);
-  return Math.max(0.12, Math.sin(Math.PI * normalized));
-}
-
 function OrientationMarkers({ plane }: { plane: Plane }) {
   if (plane === "sagittal") {
     return (
@@ -215,9 +106,6 @@ interface ScanImageProps {
   plane: Plane;
   windowPreset: WindowPreset;
   sliceIndex: number;
-  territoryId: TerritoryId;
-  state: IschemiaSimulationState;
-  lesionMode: LesionMode;
   className?: string;
 }
 
@@ -225,21 +113,9 @@ function ScanImage({
   plane,
   windowPreset,
   sliceIndex,
-  territoryId,
-  state,
-  lesionMode,
   className
 }: ScanImageProps) {
   const config = SERIES[plane];
-  const visibility = lesionVisibility(plane, territoryId, sliceIndex, config.count);
-  const path = lesionPath(plane, territoryId);
-  const coreScale = 0.16 + Math.sqrt(state.core / 100) * 0.72;
-  const atRiskScale = Math.max(
-    coreScale + 0.07,
-    0.3 + Math.sqrt(Math.min(100, state.core + state.penumbra) / 100) * 0.58
-  );
-  const recoveryScale = Math.min(0.96, atRiskScale + 0.06);
-
   return (
     <div className={cn("relative overflow-hidden bg-black", className)}>
       {/* Static CT frames are exported at the teaching series resolution. */}
@@ -252,67 +128,6 @@ function ScanImage({
         className="block size-full select-none object-contain"
       />
 
-      {lesionMode === "learning" && path && visibility > 0 && (
-        <svg
-          viewBox="0 0 1000 1000"
-          preserveAspectRatio="xMidYMid meet"
-          className="pointer-events-none absolute inset-0 size-full"
-          aria-hidden="true"
-        >
-          <path
-            d={path}
-            fill={`rgba(34,211,238,${(state.hypoperfusion / 100) * 0.12 * visibility})`}
-            stroke="rgba(103,232,249,0.82)"
-            strokeWidth="5"
-            strokeDasharray="13 10"
-            vectorEffect="non-scaling-stroke"
-            style={{ transition: "fill 300ms ease" }}
-          />
-          {state.recovery > 0.5 && (
-            <g
-              style={{
-                transform: `scale(${recoveryScale})`,
-                transformOrigin: "500px 500px",
-                transition: "transform 300ms ease"
-              }}
-            >
-              <path
-                d={path}
-                fill={`rgba(52,211,153,${(state.recovery / 100) * 0.13 * visibility})`}
-                stroke="rgba(110,231,183,0.72)"
-                strokeWidth="4"
-                vectorEffect="non-scaling-stroke"
-              />
-            </g>
-          )}
-          <g
-            style={{
-              transform: `scale(${atRiskScale})`,
-              transformOrigin: "500px 500px",
-              transition: "transform 300ms ease"
-            }}
-          >
-            <path
-              d={path}
-              fill={`rgba(251,191,36,${(state.penumbra / 100) * 0.2 * visibility})`}
-              style={{ transition: "fill 300ms ease" }}
-            />
-          </g>
-          <g
-            style={{
-              transform: `scale(${coreScale})`,
-              transformOrigin: "500px 500px",
-              transition: "transform 300ms ease"
-            }}
-          >
-            <path
-              d={path}
-              fill={`rgba(244,63,94,${(0.04 + (state.core / 100) * 0.24) * visibility})`}
-              style={{ transition: "fill 300ms ease" }}
-            />
-          </g>
-        </svg>
-      )}
 
       <div className="pointer-events-none absolute inset-0 font-mono text-xs font-semibold text-white/75 [text-shadow:0_1px_3px_#000]">
         <OrientationMarkers plane={plane} />
@@ -321,10 +136,7 @@ function ScanImage({
   );
 }
 
-export function IschemicBrainViewer({
-  territory,
-  state
-}: IschemicBrainViewerProps) {
+export function IschemicBrainViewer() {
   const [plane, setPlane] = useState<Plane>("axial");
   const [windowPreset, setWindowPreset] = useState<WindowPreset>("brain");
   const [sliceByPlane, setSliceByPlane] = useState<Record<Plane, number>>({
@@ -332,9 +144,7 @@ export function IschemicBrainViewer({
     coronal: Math.floor(SERIES.coronal.count / 2),
     sagittal: Math.floor(SERIES.sagittal.count / 2)
   });
-  const [lesionMode, setLesionMode] = useState<LesionMode>("off");
-  const viewLabel = lesionMode === "off" ? "ภาพ CT อ้างอิง · ไม่มีภาพซ้อน" :
-    "ภาพ CT พร้อมแผนที่สีจำลอง";
+  const viewLabel = "ภาพ CT อ้างอิง";
   const [isExpanded, setIsExpanded] = useState(false);
   const [zoom, setZoom] = useState(1);
   const filmstripRef = useRef<HTMLDivElement>(null);
@@ -413,9 +223,6 @@ export function IschemicBrainViewer({
       plane={plane}
       windowPreset={windowPreset}
       sliceIndex={selectedSlice}
-      territoryId={territory.id}
-      state={state}
-      lesionMode={lesionMode}
       className="aspect-square size-full"
     />
   );
@@ -433,28 +240,6 @@ export function IschemicBrainViewer({
           <p className="mt-1 text-xs text-slate-400">
             {config.labelThai} · ภาพที่ {selectedSlice + 1}/{config.count} · {config.spacingMm.toFixed(1)} mm
           </p>
-        </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="รูปแบบการแสดงภาพ">
-          {([
-            ["off", "ภาพ CT อ้างอิง", EyeOff],
-            ["learning", "แผนที่สีจำลอง", Layers3]
-          ] as const).map(([mode, label, Icon]) => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() => setLesionMode(mode)}
-              aria-pressed={lesionMode === mode}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-semibold transition",
-                lesionMode === mode
-                  ? "border-med-cyan/40 bg-med-cyan/15 text-med-cyan"
-                  : "border-white/10 bg-white/5 text-slate-400"
-              )}
-            >
-              <Icon className="size-3.5" aria-hidden />
-              {label}
-            </button>
-          ))}
         </div>
       </div>
 
