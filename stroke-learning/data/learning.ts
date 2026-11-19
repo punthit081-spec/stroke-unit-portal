@@ -5,7 +5,7 @@ export const learningModules = [
     objectives: ["สำรวจบริเวณหลอดเลือดในโมเดลสมอง", "ทบทวนอาการและข้อควรระวังของบริเวณที่เลือก"]
   },
   {
-    id: "simulator", href: "/simulator", title: "ทดลองแบบจำลอง Ischemia",
+    id: "simulator", href: "/simulator", title: "แบบจำลองภาวะสมองขาดเลือด",
     description: "เปรียบเทียบภาพจำลองเมื่อเปลี่ยนเวลาและโหมด reperfusion",
     objectives: ["ทดลองปรับเวลาและเปรียบเทียบโหมดจำลอง", "อธิบายข้อจำกัดของแบบจำลองเพื่อการเรียนรู้"]
   },

@@ -31,31 +31,13 @@ const IschemicBrainViewer = dynamic(
 
 export function IschemiaTimeline({ territory, timeMinutes, reperfusionMode }: IschemiaTimelineProps) {
   const state = computeIschemiaSimulation(timeMinutes, reperfusionMode);
-  const phase =
-    timeMinutes < 45
-      ? "การไหลเวียนเลือดเริ่มลดลง"
-      : timeMinutes < 150
-        ? "ช่วงที่ penumbra มีความสำคัญต่อการเรียนรู้"
-        : reperfusionMode === "none"
-          ? "แบบจำลองแสดง infarct core เพิ่มขึ้นตามเวลา"
-          : "บริเวณฟื้นตัวขึ้นกับเวลาที่เกิด reperfusion ในแบบจำลอง";
 
   return (
     <section className="glass-panel min-w-0 overflow-hidden rounded-2xl p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ui-brand">
-            Real CT learning viewer · Simplified ischemia overlay
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold text-ui-heading">{territory.shortLabel} ischemia model</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-ui-text">
-            สำรวจภาพ NCCT จากการตรวจเดียวกันได้ทั้ง Axial, Coronal และ Sagittal พร้อมเปลี่ยน CT window
-            เลื่อนดูภาพต่อเนื่อง และขยายรายละเอียด โหมด CT-like จำลองความหนาแน่นลดลงและการสูญเสีย gray–white differentiation
-            ต่อเนื่องทั้ง 3 ระนาบ ส่วนแผนที่สีใช้ช่วยเชื่อมโยงหลอดเลือดกับอาการ ไม่ใช่รอยโรคที่อ่านจากภาพผู้ป่วยจริง
-          </p>
-        </div>
-        <div className="rounded-xl border border-med-amber/25 bg-med-amber/10 px-4 py-3 text-sm text-amber-800">
-          {phase}
+          <h2 className="text-xl font-semibold text-ui-heading">ภาพ CT สมองและชั้นภาพจำลอง</h2>
+          <p className="mt-2 text-sm leading-6 text-ui-text">บริเวณที่เลือกศึกษา: {territory.titleThai} · ภาพพื้นหลังมาจากการตรวจ CT สมองแบบไม่ฉีดสารทึบรังสีครั้งเดียวกันทั้งสามระนาบ รอยโรคและสีที่เปิดเพิ่มเป็นสิ่งที่โปรแกรมสร้างขึ้น</p>
         </div>
       </div>
 
@@ -69,16 +51,16 @@ export function IschemiaTimeline({ territory, timeMinutes, reperfusionMode }: Is
 
         <div className="grid gap-3 sm:grid-cols-2">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 sm:col-span-2">
-            Relative teaching indices
+            ดัชนีจากแบบจำลอง
           </p>
           <p className="text-[11px] leading-5 text-ui-subtle sm:col-span-2">
-            ค่าทั้งสี่เป็น relative teaching indices อิสระต่อกัน ไม่ใช่สัดส่วนเนื้อเยื่อ และไม่ได้บวกรวมเป็น 100
+            ค่าทั้งสี่เป็น ดัชนีเปรียบเทียบ อิสระต่อกัน ไม่ใช่สัดส่วนเนื้อเยื่อ และไม่ได้บวกรวมเป็น 100
           </p>
           {[
             ["Hypoperfusion", state.hypoperfusion, "บริเวณที่การไหลเวียนเลือดลดลงในแบบจำลอง", "bg-med-cyan"],
             ["Penumbra", state.penumbra, "เนื้อเยื่อที่มีความเสี่ยงแต่ยังอาจช่วยได้ในกรอบการเรียน", "bg-med-amber"],
             ["Infarct core", state.core, "บริเวณบาดเจ็บถาวรตามแบบจำลองอย่างง่าย", "bg-med-artery"],
-            ["Recovery zone", state.recovery, "ภาพแทนเนื้อเยื่อที่ได้รับ reperfusion ไม่ใช่การทำนายผลรักษา", "bg-med-mint"]
+            ["การไหลเวียนเลือดกลับคืน", state.recovery, "แสดงการกลับมาเลี้ยงของเลือดตามสมมติฐานของแบบจำลอง", "bg-med-mint"]
           ].map(([label, value, detail, color]) => (
             <div key={String(label)} className="rounded-xl border border-ui-border bg-ui-muted p-4">
               <div className="flex items-center justify-between gap-3">
@@ -95,7 +77,7 @@ export function IschemiaTimeline({ territory, timeMinutes, reperfusionMode }: Is
             </div>
           ))}
           <p className="text-[11px] leading-5 text-amber-800 sm:col-span-2">
-            Conceptual model — not patient prediction
+            ค่าจากแบบจำลองใช้เพื่อการศึกษา ไม่ใช่ผลการวัดจากภาพ CT
           </p>
         </div>
       </div>

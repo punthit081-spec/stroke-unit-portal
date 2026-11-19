@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, AlertTriangle } from "lucide-react";
+import { Activity } from "lucide-react";
 import { TerritoryInfoPanel } from "@/components/brain/TerritoryInfoPanel";
 import { IschemiaTimeline } from "@/components/simulation/IschemiaTimeline";
 import { SimulationControlPanel } from "@/components/simulation/SimulationControlPanel";
@@ -27,9 +27,9 @@ export function SimulatorClient({ strokeTerritories }: SimulatorClientProps) {
   if (!selected) {
     return (
       <GlassPanel className="p-5">
-        <h1 className="text-2xl font-semibold text-ui-heading">No reviewed simulator content is published yet.</h1>
+        <h1 className="text-2xl font-semibold text-ui-heading">ยังไม่มีเนื้อหาแบบจำลองสำหรับแสดงผล</h1>
         <p className="mt-3 text-sm leading-7 text-ui-text">
-          Publish reviewed territory content before the simulator can render safely.
+          โปรดกลับมาดูบทเรียนนี้อีกครั้ง
         </p>
       </GlassPanel>
     );
@@ -38,26 +38,18 @@ export function SimulatorClient({ strokeTerritories }: SimulatorClientProps) {
   return (
     <div className="space-y-6">
       <GlassPanel className="p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ui-brand">Stroke localization simulator</p>
-            <h1 className="mt-2 text-3xl font-semibold text-ui-heading">จำลอง lesion-to-symptom และ ischemia progression</h1>
-            <p className="mt-3 max-w-4xl text-sm leading-7 text-ui-text">
-              เลือก territory, ปรับเวลา และดู visual metaphor ของ hypoperfusion, penumbra และ infarct core
-              เพื่อฝึก reasoning แบบปลอดภัยทางการศึกษา
-            </p>
-          </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-med-amber/25 bg-med-amber/10 px-3 py-2 text-xs font-semibold text-amber-800">
-            <AlertTriangle className="size-4" aria-hidden />
-            Simplified model
-          </div>
-        </div>
+        <header className="max-w-3xl">
+          <h1 className="text-3xl font-semibold text-ui-heading">แบบจำลองภาวะสมองขาดเลือด</h1>
+          <h2 className="mt-5 text-lg font-semibold text-ui-brand">กรณีสมมติ · พูดลำบากและแขนขาขวาอ่อนแรง</h2>
+          <p className="mt-2 leading-7 text-ui-text">ญาติสังเกตว่าผู้ป่วยพูดได้เพียงคำสั้น ๆ มีมุมปากขวาตก และแขนขวาอ่อนแรงมากกว่าขาขวา ลักษณะนี้อาจสัมพันธ์กับรอยโรคในสมองซีกซ้าย บริเวณที่หลอดเลือดสมองส่วนกลาง (MCA) เลี้ยง</p>
+          <p className="mt-3 text-sm leading-6 text-ui-subtle">ภาพ CT ด้านล่างเป็นภาพอ้างอิงสำหรับศึกษากายวิภาค กรณีนี้เป็นเรื่องสมมติ เมื่อต้องการศึกษาภาวะขาดเลือด ให้เปิดรอยโรคจำลองเพื่อเปรียบเทียบกับภาพอ้างอิง</p>
+        </header>
       </GlassPanel>
 
       <div className="grid items-start gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
         <SimulationControlPanel
           territories={strokeTerritories}
-          selectedTerritoryId={selectedTerritoryId}
+          selectedTerritoryId={selected.id}
           timeMinutes={timeMinutes}
           reperfusionMode={reperfusionMode}
           onTerritoryChange={setTerritory}
@@ -71,7 +63,7 @@ export function SimulatorClient({ strokeTerritories }: SimulatorClientProps) {
       <GlassPanel className="p-5">
         <div className="flex items-center gap-2 text-ui-brand">
           <Activity className="size-5" aria-hidden />
-          <h2 className="text-xl font-semibold text-ui-heading">Symptom mapping focus</h2>
+          <h2 className="text-xl font-semibold text-ui-heading">อาการที่อาจพบในบริเวณที่เลือก</h2>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {selected.commonFindings.map((finding) => (

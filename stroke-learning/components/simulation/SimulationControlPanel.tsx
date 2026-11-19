@@ -2,7 +2,7 @@
 
 import { Clock3, RotateCcw } from "lucide-react";
 import type { StrokeTerritory, TerritoryId, ReperfusionMode } from "@/types/stroke";
-import { clampSimulationMinutes, SIMULATION_MAX_MINUTES } from "@/lib/ischemiaModel";
+import { SIMULATION_MAX_MINUTES } from "@/lib/ischemiaModel";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { cn } from "@/lib/utils";
 
@@ -18,25 +18,10 @@ interface SimulationControlPanelProps {
 }
 
 const modes: { value: ReperfusionMode; label: string; detail: string }[] = [
-  { value: "none", label: "No reperfusion", detail: "core ขยายต่อเนื่อง" },
-  { value: "early", label: "Early reperfusion", detail: "เริ่มจำลองที่ 45 นาที" },
-  { value: "delayed", label: "Delayed reperfusion", detail: "เริ่มจำลองที่ 180 นาที" }
+  { value: "none", label: "ไม่มีเลือดกลับมาเลี้ยง", detail: "ตลอดช่วงเวลาที่จำลอง" },
+  { value: "early", label: "เริ่มที่ 45 นาที", detail: "สถานการณ์สมมติที่เลือดกลับมาเลี้ยงเร็วกว่า" },
+  { value: "delayed", label: "เริ่มที่ 180 นาที", detail: "สถานการณ์สมมติที่เลือดกลับมาเลี้ยงช้ากว่า" }
 ];
-
-const quickTimes = [
-  { value: 0, label: "0 min" },
-  { value: 30, label: "30 min" },
-  { value: 60, label: "1 h" },
-  { value: 180, label: "3 h" },
-  { value: SIMULATION_MAX_MINUTES, label: "6 h" }
-];
-
-function timePhase(timeMinutes: number) {
-  if (timeMinutes === 0) return "เริ่มเกิดการอุดตัน";
-  if (timeMinutes < 60) return "Hyperacute phase";
-  if (timeMinutes < 180) return "Early acute phase";
-  return "Acute progression";
-}
 
 function formatTime(timeMinutes: number) {
   if (timeMinutes < 60) return `${timeMinutes} นาที`;
@@ -59,22 +44,22 @@ export function SimulationControlPanel({
     <GlassPanel className="p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ui-brand">Simulation controls</p>
-          <h2 className="mt-1 text-xl font-semibold text-ui-heading">Ischemia progression</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ui-brand">การสำรวจแบบจำลอง</p>
+          <h2 className="mt-1 text-xl font-semibold text-ui-heading">ตั้งค่าสถานการณ์</h2>
         </div>
         <button
           type="button"
           onClick={onReset}
           className="focus-ring grid size-10 place-items-center rounded-xl border border-ui-border bg-ui-muted text-ui-text transition hover:border-ui-brand/30 hover:text-ui-heading"
-          aria-label="Reset simulation"
-          title="Reset"
+          aria-label="คืนค่าเริ่มต้น"
+          title="คืนค่าเริ่มต้น"
         >
           <RotateCcw className="size-5" aria-hidden />
         </button>
       </div>
 
       <label className="mt-5 block text-sm font-semibold text-ui-text" htmlFor="territory-select">
-        Territory
+        บริเวณสมองหรือเขตหลอดเลือด
       </label>
       <select
         id="territory-select"
@@ -92,7 +77,7 @@ export function SimulationControlPanel({
       <div className="mt-5">
         <div className="flex items-center justify-between gap-3 text-sm">
           <label className="font-semibold text-ui-text" htmlFor="time-slider">
-            Time after onset
+            เวลาที่ผ่านไปในแบบจำลอง
           </label>
           <span className="rounded-full border border-ui-brand/25 bg-ui-brand/10 px-3 py-1 text-xs font-semibold text-ui-brand">
             {formatTime(timeMinutes)}
@@ -102,9 +87,9 @@ export function SimulationControlPanel({
         <div className="mt-3 flex items-center gap-2 rounded-xl border border-ui-border bg-ui-muted px-3 py-2.5">
           <Clock3 className="size-4 shrink-0 text-ui-brand" aria-hidden />
           <div>
-            <p className="text-xs font-semibold text-ui-heading">{timePhase(timeMinutes)}</p>
+            <p className="text-xs font-semibold text-ui-heading">เวลาสมมติสำหรับเปรียบเทียบ</p>
             <p className="mt-0.5 text-[11px] leading-4 text-ui-subtle">
-              เลื่อนเวลาเพื่อดู core ขยาย, penumbra ลดลง และผลของ reperfusion
+              ปรับเวลาเพื่อดูการเปลี่ยนแปลงของรอยโรคจำลอง ภาพ CT อ้างอิงยังคงเดิม
             </p>
           </div>
         </div>
@@ -121,54 +106,14 @@ export function SimulationControlPanel({
         />
         <div className="mt-2 flex justify-between text-xs text-slate-500">
           <span>0</span>
-          <span>3h</span>
-          <span>6h</span>
+          <span>3 ชม.</span>
+          <span>6 ชม.</span>
         </div>
 
-        <div className="mt-3 grid grid-cols-5 gap-1.5" aria-label="เลือกเวลาอย่างรวดเร็ว">
-          {quickTimes.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              onClick={() => onTimeChange(item.value)}
-              aria-pressed={timeMinutes === item.value}
-              className={cn(
-                "rounded-lg border px-1 py-2 text-[11px] font-semibold transition",
-                timeMinutes === item.value
-                  ? "border-ui-brand/45 bg-ui-brand/15 text-ui-brand"
-                  : "border-ui-border bg-ui-muted text-ui-subtle hover:border-ui-border"
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-ui-subtle" htmlFor="time-input">
-          ระบุนาทีโดยตรง
-        </label>
-        <div className="mt-2 flex items-center gap-2">
-          <input
-            id="time-input"
-            type="number"
-            min={0}
-            max={SIMULATION_MAX_MINUTES}
-            step={5}
-            value={timeMinutes}
-            onChange={(event) => {
-              const nextValue = clampSimulationMinutes(Number(event.target.value));
-              onTimeChange(Number.isNaN(nextValue) ? 0 : nextValue);
-            }}
-            className="focus-ring w-full rounded-xl border border-ui-border bg-ui-surface px-4 py-3 text-sm text-ui-heading"
-          />
-          <span className="shrink-0 rounded-xl border border-ui-border bg-ui-muted px-3 py-3 text-sm text-ui-text">
-            min
-          </span>
-        </div>
       </div>
 
       <div className="mt-5">
-        <p className="text-sm font-semibold text-ui-text">Reperfusion scenario</p>
+        <p className="text-sm font-semibold text-ui-text">การไหลเวียนเลือดกลับคืนในแบบจำลอง</p>
         <div className="mt-3 grid gap-2">
           {modes.map((mode) => {
             const selected = mode.value === reperfusionMode;

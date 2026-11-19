@@ -20,7 +20,7 @@ import type {
   TerritoryId
 } from "@/types/stroke";
 import type { IschemiaSimulationState } from "@/lib/ischemiaModel";
-import { cn, formatTeachingIndex } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface IschemicBrainViewerProps {
   territory: StrokeTerritory;
@@ -449,7 +449,9 @@ export function IschemicBrainViewer({
     coronal: Math.floor(SERIES.coronal.count / 2),
     sagittal: Math.floor(SERIES.sagittal.count / 2)
   });
-  const [lesionMode, setLesionMode] = useState<LesionMode>("ct-like");
+  const [lesionMode, setLesionMode] = useState<LesionMode>("off");
+  const viewLabel = lesionMode === "off" ? "ภาพ CT อ้างอิง · ไม่มีภาพซ้อน" :
+    lesionMode === "ct-like" ? "ภาพ CT พร้อมรอยโรคจำลอง" : "ภาพ CT พร้อมแผนที่สีจำลอง";
   const [isExpanded, setIsExpanded] = useState(false);
   const [zoom, setZoom] = useState(1);
   const filmstripRef = useRef<HTMLDivElement>(null);
@@ -543,18 +545,18 @@ export function IschemicBrainViewer({
           <div className="flex items-center gap-2">
             <Layers3 className="size-4 text-med-cyan" aria-hidden />
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">
-              Real NCCT · Multiplanar study
+              {viewLabel}
             </p>
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            {config.labelThai} · Slice {selectedSlice + 1}/{config.count} · {config.spacingMm.toFixed(1)} mm
+            {config.labelThai} · ภาพที่ {selectedSlice + 1}/{config.count} · {config.spacingMm.toFixed(1)} mm
           </p>
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="รูปแบบการแสดงรอยโรคจำลอง">
           {([
-            ["ct-like", "CT-like", Eye],
-            ["learning", "แผนที่สี", Layers3],
-            ["off", "ซ่อน", EyeOff]
+            ["off", "ภาพ CT อ้างอิง", EyeOff],
+            ["ct-like", "รอยโรคจำลอง", Eye],
+            ["learning", "แผนที่สีจำลอง", Layers3]
           ] as const).map(([mode, label, Icon]) => (
             <button
               key={mode}
@@ -624,14 +626,10 @@ export function IschemicBrainViewer({
       {lesionMode === "ct-like" && (
         <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2.5 text-xs leading-5 text-slate-300">
           <span className="font-semibold text-white">
-            {timeMinutes < 60
-              ? "Hyperacute: รอยโรคอาจยังไม่ชัดบน NCCT"
-              : timeMinutes < 180
-                ? "Early change: เริ่มเห็นความหนาแน่นลดลงและ gray–white differentiation ลดลง"
-                : "Progressing infarction: hypodensity และ tissue swelling ชัดขึ้นในแบบจำลอง"}
+            การเปลี่ยนแปลงความหนาแน่นที่ซ้อนบนภาพเป็นรอยโรคจำลอง
           </span>
           <span className="mt-1 block text-[10px] text-slate-500">
-            รอยจำลองแสดงต่อเนื่องใน {config.label} และจะเปลี่ยนตาม slice กับ Time after onset
+            ลักษณะรอยโรคที่แสดงเปลี่ยนตามระดับภาพตัดและเวลาที่เลือกในแบบจำลอง
           </span>
         </div>
       )}
@@ -644,7 +642,7 @@ export function IschemicBrainViewer({
       >
         {mainScan}
         <div className="pointer-events-none absolute left-3 top-3 rounded bg-black/70 px-2 py-1 font-mono text-[10px] text-white/75 backdrop-blur">
-          {config.label.toUpperCase()} · IM {String(selectedSlice + 1).padStart(2, "0")}/{config.count}
+          {viewLabel} · {config.label.toUpperCase()} · IM {String(selectedSlice + 1).padStart(2, "0")}/{config.count}
         </div>
         <div className="pointer-events-none absolute bottom-3 left-3 rounded bg-black/70 px-2 py-1 font-mono text-[10px] text-white/65 backdrop-blur">
           {config.orientation}
@@ -676,7 +674,7 @@ export function IschemicBrainViewer({
           <ChevronLeft className="size-4" aria-hidden />
         </button>
         <label className="min-w-0 flex-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-          Slice {selectedSlice + 1} / {config.count}
+          ภาพที่ {selectedSlice + 1} / {config.count}
           <input
             type="range"
             min={0}
@@ -701,7 +699,7 @@ export function IschemicBrainViewer({
       <div className="mt-4 border-t border-white/10 pt-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-            {config.label} filmstrip · {config.count} real frames
+            {config.label} · ภาพอ้างอิง {config.count} ภาพ
           </p>
           <p className="text-[10px] text-slate-600">เลื่อนแถบหรือใช้ล้อเมาส์บนภาพใหญ่</p>
         </div>
@@ -743,31 +741,6 @@ export function IschemicBrainViewer({
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3 sm:grid-cols-4">
-        {[
-          ["Hypoperfusion", state.hypoperfusion],
-          ["Penumbra", state.penumbra],
-          ["Core", state.core],
-          ["Recovery", state.recovery]
-        ].map(([label, value]) => (
-          <div key={String(label)} className="flex items-baseline justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</span>
-            <span className="text-[11px] text-slate-200">{formatTeachingIndex(Number(value))}</span>
-          </div>
-        ))}
-      </div>
-
-      <p className="mt-2 text-[11px] leading-5 text-slate-400">
-        Relative teaching indices เป็นค่าอิสระต่อกัน ไม่ใช่สัดส่วนเนื้อเยื่อและไม่บวกรวมเป็น 100
-      </p>
-      <p className="mt-1 text-[11px] font-semibold text-med-amber">
-        Conceptual model — not patient prediction
-      </p>
-
-      <p className="mt-3 text-[11px] leading-5 text-slate-500">
-        ภาพเป็น pixel-only export จาก NCCT study เดียวกันทั้ง 3 ระนาบ ไม่มี DICOM metadata ในไฟล์เว็บ · CT-like mode จำลอง hypoattenuation, loss of gray–white differentiation และ swelling เพื่อการเรียน ไม่ใช่ผลอ่านภาพหรือเครื่องมือวินิจฉัย
-      </p>
-
       {isExpanded && (
         <div
           className="fixed inset-0 z-[100] flex flex-col bg-black/95 p-3 backdrop-blur sm:p-5"
@@ -777,9 +750,9 @@ export function IschemicBrainViewer({
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-med-cyan">Expanded CT viewer</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-med-cyan">{viewLabel}</p>
               <p className="mt-1 text-xs text-slate-400">
-                {config.label} · Slice {selectedSlice + 1}/{config.count} · {Math.round(zoom * 100)}%
+                {config.label} · ภาพที่ {selectedSlice + 1}/{config.count} · {Math.round(zoom * 100)}%
               </p>
             </div>
             <div className="flex items-center gap-2">
