@@ -2,7 +2,7 @@
 
 import { assetPath } from "@/lib/assetPath";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -55,7 +55,7 @@ const SERIES: Record<
     spacingMm: 2.993,
     rows: 550,
     columns: 608,
-    orientation: "ด้านขวา → ด้านซ้าย"
+    orientation: "ซ้ายของผู้ป่วย → ขวาของผู้ป่วย"
   }
 };
 
@@ -92,6 +92,7 @@ function OrientationMarkers({ plane }: { plane: Plane }) {
     <>
       <span className="absolute left-3 top-1/2 -translate-y-1/2">R</span>
       <span className="absolute right-3 top-1/2 -translate-y-1/2">L</span>
+      {plane === "axial" && <><span className="absolute left-1/2 top-3 -translate-x-1/2">A</span><span className="absolute bottom-3 left-1/2 -translate-x-1/2">P</span></>}
       {plane === "coronal" && (
         <>
           <span className="absolute left-1/2 top-3 -translate-x-1/2">S</span>
@@ -162,10 +163,11 @@ export function IschemicBrainViewer() {
     });
   };
 
-  const positionMm = useMemo(
-    () => (selectedSlice - (config.count - 1) / 2) * config.spacingMm,
-    [config.count, config.spacingMm, selectedSlice]
-  );
+  // Projected slice spacing verified against ImagePositionPatient in export order.
+  const distanceFromFirstMm = selectedSlice * config.spacingMm;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const expandRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const filmstrip = filmstripRef.current;
@@ -191,22 +193,18 @@ export function IschemicBrainViewer() {
   useEffect(() => {
     if (!isExpanded) return;
     const previousOverflow = document.body.style.overflow;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsExpanded(false);
-      if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
-        changeSlice((current) => current - 1);
-      }
-      if (event.key === "ArrowRight" || event.key === "ArrowUp") {
-        changeSlice((current) => current + 1);
-      }
-    };
+    const dialog = dialogRef.current;
+    const opener = expandRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    closeRef.current?.focus();
     document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
     return () => {
+      dialog.close();
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      opener?.focus({ preventScroll: true });
     };
-  });
+  }, [isExpanded]);
 
   const handleWheel = (event: React.WheelEvent) => {
     event.preventDefault();
@@ -304,10 +302,11 @@ export function IschemicBrainViewer() {
           {config.orientation}
         </div>
         <div className="pointer-events-none absolute bottom-3 right-3 rounded bg-black/70 px-2 py-1 font-mono text-[10px] text-white/65 backdrop-blur">
-          {positionMm >= 0 ? "+" : ""}{positionMm.toFixed(1)} mm
+          ห่างจากชั้นแรก {distanceFromFirstMm.toFixed(1)} มม.
         </div>
         <button
           type="button"
+          ref={expandRef}
           onClick={() => {
             setZoom(1);
             setIsExpanded(true);
@@ -397,10 +396,26 @@ export function IschemicBrainViewer() {
         </div>
       </div>
 
+      <p className="mt-3 text-xs text-slate-300">ทิศหลักอ้างอิงผู้ป่วย: R ขวา · L ซ้าย · A หน้า · P หลัง · S ศีรษะ · I เท้า</p>
       {isExpanded && (
-        <div
-          className="fixed inset-0 z-[100] flex flex-col bg-black/95 p-3 backdrop-blur sm:p-5"
-          role="dialog"
+        <dialog
+          ref={dialogRef}
+          className="fixed inset-0 m-0 flex h-dvh max-h-none w-screen max-w-none flex-col bg-black/95 p-3 backdrop:bg-black sm:p-5"
+          onCancel={(event) => { event.preventDefault(); setIsExpanded(false); }}
+          onKeyDown={(event) => {
+            if (event.key === "Tab") {
+              const controls = event.currentTarget.querySelectorAll<HTMLElement>("button:enabled, input:enabled");
+              const first = controls[0], last = controls[controls.length - 1];
+              if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+              else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            } else if (!(event.target instanceof HTMLInputElement)) {
+              if (["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"].includes(event.key)) {
+                event.preventDefault();
+                const step = event.key === "ArrowLeft" || event.key === "ArrowDown" ? -1 : 1;
+                changeSlice((current) => current + step);
+              }
+            }
+          }}
           aria-modal="true"
           aria-label={`ภาพ CT ขยาย ${config.label} slice ${selectedSlice + 1}`}
         >
@@ -408,7 +423,7 @@ export function IschemicBrainViewer() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-med-cyan">{viewLabel}</p>
               <p className="mt-1 text-xs text-slate-400">
-                {config.label} · ภาพที่ {selectedSlice + 1}/{config.count} · {Math.round(zoom * 100)}%
+                {config.label} · ภาพที่ {selectedSlice + 1}/{config.count} · ห่างจากชั้นแรก {distanceFromFirstMm.toFixed(1)} มม. · {Math.round(zoom * 100)}%
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -433,6 +448,7 @@ export function IschemicBrainViewer() {
               <button
                 type="button"
                 onClick={() => setIsExpanded(false)}
+                ref={closeRef}
                 aria-label="ปิดภาพขยาย"
                 className="ml-2 rounded-lg border border-white/15 bg-white/5 p-2 text-white"
               >
@@ -476,7 +492,7 @@ export function IschemicBrainViewer() {
               <ChevronRight className="size-4" aria-hidden />
             </button>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );
