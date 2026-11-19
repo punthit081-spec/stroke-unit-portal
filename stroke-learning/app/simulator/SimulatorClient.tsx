@@ -42,7 +42,7 @@ export function SimulatorClient({ strokeTerritories }: SimulatorClientProps) {
           <h1 className="text-3xl font-semibold text-ui-heading">แบบจำลองภาวะสมองขาดเลือด</h1>
           <h2 className="mt-5 text-lg font-semibold text-ui-brand">กรณีสมมติ · พูดลำบากและแขนขาขวาอ่อนแรง</h2>
           <p className="mt-2 leading-7 text-ui-text">ญาติสังเกตว่าผู้ป่วยพูดได้เพียงคำสั้น ๆ มีมุมปากขวาตก และแขนขวาอ่อนแรงมากกว่าขาขวา ลักษณะนี้อาจสัมพันธ์กับรอยโรคในสมองซีกซ้าย บริเวณที่หลอดเลือดสมองส่วนกลาง (MCA) เลี้ยง</p>
-          <p className="mt-3 text-sm leading-6 text-ui-subtle">ภาพ CT ด้านล่างเป็นภาพอ้างอิงสำหรับศึกษากายวิภาค กรณีนี้เป็นเรื่องสมมติ เลือกบริเวณสมองเพื่ออ่านอาการที่อาจพบ หรือปรับเวลาเพื่อเปรียบเทียบดัชนีในแบบจำลอง</p>
+          <p className="mt-3 text-sm leading-6 text-ui-subtle">ภาพ CT ด้านล่างเป็นภาพอ้างอิงสำหรับศึกษากายวิภาค กรณีนี้เป็นเรื่องสมมติ เลือกบริเวณสมองเพื่ออ่านอาการที่อาจพบ หรือปรับเวลาเพื่อศึกษาผลของการไหลเวียนเลือดกลับคืนในสถานการณ์สมมติ</p>
         </header>
       </GlassPanel>
 

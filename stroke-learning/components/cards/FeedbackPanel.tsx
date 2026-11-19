@@ -14,7 +14,7 @@ export function FeedbackPanel({ strokeCase }: FeedbackPanelProps) {
         {strokeCase.reviewRequired && (
           <span className="inline-flex items-center gap-2 rounded-full border border-med-amber/25 bg-med-amber/10 px-3 py-1 text-xs font-semibold text-amber-800">
             <AlertTriangle className="size-4" aria-hidden />
-            Expert review
+            รอผู้เชี่ยวชาญทบทวน
           </span>
         )}
       </div>

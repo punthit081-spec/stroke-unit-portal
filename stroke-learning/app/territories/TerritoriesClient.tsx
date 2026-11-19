@@ -46,7 +46,7 @@ function TerritoryExplorer({ strokeTerritories }: TerritoriesClientProps) {
         <Brain3D territories={strokeTerritories} selectedId={selectedId} onSelect={setSelectedId} />
         <GlassPanel className="p-4">
           <details>
-          <summary className="focus-ring cursor-pointer rounded text-lg font-semibold text-ui-heading">เลือกเขตหลอดเลือดเพื่อทบทวนอาการ</summary>
+          <summary className="focus-ring cursor-pointer rounded text-lg font-semibold text-ui-heading">เลือกเขตหลอดเลือดหรือโครงสร้างเพื่อทบทวนอาการ</summary>
           <div className="mt-4">
           <TerritorySelector territories={strokeTerritories} selectedId={selectedId} onSelect={setSelectedId} />
           </div>
@@ -54,7 +54,10 @@ function TerritoryExplorer({ strokeTerritories }: TerritoriesClientProps) {
         </GlassPanel>
       </div>
 
-      <section id="territory-notes" className="scroll-mt-28"><TerritoryInfoPanel territory={selected} /></section>
+      <section id="territory-notes" className="scroll-mt-28">
+        <p className="mb-2 text-sm font-semibold text-ui-brand">บททบทวนอาการ · {selected.titleThai}</p>
+        {selected.id === "internal-capsule" && <p className="mb-3 text-sm leading-6 text-ui-text">ศึกษาหัวข้อนี้จากคำอธิบายด้านล่าง โมเดลยังไม่มีชิ้นส่วนแคปซูลภายในให้เลือกแยก</p>}
+        <TerritoryInfoPanel territory={selected} /></section>
     </div>
   );
 }

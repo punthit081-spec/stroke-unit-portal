@@ -151,43 +151,6 @@ const VIEWER_MODES: Array<{
   { id: "vascular", labelThai: "หลอดเลือด", labelEnglish: "Vascular" }
 ];
 
-const territoryToMeshes: Record<TerritoryId, string[]> = {
-  "left-mca": ["Brain-cerebral_hemisphere-left"],
-  "right-mca": ["Brain-cerebral_hemisphere-right"],
-  aca: [
-    "Brain-cerebral_hemisphere-left",
-    "Brain-cerebral_hemisphere-right",
-    "Brain-corpus_callosum"
-  ],
-  pca: [
-    "Brain-thalamus",
-    "Brain-cerebral_hemisphere-left",
-    "Brain-cerebral_hemisphere-right"
-  ],
-  vertebrobasilar: [
-    "Brain-brain_stem-midbrain",
-    "Brain-brain_stem-pons",
-    "Brain-brain_stem-medulla_oblongata",
-    "Brain-cerebellum"
-  ],
-  brainstem: [
-    "Brain-brain_stem-midbrain",
-    "Brain-brain_stem-pons",
-    "Brain-brain_stem-medulla_oblongata"
-  ],
-  cerebellum: ["Brain-cerebellum"],
-  "internal-capsule": [
-    "Brain-thalamus",
-    "Brain-basal_ganglia-globus_pallidus"
-  ],
-  "basal-ganglia": [
-    "Brain-basal_ganglia-caudate_nucleus",
-    "Brain-basal_ganglia-putamen",
-    "Brain-basal_ganglia-globus_pallidus",
-    "Brain-basal_ganglia-substantia_nigra"
-  ]
-};
-
 const territoryToVascularMeshes: Record<TerritoryId, string[]> = {
   "left-mca": ["Vascular-left-MCA"],
   "right-mca": ["Vascular-right-MCA"],
@@ -215,10 +178,7 @@ const territoryToVascularMeshes: Record<TerritoryId, string[]> = {
     "Vascular-VB-Medulla"
   ],
   cerebellum: ["Vascular-VB-Cerebellum"],
-  "internal-capsule": [
-    "Vascular-MCA-Caudate-nucleus",
-    "Vascular-MCA-Globus-pallidus"
-  ],
+  "internal-capsule": [],
   "basal-ganglia": [
     "Vascular-MCA-Caudate-nucleus",
     "Vascular-MCA-Putamen",
@@ -1054,7 +1014,7 @@ function selectedNamesForMode(
   selectedId: TerritoryId
 ) {
   if (selectedRegion) return [selectedRegion];
-  if (mode === "anatomy") return territoryToMeshes[selectedId];
+  if (mode === "anatomy") return [];
   if (mode === "vascular") return territoryToVascularMeshes[selectedId];
   return [];
 }
@@ -1161,7 +1121,7 @@ export function BrainFactsViewer({
       setVisibleAnatomyNames((current) => new Set(current).add(name));
     }
     const territoryId = getRegionInfo(name)?.territoryId;
-    if (territoryId) onSelect(territoryId);
+    if (mode === "vascular" && territoryId) onSelect(territoryId);
   };
 
   const resetViewer = () => {

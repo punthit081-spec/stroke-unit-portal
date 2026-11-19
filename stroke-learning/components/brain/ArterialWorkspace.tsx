@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ArrowLeft, Maximize2, RotateCcw } from "lucide-react";
-import { arteryGroups, arterySources, cerebralArteries, visibleArteries, type ArteryLayer } from "@/data/cerebralArteries";
+import { arteryTerritoryLessons, arteryGroups, arterySources, cerebralArteries, visibleArteries, type ArteryLayer } from "@/data/cerebralArteries";
 import { MicrocirculationPanel } from "./MicrocirculationPanel";
 import { brainViews, type BrainView } from "@/lib/brainPresentation";
 import type { ArterialLayerProps } from "./CerebralArteries";
@@ -71,7 +71,7 @@ export function ArterialWorkspace(props: Props) {
           {selected && <p className="mt-1 text-xs leading-5 text-ui-subtle">{selected.english}</p>}
           {parent && <div className="mt-3 rounded-lg border border-violet-200/20 p-3"><p className="text-xs text-violet-700">ต้นกำเนิด: {parent.label}{selected?.group === "LSA" ? " · ช่วง M1" : selected?.group === "TPA" ? " · ช่วง P1" : ""}</p><button type="button" onClick={() => props.onSelect(parent.id)} className="focus-ring mt-2 min-h-9 rounded text-xs text-ui-brand underline">เลือกหลอดเลือดต้นกำเนิด</button></div>}
           <p className="mt-3 text-sm leading-7 text-ui-text">{selected ? arteryGroups[selected.group].note : "ลองเลือกมุมฐานสมอง แล้วหาเส้นเชื่อม ACom และ PCom จากรายการ"}</p>
-          {selected?.layer === "perforators" && <p className="mt-3 border-t border-ui-border pt-3 text-xs leading-6 text-ui-subtle">ข้อมูลอาการด้านล่างหน้าเป็นบทเรียนของเขตเลือดเลี้ยงที่เลือกแยกต่างหาก ไม่ใช่อาการเฉพาะของแขนงนี้</p>}
+          {selected && !arteryTerritoryLessons[selected.id] && <p className="mt-3 border-t border-ui-border pt-3 text-xs leading-6 text-ui-subtle">ข้อมูลอาการด้านล่างหน้าเป็นบทเรียนของเขตเลือดเลี้ยงที่เลือกแยกต่างหาก ยังไม่มีบทอาการเฉพาะสำหรับหลอดเลือดเส้นนี้</p>}
           {selected && <p className="mt-3 text-xs text-amber-800">สีทองเน้นเส้นที่เลือก</p>}
         </div>
         {selected && <div className="mt-3"><label className={cn("flex min-h-10 items-center gap-2 text-sm", selected ? "cursor-pointer text-amber-800" : "text-slate-500")}><input type="checkbox" disabled={!selected} checked={props.isolated} onChange={props.onIsolate} className="focus-ring size-4 accent-amber-700" />แสดงเฉพาะเส้นที่เลือก</label></div>}

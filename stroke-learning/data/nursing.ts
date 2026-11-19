@@ -25,7 +25,7 @@ export const nursingTopics: NursingTopic[] = [
     category: "airway",
     titleThai: "คัดกรองการกลืน",
     titleEnglish: "Dysphagia Screening",
-    keyPoint: "งดน้ำและอาหารจนกว่าจะผ่าน dysphagia screen ตาม protocol",
+    keyPoint: "ก่อนให้น้ำ อาหาร หรือยาทางปาก ผู้ป่วยต้องผ่านการคัดกรองการกลืนโดยผู้ที่ผ่านการฝึก ตามแนวทางของโรงพยาบาล",
     whyItMatters:
       "Stroke can impair swallowing and airway protection, increasing aspiration and pneumonia risk.",
     bedsideConcern:

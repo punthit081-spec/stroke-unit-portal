@@ -55,9 +55,9 @@ export function CaseQuestion({ question, selectedAnswer, onAnswer, review }: Cas
           )}
         >
           <p className="font-semibold text-ui-heading">
-            {selectedAnswer === question.correctAnswer ? "Correct reasoning" : "Review this answer"}
+            {selectedAnswer === question.correctAnswer ? "ตอบถูก" : "ทบทวนเหตุผล"}
           </p>
-          <p className="mt-1">Correct answer: {question.correctAnswer}</p>
+          <p className="mt-1">คำตอบที่ถูกต้อง: {question.correctAnswer}</p>
           <p className="mt-2">{question.feedback}</p>
           {selectedAnswer !== question.correctAnswer && review && (
             <Link href={review.href} target="_blank" rel="noopener noreferrer"

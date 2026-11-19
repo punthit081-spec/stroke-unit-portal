@@ -2,8 +2,6 @@
 
 import dynamic from "next/dynamic";
 import type { ReperfusionMode } from "@/types/stroke";
-import { formatTeachingIndex } from "@/lib/utils";
-import { computeIschemiaSimulation } from "@/lib/ischemiaModel";
 
 interface IschemiaTimelineProps {
   timeMinutes: number;
@@ -29,7 +27,12 @@ const IschemicBrainViewer = dynamic(
 );
 
 export function IschemiaTimeline({ timeMinutes, reperfusionMode }: IschemiaTimelineProps) {
-  const state = computeIschemiaSimulation(timeMinutes, reperfusionMode);
+  const returnTime = reperfusionMode === "early" ? 45 : reperfusionMode === "delayed" ? 180 : null;
+  const description = returnTime === null
+    ? "สถานการณ์นี้กำหนดให้การไหลเวียนเลือดยังไม่กลับคืน เนื้อสมองที่ขาดเลือดจึงยังเสี่ยงต่อการบาดเจ็บเพิ่มขึ้น"
+    : timeMinutes < returnTime
+      ? `ยังไม่ถึงเวลาที่กำหนดให้เลือดกลับมาเลี้ยงในสถานการณ์นี้ (นาทีที่ ${returnTime})`
+      : `สถานการณ์นี้กำหนดให้เลือดกลับมาเลี้ยงตั้งแต่นาทีที่ ${returnTime} การไหลเวียนที่กลับคืนอาจช่วยรักษาเนื้อสมองที่ยังมีชีวิตอยู่ได้`;
 
   return (
     <section className="glass-panel min-w-0 overflow-hidden rounded-2xl p-5">
@@ -43,37 +46,11 @@ export function IschemiaTimeline({ timeMinutes, reperfusionMode }: IschemiaTimel
       <div className="mt-7 grid min-w-0 gap-6">
         <IschemicBrainViewer />
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 sm:col-span-2">
-            ดัชนีจากแบบจำลอง
-          </p>
-          <p className="text-[11px] leading-5 text-ui-subtle sm:col-span-2">
-            ค่าทั้งสี่เป็น ดัชนีเปรียบเทียบ อิสระต่อกัน ไม่ใช่สัดส่วนเนื้อเยื่อ และไม่ได้บวกรวมเป็น 100
-          </p>
-          {[
-            ["Hypoperfusion", state.hypoperfusion, "บริเวณที่การไหลเวียนเลือดลดลงในแบบจำลอง", "bg-med-cyan"],
-            ["Penumbra", state.penumbra, "เนื้อเยื่อที่มีความเสี่ยงแต่ยังอาจช่วยได้ในกรอบการเรียน", "bg-med-amber"],
-            ["Infarct core", state.core, "บริเวณบาดเจ็บถาวรตามแบบจำลองอย่างง่าย", "bg-med-artery"],
-            ["การไหลเวียนเลือดกลับคืน", state.recovery, "แสดงการกลับมาเลี้ยงของเลือดตามสมมติฐานของแบบจำลอง", "bg-med-mint"]
-          ].map(([label, value, detail, color]) => (
-            <div key={String(label)} className="rounded-xl border border-ui-border bg-ui-muted p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className={`size-3 rounded-full ${color}`} aria-hidden />
-                  <span className="font-semibold text-ui-heading">{label}</span>
-                </div>
-                <span className="text-sm text-ui-text">{formatTeachingIndex(Number(value))}</span>
-              </div>
-              <div className="mt-3 h-2 rounded-full bg-ui-border">
-                <div className={`h-full rounded-full ${color}`} style={{ width: `${Number(value)}%` }} />
-              </div>
-              <p className="mt-3 text-sm leading-6 text-ui-text">{detail}</p>
-            </div>
-          ))}
-          <p className="text-[11px] leading-5 text-amber-800 sm:col-span-2">
-            ค่าจากแบบจำลองใช้เพื่อการศึกษา ไม่ใช่ผลการวัดจากภาพ CT
-          </p>
-        </div>
+        <section className="rounded-xl border border-ui-border bg-ui-muted p-4">
+          <h3 className="font-semibold text-ui-heading">การเปลี่ยนแปลงตามสถานการณ์สมมติ</h3>
+          <p className="mt-2 text-sm leading-7 text-ui-text" role="status">นาทีที่ {timeMinutes} · {description}</p>
+          <p className="mt-3 text-sm leading-7 text-ui-subtle">Infarct core หมายถึงบริเวณเนื้อสมองที่เสียหายจากการขาดเลือด ส่วน penumbra คือบริเวณที่ขาดเลือดและยังมีโอกาสฟื้นได้ บทนี้อธิบายแนวคิดโดยไม่คำนวณปริมาตรเนื้อสมองจากเวลา หรือวัดจากภาพ CT อ้างอิง</p>
+        </section>
       </div>
     </section>
   );
