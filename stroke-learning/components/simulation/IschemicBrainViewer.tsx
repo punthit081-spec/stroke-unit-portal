@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Eye,
   EyeOff,
   Layers3,
   Maximize2,
@@ -15,7 +14,6 @@ import {
   X
 } from "lucide-react";
 import type {
-  ReperfusionMode,
   StrokeTerritory,
   TerritoryId
 } from "@/types/stroke";
@@ -24,14 +22,12 @@ import { cn } from "@/lib/utils";
 
 interface IschemicBrainViewerProps {
   territory: StrokeTerritory;
-  timeMinutes: number;
-  reperfusionMode: ReperfusionMode;
   state: IschemiaSimulationState;
 }
 
 type Plane = "axial" | "coronal" | "sagittal";
 type WindowPreset = "brain" | "narrow" | "bone";
-type LesionMode = "ct-like" | "learning" | "off";
+type LesionMode = "learning" | "off";
 
 const SERIES: Record<
   Plane,
@@ -85,26 +81,10 @@ const WINDOWS: Record<
 
 const PLANES: Plane[] = ["axial", "coronal", "sagittal"];
 const WINDOW_PRESETS: WindowPreset[] = ["brain", "narrow", "bone"];
-const scanImagePromises = new Map<string, Promise<HTMLImageElement>>();
 
 function imagePath(plane: Plane, windowPreset: WindowPreset, zeroBasedIndex: number) {
   const filename = String(zeroBasedIndex + 1).padStart(3, "0");
   return assetPath(`/ct-learning/${plane}/${windowPreset}/${filename}.webp`);
-}
-
-function loadScanImage(path: string) {
-  if (!scanImagePromises.has(path)) {
-    scanImagePromises.set(
-      path,
-      new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error(`Unable to load CT image: ${path}`));
-        image.src = path;
-      })
-    );
-  }
-  return scanImagePromises.get(path)!;
 }
 
 function lesionPath(plane: Plane, territoryId: TerritoryId) {
@@ -237,7 +217,6 @@ interface ScanImageProps {
   sliceIndex: number;
   territoryId: TerritoryId;
   state: IschemiaSimulationState;
-  timeMinutes: number;
   lesionMode: LesionMode;
   className?: string;
 }
@@ -248,11 +227,9 @@ function ScanImage({
   sliceIndex,
   territoryId,
   state,
-  timeMinutes,
   lesionMode,
   className
 }: ScanImageProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const config = SERIES[plane];
   const visibility = lesionVisibility(plane, territoryId, sliceIndex, config.count);
   const path = lesionPath(plane, territoryId);
@@ -263,108 +240,15 @@ function ScanImage({
   );
   const recoveryScale = Math.min(0.96, atRiskScale + 0.06);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    let cancelled = false;
-    const source = imagePath(plane, windowPreset, sliceIndex);
-
-    loadScanImage(source).then((image) => {
-      if (cancelled || !canvasRef.current) return;
-      const activeCanvas = canvasRef.current;
-      const context = activeCanvas.getContext("2d");
-      if (!context) return;
-
-      activeCanvas.width = image.naturalWidth;
-      activeCanvas.height = image.naturalHeight;
-      const width = activeCanvas.width;
-      const height = activeCanvas.height;
-      context.clearRect(0, 0, width, height);
-      context.drawImage(image, 0, 0, width, height);
-
-      if (lesionMode !== "ct-like" || !path || visibility <= 0) return;
-
-      const lesion = new Path2D(path);
-      const timeRatio = Math.max(0, Math.min(timeMinutes / 360, 1));
-      const reperfusionFade = 1 - (state.recovery / 100) * 0.48;
-      const effectStrength =
-        (0.025 + 0.975 * Math.pow(timeRatio, 0.72)) *
-        (0.58 + (state.core / 100) * 0.5) *
-        reperfusionFade *
-        visibility;
-      const scaleX = width / 1000;
-      const scaleY = height / 1000;
-
-      // Regional blur and reduced contrast mimic loss of gray-white differentiation.
-      context.save();
-      context.scale(scaleX, scaleY);
-      context.clip(lesion);
-      context.setTransform(1, 0, 0, 1, 0, 0);
-      const swelling = 1 + effectStrength * 0.012;
-      const swollenWidth = width * swelling;
-      const swollenHeight = height * swelling;
-      context.globalAlpha = Math.min(0.82, 0.18 + effectStrength * 0.62);
-      context.filter = `blur(${0.45 + effectStrength * 2.2}px) brightness(${1 - effectStrength * 0.11}) contrast(${1 - effectStrength * 0.24})`;
-      context.drawImage(
-        image,
-        -(swollenWidth - width) / 2,
-        -(swollenHeight - height) / 2,
-        swollenWidth,
-        swollenHeight
-      );
-      context.filter = "none";
-      context.globalAlpha = 0.018 + effectStrength * 0.13;
-      context.fillStyle = "#03090c";
-      context.fillRect(0, 0, width, height);
-      context.restore();
-
-      // The infarct core becomes progressively more hypoattenuating than its surroundings.
-      context.save();
-      context.translate(width / 2, height / 2);
-      context.scale(scaleX * coreScale, scaleY * coreScale);
-      context.translate(-500, -500);
-      context.clip(lesion);
-      context.setTransform(1, 0, 0, 1, 0, 0);
-      context.globalAlpha = (0.015 + effectStrength * 0.095) * (0.35 + state.core / 100);
-      context.fillStyle = "#020609";
-      context.fillRect(0, 0, width, height);
-      context.restore();
-
-      // A softly feathered edge avoids the cartoon-like hard boundary of a color map.
-      context.save();
-      context.scale(scaleX, scaleY);
-      context.globalAlpha = effectStrength * 0.055;
-      context.filter = `blur(${5 + effectStrength * 9}px)`;
-      context.fillStyle = "#02070a";
-      context.fill(lesion);
-      context.restore();
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    coreScale,
-    lesionMode,
-    path,
-    plane,
-    sliceIndex,
-    state.core,
-    state.recovery,
-    territoryId,
-    timeMinutes,
-    visibility,
-    windowPreset
-  ]);
-
   return (
     <div className={cn("relative overflow-hidden bg-black", className)}>
-      <canvas
-        ref={canvasRef}
+      {/* Static CT frames are exported at the teaching series resolution. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={imagePath(plane, windowPreset, sliceIndex)}
         width={config.columns}
         height={config.rows}
-        role="img"
-        aria-label={`${config.label} non-contrast CT slice ${sliceIndex + 1} of ${config.count}`}
+        alt={`${config.label} non-contrast CT slice ${sliceIndex + 1} of ${config.count}`}
         className="block size-full select-none object-contain"
       />
 
@@ -439,7 +323,6 @@ function ScanImage({
 
 export function IschemicBrainViewer({
   territory,
-  timeMinutes,
   state
 }: IschemicBrainViewerProps) {
   const [plane, setPlane] = useState<Plane>("axial");
@@ -451,7 +334,7 @@ export function IschemicBrainViewer({
   });
   const [lesionMode, setLesionMode] = useState<LesionMode>("off");
   const viewLabel = lesionMode === "off" ? "ภาพ CT อ้างอิง · ไม่มีภาพซ้อน" :
-    lesionMode === "ct-like" ? "ภาพ CT พร้อมรอยโรคจำลอง" : "ภาพ CT พร้อมแผนที่สีจำลอง";
+    "ภาพ CT พร้อมแผนที่สีจำลอง";
   const [isExpanded, setIsExpanded] = useState(false);
   const [zoom, setZoom] = useState(1);
   const filmstripRef = useRef<HTMLDivElement>(null);
@@ -532,7 +415,6 @@ export function IschemicBrainViewer({
       sliceIndex={selectedSlice}
       territoryId={territory.id}
       state={state}
-      timeMinutes={timeMinutes}
       lesionMode={lesionMode}
       className="aspect-square size-full"
     />
@@ -552,10 +434,9 @@ export function IschemicBrainViewer({
             {config.labelThai} · ภาพที่ {selectedSlice + 1}/{config.count} · {config.spacingMm.toFixed(1)} mm
           </p>
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="รูปแบบการแสดงรอยโรคจำลอง">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="รูปแบบการแสดงภาพ">
           {([
             ["off", "ภาพ CT อ้างอิง", EyeOff],
-            ["ct-like", "รอยโรคจำลอง", Eye],
             ["learning", "แผนที่สีจำลอง", Layers3]
           ] as const).map(([mode, label, Icon]) => (
             <button
@@ -623,16 +504,6 @@ export function IschemicBrainViewer({
         </span>
       </div>
 
-      {lesionMode === "ct-like" && (
-        <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2.5 text-xs leading-5 text-slate-300">
-          <span className="font-semibold text-white">
-            การเปลี่ยนแปลงความหนาแน่นที่ซ้อนบนภาพเป็นรอยโรคจำลอง
-          </span>
-          <span className="mt-1 block text-[10px] text-slate-500">
-            ลักษณะรอยโรคที่แสดงเปลี่ยนตามระดับภาพตัดและเวลาที่เลือกในแบบจำลอง
-          </span>
-        </div>
-      )}
 
       <div
         className="relative mx-auto mt-4 aspect-square w-full max-w-[780px] overflow-hidden rounded-xl border border-white/10 bg-black outline-none"

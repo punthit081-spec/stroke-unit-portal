@@ -37,15 +37,13 @@ export function IschemiaTimeline({ territory, timeMinutes, reperfusionMode }: Is
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold text-ui-heading">ภาพ CT สมองและชั้นภาพจำลอง</h2>
-          <p className="mt-2 text-sm leading-6 text-ui-text">บริเวณที่เลือกศึกษา: {territory.titleThai} · ภาพพื้นหลังมาจากการตรวจ CT สมองแบบไม่ฉีดสารทึบรังสีครั้งเดียวกันทั้งสามระนาบ รอยโรคและสีที่เปิดเพิ่มเป็นสิ่งที่โปรแกรมสร้างขึ้น</p>
+          <p className="mt-2 text-sm leading-6 text-ui-text">บริเวณที่เลือกศึกษา: {territory.titleThai} · ภาพพื้นหลังมาจากการตรวจ CT สมองแบบไม่ฉีดสารทึบรังสีครั้งเดียวกันทั้งสามระนาบ แผนที่สีเป็นภาพสาธิตตำแหน่งโดยประมาณ ไม่ใช่ขอบเขตรอยโรคที่วัดจากภาพ CT</p>
         </div>
       </div>
 
       <div className="mt-7 grid min-w-0 gap-6">
         <IschemicBrainViewer
           territory={territory}
-          timeMinutes={timeMinutes}
-          reperfusionMode={reperfusionMode}
           state={state}
         />
 

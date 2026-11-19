@@ -89,7 +89,7 @@ export function SimulationControlPanel({
           <div>
             <p className="text-xs font-semibold text-ui-heading">เวลาสมมติสำหรับเปรียบเทียบ</p>
             <p className="mt-0.5 text-[11px] leading-4 text-ui-subtle">
-              ปรับเวลาเพื่อดูการเปลี่ยนแปลงของรอยโรคจำลอง ภาพ CT อ้างอิงยังคงเดิม
+              ปรับเวลาเพื่อดูการเปลี่ยนแปลงของดัชนีและแผนที่สี ภาพ CT อ้างอิงยังคงเดิม
             </p>
           </div>
         </div>
