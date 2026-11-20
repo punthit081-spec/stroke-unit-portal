@@ -14,9 +14,9 @@ const supabase = createClient(
     process.env.SUPABASE_ANON_KEY
 );
 
-// Only the authenticated order creation route may use this server-side client.
+// Used only by authenticated order creation and dashboard listing.
 const orderWriteKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-const orderWriter = orderWriteKey ? createClient(process.env.SUPABASE_URL, orderWriteKey, {
+const dashboardOrdersClient = orderWriteKey ? createClient(process.env.SUPABASE_URL, orderWriteKey, {
     auth: { persistSession: false, autoRefreshToken: false }
 }) : null;
 
@@ -185,8 +185,12 @@ app.get('/api/orders', requireAuth, async (req, res) => {
         return res.status(400).json({ success: false, message: 'ต้องระบุ date (YYYY-MM-DD) และ shift (morning|afternoon|night)' });
     }
 
+    if (!dashboardOrdersClient) {
+        return res.status(503).json({ success: false, message: 'กรุณาติดต่อผู้ดูแลระบบเพื่อตั้งค่าสิทธิ์อ่าน Order' });
+    }
+
     /* ดึง orders ของเวรนี้ */
-    const { data: todayOrders, error } = await supabase
+    const { data: todayOrders, error } = await dashboardOrdersClient
         .from('orders')
         .select('*')
         .eq('order_date', date)
@@ -195,13 +199,15 @@ app.get('/api/orders', requireAuth, async (req, res) => {
     if (error) return res.status(500).json({ success: false, message: error.message });
 
     /* ดึง continue orders ที่ยัง active อยู่ (จากทุกวันทุกเวร) */
-    const { data: continueOrders } = await supabase
+    const { data: continueOrders, error: continueError } = await dashboardOrdersClient
         .from('orders')
         .select('*')
         .eq('is_continue', true)
         .eq('continue_active', true)
         .neq('status', 'cancelled')
         .order('created_at', { ascending: true });
+
+    if (continueError) return res.status(500).json({ success: false, message: continueError.message });
 
     /* กรอง continue orders ที่ยังไม่อยู่ในเวรนี้ */
     const todayIds = new Set(todayOrders.map(o => `${o.patient_name}__${o.order_type}`));
@@ -271,10 +277,10 @@ app.post('/api/orders', requireAuth, async (req, res) => {
         };
     });
 
-    if (!orderWriter) {
+    if (!dashboardOrdersClient) {
         return res.status(503).json({ success: false, message: 'ยังไม่ได้ตั้งค่าสิทธิ์บันทึก Order บนเซิร์ฟเวอร์ กรุณาติดต่อผู้ดูแลระบบ' });
     }
-    const { data, error } = await orderWriter.from('orders').insert(rows).select();
+    const { data, error } = await dashboardOrdersClient.from('orders').insert(rows).select();
     if (error) return res.status(500).json({ success: false, message: error.message });
     return res.json({ success: true, orders: data.map(toClientOrder) });
 });
