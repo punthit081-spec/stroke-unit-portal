@@ -14,6 +14,12 @@ const supabase = createClient(
     process.env.SUPABASE_ANON_KEY
 );
 
+// Only the authenticated order creation route may use this server-side client.
+const orderWriteKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const orderWriter = orderWriteKey ? createClient(process.env.SUPABASE_URL, orderWriteKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+}) : null;
+
 // ===== SESSION (เก็บใน memory — session สั้น ไม่จำเป็นต้อง persist) =====
 const SESSION_COOKIE = 'stroke_portal_sid';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -137,7 +143,10 @@ app.get('/api/session', (req, res) => {
 });
 
 app.post('/api/login', (req, res) => {
-    const { username, password } = req.body;
+    const { username, password } = req.body || {};
+    if (typeof username !== 'string' || !username || typeof password !== 'string' || !password) {
+        return res.status(401).json({ success: false, message: 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน' });
+    }
     const isAdmin = (username === process.env.USER1_USERNAME && password === process.env.USER1_PASSWORD);
     const isNurse = (username === process.env.USER2_USERNAME && password === process.env.USER2_PASSWORD);
     if (isAdmin || isNurse) {
@@ -262,7 +271,10 @@ app.post('/api/orders', requireAuth, async (req, res) => {
         };
     });
 
-    const { data, error } = await supabase.from('orders').insert(rows).select();
+    if (!orderWriter) {
+        return res.status(503).json({ success: false, message: 'ยังไม่ได้ตั้งค่าสิทธิ์บันทึก Order บนเซิร์ฟเวอร์ กรุณาติดต่อผู้ดูแลระบบ' });
+    }
+    const { data, error } = await orderWriter.from('orders').insert(rows).select();
     if (error) return res.status(500).json({ success: false, message: error.message });
     return res.json({ success: true, orders: data.map(toClientOrder) });
 });
