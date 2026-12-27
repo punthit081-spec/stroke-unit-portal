@@ -72,9 +72,34 @@
     .section-count{font-size:.78rem;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1e40af;font-weight:600}
     .section-count.yellow{background:#fef3c7;color:#92400e}
     .section-toggle{font-size:.8rem;color:#64748b}
+    .urgent-badge{background:#b91c1c;color:#fff;font-size:.78rem;padding:2px 8px;border-radius:4px;font-weight:700;margin-right:4px}
+    .stopped-note{display:block;margin-top:6px;color:#991b1b;font-weight:600}
+    .patient-cell{vertical-align:middle;border-right:2px solid #e2e8f0}
+    .notice{display:none;position:sticky;top:0;z-index:90;background:#991b1b;color:#fff;padding:12px 16px;text-align:center;font-weight:600}
+    .notice.open{display:block}
+    .notice a{color:#fff;margin-left:8px}
+    .stop-choices{display:flex;flex-direction:column;gap:10px}
+    .stop-choices .btn{text-align:left}
+    .stop-choices small{display:block;font-weight:400}
+    .btn:disabled{opacity:.6;cursor:wait}
   </style>
 </head>
 <body>
+
+<div class="notice" id="notice" role="alert"></div>
+
+<!-- Modal หยุด continue -->
+<div class="modal-overlay" id="stopModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stopTitle">
+    <h3 id="stopTitle">หยุด Continue Order</h3>
+    <p id="stopSummary"></p>
+    <div class="stop-choices">
+      <button class="btn btn-soft" data-stop="after_shift">หยุดหลังจบเวรนี้<small>เวรนี้ยังต้องทำต่อ เวรถัดไปไม่ขึ้น</small></button>
+      <button class="btn btn-stop" data-stop="now">หยุดทันที<small>Member จะเห็นว่ายกเลิกแล้ว</small></button>
+      <button class="btn btn-neutral" id="stopBack">ไม่หยุด กลับไปก่อน</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal แก้ไข order -->
 <div class="modal-overlay" id="editModal">
@@ -147,7 +172,7 @@
       </div>
     </div>
     <div class="actions">
-      <button class="btn btn-primary" onclick="createOrder()">บันทึก Order</button>
+      <button class="btn btn-primary" id="createBtn" onclick="createOrder()">บันทึก Order</button>
       <button class="btn btn-soft" onclick="createShareLink()">สร้างลิงก์ให้ Member ดู</button>
       <label style="display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:#1e40af;cursor:pointer;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px">
         <input type="checkbox" id="isContinue" style="width:18px;height:18px;accent-color:#2563eb">
@@ -165,7 +190,7 @@
     </div>
     <div id="continueBody">
       <table>
-        <thead><tr><th>เตียง</th><th>ผู้ป่วย</th><th>Order</th><th>เวลา</th><th>จัดการ</th></tr></thead>
+        <thead><tr><th>เตียง</th><th>ผู้ป่วย</th><th>Order</th><th>เวลาที่ต้องทำ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
         <tbody id="continueRows"></tbody>
       </table>
     </div>
@@ -211,7 +236,11 @@ function bedNum(bed){
   return m ? parseInt(m[0], 10) : 9999;
 }
 
-orderDate.value = new Date().toISOString().slice(0,10);
+/* ใช้วันที่ตามเวลาเครื่อง ไม่ใช้ toISOString เพราะเป็นเวลา UTC ทำให้ช่วง 00:00-06:59 ได้วันเมื่อวาน */
+function localDate(d=new Date()){
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+orderDate.value = localDate();
 
 /* ตั้งเวรอัตโนมัติตามเวลาปัจจุบัน */
 function getCurrentShift(){
@@ -240,82 +269,121 @@ function toggleSection(bodyId, toggleId){
   tog.textContent=hidden?'▲ ซ่อน':'▼ แสดง';
 }
 
+const notice=document.getElementById('notice');
+function showNotice(message,withLogin=false){
+  notice.textContent=message;
+  if(withLogin){
+    const link=document.createElement('a');
+    link.href='login.html'; link.target='_blank'; link.textContent='เข้าสู่ระบบใหม่ (เปิดแท็บใหม่)';
+    notice.appendChild(link);
+  }
+  notice.classList.add('open');
+}
+function hideNotice(){ notice.classList.remove('open'); }
+
+/* ทุกคำสั่งผ่านที่นี่ ถ้าไม่สำเร็จต้อง throw เสมอ ห้ามเงียบ */
+async function api(url,method='GET',body){
+  let r;
+  try{
+    r=await fetch(url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  }catch(e){ throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต'); }
+  const data=await r.json().catch(()=>null);
+  if(r.status===401){
+    const error=new Error('เซสชันหมดอายุ รายการนี้ยังไม่ถูกบันทึก');
+    error.sessionExpired=true;
+    throw error;
+  }
+  if(!r.ok||!data) throw new Error(data?.message||'ทำรายการไม่สำเร็จ กรุณาลองใหม่');
+  return data;
+}
+
+/* บันทึกแล้วโหลดตารางใหม่ คืน true เมื่อบันทึกสำเร็จ */
+async function save(url,method,body){
+  try{
+    await api(url,method,body);
+  }catch(e){
+    if(e.sessionExpired) showNotice(`${e.message} ข้อมูลที่กรอกยังอยู่ เข้าสู่ระบบแล้วกดบันทึกอีกครั้ง`,true);
+    else alert(e.message);
+    return false;
+  }
+  loadOrders();
+  return true;
+}
+
+let ordersById=new Map();
+let loadedScope=null;
+let loadCount=0;
+
 async function loadOrders(){
-  const r=await fetch(`/api/orders?date=${orderDate.value}&shift=${shift.value}`);
-  if(!r.ok){alert('โหลดไม่สำเร็จ');return;}
-  const data=await r.json();
-  const continueRows=document.getElementById('continueRows');
-  const rows=document.getElementById('rows');
-  continueRows.innerHTML='';
-  rows.innerHTML='';
-
+  const scope={date:orderDate.value,shift:shift.value};
+  const thisLoad=++loadCount;
+  let data;
+  try{
+    data=await api(`/api/orders?date=${encodeURIComponent(scope.date)}&shift=${scope.shift}`);
+  }catch(e){
+    if(thisLoad!==loadCount) return;
+    if(e.sessionExpired) showNotice('เซสชันหมดอายุ รายการด้านล่างอาจไม่เป็นปัจจุบัน',true);
+    else showNotice(`โหลดรายการไม่สำเร็จ ข้อมูลด้านล่างอาจไม่เป็นปัจจุบัน (${e.message})`);
+    return;
+  }
+  /* เปลี่ยนวัน/เวรระหว่างรอ ให้ใช้ผลของครั้งล่าสุดเท่านั้น */
+  if(thisLoad!==loadCount) return;
+  hideNotice();
+  loadedScope=scope;
+  ordersById=new Map(data.orders.map(o=>[o.id,o]));
   const sorted=[...data.orders].sort((a,b)=>bedNum(a.bed)-bedNum(b.bed));
+  renderSection('continueRows','continueCount',sorted.filter(o=>o.isContinue),continueActions);
+  renderSection('rows','todayCount',sorted.filter(o=>!o.isContinue),todayActions);
+}
 
-  /* แยก continue และ today */
-  const continueOrders=sorted.filter(o=>o.isContinue&&o.continueActive);
-  const todayOrders=sorted.filter(o=>!o.isContinue);
+function continueActions(o){
+  return o.continueActive&&o.status!=='cancelled'?`<button class="btn btn-stop" data-action="stop">หยุด</button>`:'-';
+}
+function todayActions(o){
+  const open=o.status!=='cancelled'&&o.status!=='confirmed';
+  return `${o.status==='done'?'<button class="btn btn-confirm" data-action="confirm">✓ ยืนยัน</button>':''}
+    ${open?'<button class="btn btn-edit" data-action="edit">แก้ไข</button><button class="btn btn-neutral" data-action="cancel">ยกเลิก</button>':''}
+    <button class="btn btn-danger" data-action="delete">ลบ</button>`;
+}
 
-  /* อัปเดต count */
-  document.getElementById('continueCount').textContent=`${continueOrders.length} รายการ`;
-  document.getElementById('todayCount').textContent=`${todayOrders.length} รายการ`;
-
-  /* Render Continue — group ตามผู้ป่วย */
-  const contGroups={};
-  continueOrders.forEach(o=>{
+/* 1 order = 1 แถวเสมอ จัดกลุ่มตามผู้ป่วย และเรียง DTX ไว้ท้ายกลุ่ม */
+function renderSection(bodyId,countId,orders,actions){
+  document.getElementById(countId).textContent=`${orders.length} รายการ`;
+  const groups=new Map();
+  orders.forEach(o=>{
     const key=`${o.bed}__${o.patientName}`;
-    if(!contGroups[key]) contGroups[key]={bed:o.bed,patientName:o.patientName,orders:[]};
-    contGroups[key].orders.push(o);
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(o);
   });
-
-  Object.values(contGroups).forEach(g=>{
-    g.orders.forEach((o,i)=>{
-      const tr=document.createElement('tr');
-      const patCell=i===0?`<td rowspan="${g.orders.length}" style="vertical-align:middle"><strong>${esc(g.bed)}</strong></td><td rowspan="${g.orders.length}" style="vertical-align:middle"><strong>${esc(g.patientName)}</strong></td>`:'';
-      tr.innerHTML=`${patCell}
-        <td><strong>${esc(o.orderType)}</strong> <span class="continue-badge">∞</span><br><small>${esc(o.note||'-')}</small></td>
-        <td>${esc((o.scheduleTimes||[]).join(', '))||'-'}</td>
-        <td><div class="action-btns">
-          <button class='btn btn-stop' onclick="stopContinue('${esc(o.id)}')">หยุด</button>
-        </div></td>`;
-      continueRows.appendChild(tr);
+  const html=[];
+  groups.forEach(items=>{
+    items.sort((a,b)=>isDtxOrder(a.orderType,a.note)-isDtxOrder(b.orderType,b.note));
+    items.forEach((o,i)=>{
+      const patient=i===0?`<td rowspan="${items.length}" class="patient-cell"><strong>${esc(o.bed)}</strong></td><td rowspan="${items.length}" class="patient-cell"><strong>${esc(o.patientName)}</strong></td>`:'';
+      const results=Object.entries(o.completionNotes||{}).map(([t,v])=>t==='done'?esc(v):`${esc(t)}: ${esc(v)}`).join(' | ')||'-';
+      const doneTimes=(o.completedTimes||[]).map(t=>t==='done'?'ทำแล้ว':esc(t)).join(', ')||'-';
+      html.push(`<tr data-id="${esc(o.id)}">${patient}
+        <td>${o.priority==='urgent'?'<span class="urgent-badge">ด่วน</span>':''}<strong>${esc(o.orderType||'-')}</strong>${o.isContinue?' <span class="continue-badge">∞</span>':''}<br><small>${esc(o.note||'-')}</small></td>
+        <td>${(o.scheduleTimes||[]).map(esc).join(', ')||'-'}<br><small>ทำแล้ว: ${doneTimes}</small><br><small>ผล: ${results}</small></td>
+        <td><span class="pill ${esc(o.status)}">${statusLabel(o.status)}</span>${o.isContinue&&!o.continueActive&&o.status!=='cancelled'?'<small class="stopped-note">หยุดแล้ว เวรถัดไปไม่ขึ้น</small>':''}</td>
+        <td><div class="action-btns">${actions(o)}</div></td></tr>`);
     });
   });
-
-  /* Render Today — group ตามผู้ป่วย */
-  const groups={};
-  const groupList=[];
-  todayOrders.forEach(o=>{
-    const key=`${o.bed}__${o.patientName}`;
-    if(!groups[key]){groups[key]={bed:o.bed,patientName:o.patientName,orders:[]};groupList.push(groups[key]);}
-    groups[key].orders.push(o);
-  });
-
-  groupList.forEach(g=>{
-    const regularItems=g.orders.filter(o=>!isDtxOrder(o.orderType,o.note));
-    const dtxItems=g.orders.filter(o=>isDtxOrder(o.orderType,o.note));
-    const totalRows=Math.max(regularItems.length,dtxItems.length,1);
-    for(let i=0;i<totalRows;i++){
-      const tr=document.createElement('tr');
-      const regOrder=regularItems[i]||null;
-      const dtxOrder=dtxItems[i]||null;
-      const patientCell=i===0?`<td rowspan='${totalRows}' style='vertical-align:middle;border-right:2px solid #e2e8f0'><strong>${esc(g.bed)}</strong></td><td rowspan='${totalRows}' style='vertical-align:middle;border-right:2px solid #e2e8f0'><strong>${esc(g.patientName)}</strong></td>`:'';
-      const noteSummary=(regOrder?.completionNotes&&Object.keys(regOrder.completionNotes).length)?Object.entries(regOrder.completionNotes).map(([t,v])=>`${esc(t)}: ${esc(v)}`).join(' | '):'-';
-      const statusOrder=regOrder||dtxOrder;
-      const isCancelled=statusOrder?.status==='cancelled';
-      const regularOrderCell=regOrder?`<strong>${esc(regOrder.orderType||'-')}</strong><br><small>${esc(regOrder.note||'-')}</small>`:'-';
-      const timeCell=regOrder?`${esc((regOrder.scheduleTimes||[]).join(', '))||'-'}<br><small>ทำแล้ว: ${esc((regOrder.completedTimes||[]).join(', '))||'-'}</small><br><small>ผล: ${noteSummary}</small>`:'-';
-      const pillStatus=statusOrder?`<span class='pill ${esc(statusOrder.status)}'>${statusLabel(statusOrder.status)}</span>`:'-';
-      const actionBtns=statusOrder?`<div class="action-btns">
-        ${statusOrder.status==='done'?`<button class='btn btn-confirm' onclick="updateStatus('${esc(statusOrder.id)}','confirmed')">✓ ยืนยัน</button>`:''}
-        ${!isCancelled&&statusOrder.status!=='confirmed'?`<button class='btn btn-edit' onclick='openEdit(${JSON.stringify(statusOrder)})'>แก้ไข</button>`:''}
-        ${!isCancelled&&statusOrder.status!=='confirmed'?`<button class='btn btn-neutral' onclick="updateStatus('${esc(statusOrder.id)}','cancelled')">ยกเลิก</button>`:''}
-        <button class='btn btn-danger' onclick="deleteOrder('${esc(statusOrder.id)}')">ลบ</button>
-      </div>`:'-';
-      tr.innerHTML=`${patientCell}<td>${regularOrderCell}</td><td>${timeCell}</td><td>${pillStatus}</td><td>${actionBtns}</td>`;
-      rows.appendChild(tr);
-    }
-  });
+  document.getElementById(bodyId).innerHTML=html.join('');
 }
+
+document.querySelector('.table-wrap').addEventListener('click',e=>{
+  const button=e.target.closest('[data-action]');
+  if(!button) return;
+  const o=ordersById.get(button.closest('tr').dataset.id);
+  if(!o) return;
+  const action=button.dataset.action;
+  if(action==='edit') openEdit(o);
+  if(action==='stop') openStop(o);
+  if(action==='confirm') updateStatus(o.id,'confirmed');
+  if(action==='cancel') updateStatus(o.id,'cancelled');
+  if(action==='delete') deleteOrder(o.id);
+});
 
 function getExpectedShift(timeStr){
   const m=timeStr.trim().match(/^(\d{1,2}):(\d{2})$/);
@@ -349,14 +417,17 @@ async function createOrder(){
     if(!confirm(msg)) return;
   }
 
-  const isContinue=document.getElementById('isContinue').checked;
-  const body={patientName:patientName.value,bed:bed.value,note:note.value,priority:priority.value,orderDate:orderDate.value,shift:shift.value,orderItems:items,isContinue};
-  const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const payload=await r.json();
-  if(!r.ok){alert(payload.message||'บันทึกไม่สำเร็จ');return;}
+  const isContinue=document.getElementById('isContinue');
+  const body={patientName:patientName.value,bed:bed.value,note:note.value,priority:priority.value,orderDate:orderDate.value,shift:shift.value,orderItems:items,isContinue:isContinue.checked};
+  const createBtn=document.getElementById('createBtn');
+  createBtn.disabled=true;
+  const saved=await save('/api/orders','POST',body);
+  createBtn.disabled=false;
+  if(!saved) return;
   patientName.value='';bed.value='';note.value='';
+  /* ล้างให้หมด ไม่ให้ "ด่วน" หรือ "Continue" ติดไปผู้ป่วยคนถัดไป */
+  priority.value='normal';isContinue.checked=false;
   orderLineRows.innerHTML=''; addOrderLine();
-  loadOrders();
 }
 
 /* ===== ORDER TEMPLATES — ดึงจาก Supabase ===== */
@@ -550,22 +621,29 @@ function parseOrderItems(){
   }).filter((x)=>x.orderType);
 }
 
-async function stopContinue(id){
-  const choice=confirm('หยุด Continue Order นี้\n\nกด OK = off ทันที (หายจากเวรนี้และเวรถัดไป)\nกด Cancel = off เวรถัดไป (เวรนี้ยังเห็นอยู่)');
-  if(choice){
-    /* off ทันที — ยกเลิก order นี้เลย */
-    await fetch(`/api/orders/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'cancelled'})});
-    await fetch(`/api/orders/${id}/continue`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({continueActive:false})});
-  } else {
-    /* off เวรถัดไป — แค่ปิด continue_active */
-    await fetch(`/api/orders/${id}/continue`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({continueActive:false})});
-  }
-  loadOrders();
+/* ===== หยุด continue ===== */
+const stopModal=document.getElementById('stopModal');
+let stopTarget=null;
+function openStop(o){
+  /* จำเวรที่เห็นตอนกด เผื่อเปลี่ยนวัน/เวรระหว่างนั้น */
+  stopTarget={id:o.id,scope:loadedScope};
+  document.getElementById('stopSummary').textContent=`เตียง ${o.bed} ${o.patientName}: ${o.orderType}`;
+  stopModal.classList.add('open');
+  document.getElementById('stopBack').focus();
 }
+function closeStop(){ stopModal.classList.remove('open'); stopTarget=null; }
+stopModal.addEventListener('click',e=>{
+  if(e.target===stopModal||e.target.id==='stopBack'){ closeStop(); return; }
+  const choice=e.target.closest('[data-stop]');
+  if(!choice||!stopTarget) return;
+  const {id,scope}=stopTarget;
+  closeStop();
+  save(`/api/orders/${id}/continue`,'PATCH',{stop:choice.dataset.stop,...scope});
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeStop(); });
 
-async function updateStatus(id,status){
-  await fetch(`/api/orders/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
-  loadOrders();
+function updateStatus(id,status){
+  return save(`/api/orders/${id}/status`,'PATCH',{status});
 }
 
 /* ===== แก้ไข order ===== */
@@ -596,25 +674,23 @@ async function saveEdit(){
     note:document.getElementById('editNote').value,
     isIv:document.getElementById('editIsIv').checked,
   };
-  const r=await fetch(`/api/orders/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d=await r.json();
-  if(!r.ok){alert(d.message||'แก้ไขไม่สำเร็จ');return;}
-  closeModal();
-  loadOrders();
+  if(await save(`/api/orders/${id}`,'PATCH',body)) closeModal();
 }
 
 /* ===== ลบ order ===== */
 async function deleteOrder(id){
   if(!confirm('ยืนยันลบ order นี้ออกจากระบบ?')) return;
-  const r=await fetch(`/api/orders/${id}`,{method:'DELETE'});
-  if(!r.ok){alert('ลบไม่สำเร็จ');return;}
-  loadOrders();
+  await save(`/api/orders/${id}`,'DELETE');
 }
 
 async function createShareLink(){
-  const r=await fetch('/api/orders/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:orderDate.value,shift:shift.value})});
-  const d=await r.json();
-  if(!r.ok){alert(d.message||'สร้างลิงก์ไม่สำเร็จ');return;}
+  let d;
+  try{ d=await api('/api/orders/share','POST',{date:orderDate.value,shift:shift.value}); }
+  catch(e){
+    if(e.sessionExpired) showNotice('เซสชันหมดอายุ ยังไม่ได้สร้างลิงก์',true);
+    else alert(e.message);
+    return;
+  }
   const full=location.origin+d.shareUrl;
   const dtxFull=location.origin+d.shareUrl.replace('order-view.html','dtx-view.html');
   const ioFull=location.origin+d.shareUrl.replace('order-view.html','io-view.html');
@@ -632,6 +708,8 @@ document.getElementById('editModal').addEventListener('click',function(e){
 addOrderLine();
 loadOrders();
 loadTemplates().then(() => {/* templates loaded */});
+orderDate.addEventListener('change',loadOrders);
+shift.addEventListener('change',loadOrders);
 setInterval(loadOrders,10000);
 </script>
 </body>
