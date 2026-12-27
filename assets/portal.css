@@ -1,0 +1,71 @@
+/* ชุดสี ฟอนต์ และปุ่มกลางของ Stroke Unit Portal
+   ค่าสีตรงกับ stroke-learning/THEME.md ถ้าแก้ที่หนึ่งให้แก้อีกที่ด้วย */
+:root {
+  --canvas: #f3f6fb;
+  --surface: #ffffff;
+  --muted: #edf4fc;
+  --border: #dfe7f3;
+  --control: #74849c;
+  --heading: #1f2a44;
+  --text: #334155;
+  --subtle: #52647d;
+  --brand: #0f6ab8;
+  --brand-hover: #084e8a;
+  --danger: #b42318;
+  --danger-soft: #fee4e2;
+  --warn: #93370d;
+  --warn-soft: #fef0c7;
+  --ok: #05603a;
+  --ok-soft: #d7f5e3;
+  --radius: 12px;
+  --tap: 48px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font: 400 1rem/1.5 Prompt, "Leelawadee UI", Thonburi, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3 { margin: 0; color: var(--heading); line-height: 1.3; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+.btn {
+  min-height: var(--tap); padding: 8px 16px;
+  border: 1px solid var(--control); border-radius: var(--radius);
+  background: var(--surface); color: var(--heading); font-weight: 500; cursor: pointer;
+}
+.btn:hover { background: var(--muted); }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-hover); }
+.btn-danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+.input {
+  min-height: var(--tap); padding: 8px 12px;
+  border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface);
+}
+.input::placeholder { color: var(--subtle); opacity: 1; }
+.input:disabled { background: var(--canvas); color: var(--subtle); }
+
+.badge {
+  display: inline-block; padding: 1px 8px; border-radius: 6px;
+  font-size: .875rem; font-weight: 600; white-space: nowrap;
+  background: var(--muted); color: var(--heading);
+}
+.badge-urgent { background: var(--danger); color: #fff; }
+.badge-low { background: var(--danger-soft); color: var(--danger); }
+.badge-high { background: var(--warn-soft); color: var(--warn); }
+.badge-ok { background: var(--ok-soft); color: var(--ok); }
+
+.notice { padding: 10px 16px; background: var(--danger); color: #fff; font-weight: 500; }
