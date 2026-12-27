@@ -1,716 +1,191 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Order Dashboard</title>
-  <style>
-    :root{--bg:#eef2ff;--card:#ffffff;--line:#dbe4ff;--text:#0f172a;--muted:#475569;--pri:#2563eb;--pri-dark:#1d4ed8}
-    *{box-sizing:border-box}
-    body{font-family:Prompt,system-ui,sans-serif;background:linear-gradient(160deg,#eef2ff,#f8fafc 60%);margin:0;color:var(--text)}
-    .wrap{max-width:1220px;margin:22px auto;padding:0 16px}
-    .title{margin:0 0 14px;font-size:2.1rem;color:#0b2a58}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 10px 26px rgba(30,64,175,.08)}
-    .card h3{margin:0 0 14px;font-size:1.8rem;color:#0b2a58}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-    .field{display:flex;flex-direction:column;gap:6px}
-    .field label{font-size:.9rem;font-weight:600;color:#334155}
-    input,select,textarea,button{font:inherit}
-    input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;transition:.15s border-color,.15s box-shadow}
-    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
-    textarea{min-height:76px;resize:vertical}
-    .hint{font-size:.82rem;color:var(--muted);line-height:1.5;white-space:pre-line;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:8px}
-    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-    .btn{padding:10px 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-weight:600}
-    .btn-primary{background:linear-gradient(135deg,var(--pri),var(--pri-dark));color:#fff}
-    .btn-soft{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe}
-    .btn-neutral{background:#f1f5f9;color:#0f172a;border-color:#cbd5e1}
-    .btn-danger{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
-    .btn-edit{background:#fef9c3;color:#854d0e;border-color:#fde047}
-    #share{margin-top:10px;color:#0f766e;word-break:break-all}
-    .order-lines{grid-column:span 3;border:1px solid #dbe4ff;border-radius:12px;padding:10px;background:#f8faff}
-    .line-head,.line-row{display:grid;grid-template-columns:2.4fr 1.6fr 1.6fr 40px auto;gap:8px;align-items:center}
-    .line-head{font-size:.82rem;font-weight:700;color:#334155;padding:0 4px 6px}
-    .line-row{margin-bottom:8px}
-    .line-row button{padding:8px 10px}
-    .table-wrap{overflow-x:auto}
-    table{width:100%;border-collapse:collapse;background:#fff}
-    th,td{padding:12px 10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
-    th{font-size:1.3rem;color:#0b2a58;background:#f8faff}
-    .pending{background:#fef3c7;color:#92400e}
-    .in_progress{background:#dbeafe;color:#1e40af}
-    .done{background:#dcfce7;color:#166534}
-    .cancelled{background:#dc2626;color:#fff}
-    .confirmed{background:#6d28d9;color:#fff}
-    .btn-confirm{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
-    .pill{padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:700;display:inline-block}
-    .action-btns{display:flex;gap:6px;flex-wrap:wrap}
-    .action-btns button{padding:6px 10px;font-size:.8rem}
-    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
-    .modal-overlay.open{display:flex}
-    .modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:580px;box-shadow:0 20px 60px rgba(0,0,0,.2);margin:16px}
-    .modal h3{margin:0 0 16px;color:#0b2a58;font-size:1.3rem}
-    .modal .actions{margin-top:16px}
-    @media(max-width:900px){.grid{grid-template-columns:1fr}.title{font-size:1.8rem}}
-    /* Autocomplete */
-    .ac-wrap{position:relative;width:100%}
-    .ac-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #bfdbfe;border-radius:10px;box-shadow:0 8px 24px rgba(37,99,235,.13);z-index:50;max-height:220px;overflow-y:auto;margin-top:3px;display:none}
-    .ac-list.open{display:block}
-    .ac-item{padding:9px 13px;cursor:pointer;font-size:.95rem;border-bottom:1px solid #f1f5f9;display:flex;flex-direction:column;gap:2px}
-    .ac-item:last-child{border-bottom:none}
-    .ac-item:hover,.ac-item.active{background:#eff6ff}
-    .ac-item .ac-name{font-weight:700;color:#1e3a8a}
-    .ac-item .ac-sub{font-size:.78rem;color:#64748b}
-    .ac-highlight{color:#2563eb}
-    /* Continue */
-    .continue-badge{background:#dbeafe;color:#1e40af;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:700;margin-left:4px}
-    .btn-stop{background:#fee2e2;color:#dc2626;border-color:#fca5a5}
-    .section-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#eff6ff;border-bottom:1px solid #dbeafe;cursor:pointer;user-select:none}
-    .section-header.yellow{background:#fffbeb;border-color:#fef3c7}
-    .section-title{font-weight:700;font-size:.95rem;color:#1e40af;display:flex;align-items:center;gap:8px}
-    .section-title.yellow{color:#92400e}
-    .section-count{font-size:.78rem;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1e40af;font-weight:600}
-    .section-count.yellow{background:#fef3c7;color:#92400e}
-    .section-toggle{font-size:.8rem;color:#64748b}
-    .urgent-badge{background:#b91c1c;color:#fff;font-size:.78rem;padding:2px 8px;border-radius:4px;font-weight:700;margin-right:4px}
-    .stopped-note{display:block;margin-top:6px;color:#991b1b;font-weight:600}
-    .patient-cell{vertical-align:middle;border-right:2px solid #e2e8f0}
-    .notice{display:none;position:sticky;top:0;z-index:90;background:#991b1b;color:#fff;padding:12px 16px;text-align:center;font-weight:600}
-    .notice.open{display:block}
-    .notice a{color:#fff;margin-left:8px}
-    .stop-choices{display:flex;flex-direction:column;gap:10px}
-    .stop-choices .btn{text-align:left}
-    .stop-choices small{display:block;font-weight:400}
-    .btn:disabled{opacity:.6;cursor:wait}
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order | Stroke Unit</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/assets/portal.css" rel="stylesheet">
+<style>
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 12px; }
+.top { padding-top: 12px; padding-bottom: 12px; }
+.top nav { display: flex; justify-content: space-between; align-items: center; }
+.top nav a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--brand); font-weight: 500; }
+.link-button { min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--brand); font-weight: 500; cursor: pointer; }
+.title-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 24px; }
+.title-row h1 { font-size: 1.5rem; font-weight: 600; }
+.updated { margin: 0; color: var(--subtle); font-size: .875rem; }
+.scope { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.scope label { display: grid; font-size: .875rem; color: var(--subtle); }
+.scope .input { font-size: 1rem; color: var(--heading); }
+.scope-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; padding: 8px 16px; border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-weight: 500; }
+
+.bar { position: sticky; top: 0; z-index: 10; background: var(--surface); border-block: 1px solid var(--border); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; }
+.filter { padding: 6px 12px; }
+.filter[data-alert="true"] { color: var(--danger); border-color: var(--danger); }
+.filter[aria-pressed="true"] { background: var(--heading); border-color: var(--heading); color: #fff; }
+.main-actions { display: flex; gap: 8px; }
+
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); align-items: start; gap: 16px; padding-top: 16px; padding-bottom: 88px; }
+.patient { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.patient > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 16px; background: var(--muted); }
+.patient h2 { min-width: 0; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; }
+.patient h2 strong { margin-right: 6px; font-size: 1.125rem; font-weight: 700; white-space: nowrap; }
+.patient > header .btn { flex: none; padding: 6px 12px; }
+.bed-warning { margin: 0; padding: 8px 16px; background: var(--warn-soft); color: var(--warn); font-size: .9375rem; }
+
+.order { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 12px 16px; }
+.order + .order, .finished { border-top: 1px solid var(--border); }
+.order-main { flex: 1 1 220px; min-width: 0; }
+.order-name { color: var(--heading); font-weight: 600; overflow-wrap: anywhere; }
+.order-note { margin: 0; font-size: .9375rem; overflow-wrap: anywhere; }
+.order-stopped { margin: 0; color: var(--danger); font-size: .9375rem; font-weight: 500; }
+.order[data-status="cancelled"] .order-name { text-decoration: line-through; color: var(--subtle); }
+.order-actions { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; }
+.order-actions .btn { padding: 6px 12px; }
+.times { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.times li { padding: 3px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: .9375rem; overflow-wrap: anywhere; }
+.times .clock { font-weight: 600; font-variant-numeric: tabular-nums; }
+.times .result { color: var(--heading); font-size: 1.0625rem; font-weight: 700; }
+.times [data-state="done"] { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+.times [data-state="late"] { background: var(--danger-soft); border-color: transparent; color: var(--danger); font-weight: 500; }
+.times [data-state="due"] { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+.times [data-state="elsewhere"], .times [data-state="cancelled"] { color: var(--subtle); }
+.finished > summary { display: flex; align-items: center; min-height: var(--tap); padding: 0 16px; color: var(--subtle); font-size: .9375rem; cursor: pointer; }
+.finished > summary::before { content: "›"; margin-right: 8px; font-size: 1.25rem; }
+.finished[open] > summary::before { transform: rotate(90deg); }
+.empty { grid-column: 1 / -1; margin: 40px 0; text-align: center; }
+.empty h2 { font-size: 1.125rem; font-weight: 600; }
+
+dialog { width: min(100% - 24px, 480px); max-height: calc(100dvh - 24px); padding: 20px; border: 0; border-radius: 16px; color: var(--text); background: var(--surface); }
+dialog::backdrop { background: rgb(31 42 68 / .5); }
+dialog h2 { font-size: 1.25rem; font-weight: 600; }
+.choices { display: grid; gap: 8px; }
+.choices .btn { text-align: left; }
+.choices small { display: block; font-weight: 400; }
+#shareDialog { width: min(100% - 24px, 640px); }
+.share-item { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); }
+.share-item > div { grid-column: 1 / -1; }
+.share-item small { margin-left: 8px; color: var(--subtle); font-size: .875rem; }
+.share-item .input { min-width: 0; width: 100%; font-size: .875rem; }
+.share-item a { display: inline-flex; align-items: center; text-decoration: none; }
+
+#formDialog { width: min(100%, 600px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border-radius: 0; }
+#orderForm { display: flex; flex-direction: column; height: 100%; }
+.form-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.form-head p { margin: 0; color: var(--subtle); }
+.form-body { flex: 1; overflow-y: auto; padding: 16px; }
+.form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+.form-foot .btn { flex: 1; }
+.label { display: grid; gap: 4px; min-width: 0; color: var(--heading); font-weight: 500; }
+.label .input { width: 100%; font-weight: 400; }
+.patient-fields { display: grid; grid-template-columns: 112px 1fr; gap: 12px; }
+.patient-list { display: flex; flex-wrap: wrap; gap: 8px; max-height: 172px; margin: 4px 0 16px; padding: 3px; overflow-y: auto; }
+.patient-list .btn { max-width: 100%; padding: 6px 12px; text-align: left; overflow-wrap: anywhere; }
+.toggles { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 12px 0; }
+.toggle { display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap); color: var(--heading); font-weight: 500; cursor: pointer; }
+.toggle input { width: 24px; height: 24px; margin: 0; accent-color: var(--brand); }
+.toggle small { font-size: .875rem; font-weight: 400; color: var(--subtle); }
+.line { display: grid; gap: 12px; margin-bottom: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); }
+.time-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.time-chips .btn { min-width: 62px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+.btn[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.line-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.warning { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: .9375rem; }
+.error { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-weight: 500; }
+.error a { color: inherit; }
+
+.toast { position: fixed; z-index: 20; left: 50%; bottom: 16px; translate: -50% 0; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 24px); padding: 6px 8px 6px 20px; border-radius: var(--radius); background: var(--heading); color: #fff; }
+.toast p { margin: 0; padding: 8px 12px 8px 0; }
+.toast .btn { flex: none; background: transparent; border-color: #fff; color: #fff; }
+@media (min-width: 700px) { .wrap { padding-left: 24px; padding-right: 24px; } }
+@media (max-width: 699px) {
+  .main-actions, .main-actions .btn { flex: 1; }
+  .scope { display: grid; grid-template-columns: 1fr 1fr; margin-left: 0; width: 100%; }
+  .scope .input { width: 100%; min-width: 0; padding-left: 10px; padding-right: 6px; }
+  .filters { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 3px 12px; }
+  .filter { flex: none; }
+  .order-actions { flex: 1 1 100%; }
+}
+</style>
 </head>
 <body>
-
-<div class="notice" id="notice" role="alert"></div>
-
-<!-- Modal หยุด continue -->
-<div class="modal-overlay" id="stopModal">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stopTitle">
-    <h3 id="stopTitle">หยุด Continue Order</h3>
-    <p id="stopSummary"></p>
-    <div class="stop-choices">
-      <button class="btn btn-soft" data-stop="after_shift">หยุดหลังจบเวรนี้<small>เวรนี้ยังต้องทำต่อ เวรถัดไปไม่ขึ้น</small></button>
-      <button class="btn btn-stop" data-stop="now">หยุดทันที<small>Member จะเห็นว่ายกเลิกแล้ว</small></button>
-      <button class="btn btn-neutral" id="stopBack">ไม่หยุด กลับไปก่อน</button>
+<div class="notice" id="notice" role="alert" hidden></div>
+<header class="wrap top">
+  <nav aria-label="เมนู"><a href="index.html">กลับหน้าแรก</a><button class="link-button" id="logout" type="button">ออกจากระบบ</button></nav>
+  <div class="title-row">
+    <div><h1 id="title">Order</h1><p class="updated" id="updated">กำลังโหลด</p></div>
+    <div class="scope">
+      <label>วันที่<input class="input" type="date" id="orderDate"></label>
+      <label>เวร<select class="input" id="shift">
+        <option value="night">ดึก (00:00-07:59)</option><option value="morning">เช้า (08:00-15:59)</option><option value="afternoon">บ่าย (16:00-23:59)</option>
+      </select></label>
     </div>
   </div>
-</div>
+  <div class="scope-hint" id="scopeHint" role="status" hidden><span id="scopeHintText"></span><button class="btn" id="goCurrent" type="button"></button></div>
+</header>
+<div class="bar"><div class="wrap">
+  <div class="filters" id="filters" role="group" aria-label="กรองรายการ"></div>
+  <div class="main-actions">
+    <button class="btn" id="shareButton" type="button">ลิงก์ส่งทีม</button>
+    <button class="btn btn-primary" id="addButton" type="button">รับ order</button>
+  </div>
+</div></div>
+<main class="wrap board" id="board"></main>
 
-<!-- Modal แก้ไข order -->
-<div class="modal-overlay" id="editModal">
-  <div class="modal">
-    <h3>แก้ไข Order</h3>
-    <input type="hidden" id="editId" />
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-      <div class="field"><label>ชื่อผู้ป่วย</label><input id="editPatientName" /></div>
-      <div class="field"><label>เตียง/ห้อง</label><input id="editBed" /></div>
-      <div class="field"><label>ความเร่งด่วน</label>
-        <select id="editPriority">
-          <option value="normal">ปกติ</option>
-          <option value="urgent">ด่วน</option>
-        </select>
+<dialog id="formDialog" aria-labelledby="formTitle">
+  <form id="orderForm" autocomplete="off">
+    <div class="form-head"><div><h2 id="formTitle">รับ order</h2><p id="formScope"></p></div><button class="btn" type="button" data-close>ปิด</button></div>
+    <div class="form-body">
+      <p class="error" id="formError" role="alert" hidden></p>
+      <div id="patientChoices"><span class="label">เลือกผู้ป่วยที่มีอยู่ หรือพิมพ์ใหม่ด้านล่าง</span><div class="patient-list" id="patientList"></div></div>
+      <div class="patient-fields">
+        <label class="label">เตียง<input class="input" name="bed" required></label>
+        <label class="label">ชื่อผู้ป่วย<input class="input" name="patientName" required></label>
       </div>
-      <div class="field"><label>ประเภท Order</label><input id="editOrderType" /></div>
-      <div class="field"><label>เวลา (คั่นด้วย ,)</label><input id="editScheduleTimes" placeholder="เช่น 10:00,15:00" /></div>
-      <div class="field"><label>หมายเหตุ</label><input id="editNote" /></div>
-      <div class="field" style="grid-column:span 2">
-        <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
-          <input type="checkbox" id="editIsIv" style="width:20px;height:20px;accent-color:#2563eb">
-          <span>เป็นยา iv (member จะเห็นช่องกรอก ml)</span>
-        </label>
+      <p class="warning" id="nameWarning" style="margin-top:8px" hidden></p>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" name="urgent">ด่วน</label>
+        <label class="toggle" id="continueField"><input type="checkbox" name="isContinue"><span>ต่อเนื่อง <small>ขึ้นทุกเวรจนกว่าจะกดหยุด</small></span></label>
       </div>
+      <p class="warning" id="lockedHint" style="margin-bottom:12px" hidden>order ต่อเนื่องแก้ได้เฉพาะผู้ป่วย ด่วน และหมายเหตุ ถ้าจะเปลี่ยนรายการหรือเวลา ให้กดหยุดแล้วรับใหม่</p>
+      <div id="lines"></div>
+      <button class="btn" id="addLine" type="button">+ เพิ่มอีกรายการ</button>
+      <label class="label" id="commonNote" style="margin-top:16px">หมายเหตุรวม ใส่ให้ทุกรายการ (ไม่บังคับ)<input class="input" name="note" placeholder="เช่น keep BP &lt; 180/100"></label>
     </div>
-    <div class="actions">
-      <button class="btn btn-primary" onclick="saveEdit()">บันทึก</button>
-      <button class="btn btn-neutral" onclick="closeModal()">ยกเลิก</button>
+    <div class="form-foot"><button class="btn btn-primary" id="submitForm" type="submit">บันทึก order</button></div>
+  </form>
+</dialog>
+
+<template id="lineTemplate">
+  <div class="line">
+    <label class="label">รายการ order<input class="input" data-field="orderType" list="templateList" placeholder="เช่น DTX หรือ CBC, BUN, Cr"></label>
+    <div>
+      <label class="label">เวลา<input class="input" data-field="times" placeholder="แตะเลือกด้านล่าง หรือพิมพ์ 10:00, 14:00"></label>
+      <div class="time-chips" role="group" aria-label="เลือกเวลา" style="margin-top:8px"></div>
+      <p class="warning line-warning" style="margin-top:8px" hidden></p>
     </div>
-  </div>
-</div>
-
-<script>
-(async () => {
-  try {
-    const r = await fetch('/api/session', { credentials: 'same-origin' });
-    if (!r.ok) window.location.href = 'login.html';
-  } catch (e) {
-    window.location.href = 'login.html';
-  }
-})();
-</script>
-
-<div class="wrap">
-  <h1 class="title">Order Dashboard (Incharge)</h1>
-  <div class="card">
-    <h3>เลือกวันที่/เวร</h3>
-    <div class="grid">
-      <div class="field"><label for="orderDate">วันที่</label><input id="orderDate" type="date" /></div>
-      <div class="field"><label for="shift">เวร</label>
-        <select id="shift"><option value="morning">เช้า (08:00-15:59)</option><option value="afternoon">บ่าย (16:00-23:59)</option><option value="night">ดึก (00:00-07:59)</option></select>
-        <small id="shiftAuto" style="color:#2563eb;font-size:.78rem"></small>
-      </div>
-      <div class="field"><label>&nbsp;</label><button class="btn btn-neutral" onclick="loadOrders()">โหลดรายการ</button></div>
+    <label class="label">หมายเหตุ (ไม่บังคับ)<input class="input" data-field="note"></label>
+    <div class="line-foot">
+      <label class="toggle"><input type="checkbox" data-field="isIv"><span>ให้ทาง IV <small>Member จะเห็นช่องกรอก ml</small></span></label>
+      <button class="link-button" type="button" data-save-template hidden>บันทึกเป็นรายการประจำ</button>
+      <button class="link-button" type="button" data-remove>เอารายการนี้ออก</button>
     </div>
   </div>
+</template>
+<datalist id="templateList"></datalist>
 
-  <div class="card">
-    <h3>รับ Order ใหม่</h3>
-    <div class="grid">
-      <div class="field"><label for="patientName">ชื่อผู้ป่วย</label><input id="patientName" placeholder="เช่น พันบัตร" /></div>
-      <div class="field"><label for="bed">เตียง/ห้อง</label><input id="bed" placeholder="เช่น 20" /></div>
-      <div class="field"><label for="priority">ความเร่งด่วน</label><select id="priority"><option value="normal">ปกติ</option><option value="urgent">ด่วน</option></select></div>
-      <div class="field"><label for="note">หมายเหตุรวม (ไม่บังคับ)</label><textarea id="note" placeholder="เช่น keep BP &lt; 180/100"></textarea></div>
-      <div class="order-lines">
-        <div class="line-head"><div>ประเภทออเดอร์</div><div>เวลา (คั่นด้วย ,)</div><div>หมายเหตุย่อย</div><div>iv</div><div></div></div>
-        <div id="orderLineRows"></div>
-        <button class="btn btn-soft" type="button" onclick="addOrderLine()">+ เพิ่มรายการ</button>
-        <div class="hint">ตัวอย่าง: DTX | 10:00,15:00 หรือ CBC,BUN,Cr,E-lyte | 06:00</div>
-      </div>
-    </div>
-    <div class="actions">
-      <button class="btn btn-primary" id="createBtn" onclick="createOrder()">บันทึก Order</button>
-      <button class="btn btn-soft" onclick="createShareLink()">สร้างลิงก์ให้ Member ดู</button>
-      <label style="display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:#1e40af;cursor:pointer;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px">
-        <input type="checkbox" id="isContinue" style="width:18px;height:18px;accent-color:#2563eb">
-        ∞ Continue (ขึ้นทุกเวรอัตโนมัติ)
-      </label>
-    </div>
-    <div id="share"></div>
-  </div>
+<dialog id="chooseDialog" aria-labelledby="chooseTitle"><form method="dialog">
+  <h2 id="chooseTitle"></h2><p id="chooseText"></p><div class="choices" id="chooseOptions"></div>
+</form></dialog>
+<dialog id="shareDialog" aria-labelledby="shareTitle">
+  <h2 id="shareTitle"></h2><p id="shareHint"></p><div id="shareList"></div><button class="btn" type="button" data-close>ปิด</button>
+</dialog>
+<div class="toast" id="toast" role="status" hidden><p id="toastText"></p><button class="btn" id="toastUndo" type="button">เลิกทำ</button></div>
 
-  <div class="card table-wrap">
-    <!-- Continue Section -->
-    <div class="section-header" onclick="toggleSection('continueBody','toggleContinue')">
-      <div class="section-title">🔄 Continue Orders <span class="section-count" id="continueCount">0 รายการ</span></div>
-      <span class="section-toggle" id="toggleContinue">▲ ซ่อน</span>
-    </div>
-    <div id="continueBody">
-      <table>
-        <thead><tr><th>เตียง</th><th>ผู้ป่วย</th><th>Order</th><th>เวลาที่ต้องทำ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
-        <tbody id="continueRows"></tbody>
-      </table>
-    </div>
-    <!-- Today Section -->
-    <div class="section-header yellow" onclick="toggleSection('todayBody','toggleToday')">
-      <div class="section-title yellow">📋 Order วันนี้ <span class="section-count yellow" id="todayCount">0 รายการ</span></div>
-      <span class="section-toggle" id="toggleToday">▲ ซ่อน</span>
-    </div>
-    <div id="todayBody">
-      <table>
-        <thead><tr><th>เตียง</th><th>ผู้ป่วย</th><th>Order</th><th>เวลาที่ต้องทำ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<script>
-const orderDate=document.getElementById('orderDate');
-const shift=document.getElementById('shift');
-const patientName=document.getElementById('patientName');
-const bed=document.getElementById('bed');
-const note=document.getElementById('note');
-const priority=document.getElementById('priority');
-const orderLineRows=document.getElementById('orderLineRows');
-const share=document.getElementById('share');
-
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function statusLabel(s){
-  return s==='pending'?'รอดำเนินการ':s==='in_progress'?'กำลังดำเนินการ':s==='done'?'เสร็จสิ้น':s==='cancelled'?'ยกเลิก':s==='confirmed'?'✓ ยืนยันแล้ว':esc(s);
-}
-
-function bedNum(bed){
-  const m = String(bed).match(/\d+/);
-  return m ? parseInt(m[0], 10) : 9999;
-}
-
-/* ใช้วันที่ตามเวลาเครื่อง ไม่ใช้ toISOString เพราะเป็นเวลา UTC ทำให้ช่วง 00:00-06:59 ได้วันเมื่อวาน */
-function localDate(d=new Date()){
-  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-}
-orderDate.value = localDate();
-
-/* ตั้งเวรอัตโนมัติตามเวลาปัจจุบัน */
-function getCurrentShift(){
-  const h=new Date().getHours();
-  if(h>=8&&h<16) return 'morning';
-  if(h>=16&&h<24) return 'afternoon';
-  return 'night';
-}
-shift.value=getCurrentShift();
-const shiftAuto=document.getElementById('shiftAuto');
-shiftAuto.textContent=`(ตั้งอัตโนมัติจากเวลา ${new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})})`;
-/* ถ้า incharge เปลี่ยนเองให้ล้างข้อความ */
-shift.addEventListener('change',()=>{ shiftAuto.textContent=''; });
-function toShiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
-
-function isDtxOrder(orderType,note=''){
-  const normalized=`${orderType||''} ${note||''}`.trim().toUpperCase();
-  return normalized.includes('DTX');
-}
-
-function toggleSection(bodyId, toggleId){
-  const body=document.getElementById(bodyId);
-  const tog=document.getElementById(toggleId);
-  const hidden=body.style.display==='none';
-  body.style.display=hidden?'':'none';
-  tog.textContent=hidden?'▲ ซ่อน':'▼ แสดง';
-}
-
-const notice=document.getElementById('notice');
-function showNotice(message,withLogin=false){
-  notice.textContent=message;
-  if(withLogin){
-    const link=document.createElement('a');
-    link.href='login.html'; link.target='_blank'; link.textContent='เข้าสู่ระบบใหม่ (เปิดแท็บใหม่)';
-    notice.appendChild(link);
-  }
-  notice.classList.add('open');
-}
-function hideNotice(){ notice.classList.remove('open'); }
-
-/* ทุกคำสั่งผ่านที่นี่ ถ้าไม่สำเร็จต้อง throw เสมอ ห้ามเงียบ */
-async function api(url,method='GET',body){
-  let r;
-  try{
-    r=await fetch(url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
-  }catch(e){ throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต'); }
-  const data=await r.json().catch(()=>null);
-  if(r.status===401){
-    const error=new Error('เซสชันหมดอายุ รายการนี้ยังไม่ถูกบันทึก');
-    error.sessionExpired=true;
-    throw error;
-  }
-  if(!r.ok||!data) throw new Error(data?.message||'ทำรายการไม่สำเร็จ กรุณาลองใหม่');
-  return data;
-}
-
-/* บันทึกแล้วโหลดตารางใหม่ คืน true เมื่อบันทึกสำเร็จ */
-async function save(url,method,body){
-  try{
-    await api(url,method,body);
-  }catch(e){
-    if(e.sessionExpired) showNotice(`${e.message} ข้อมูลที่กรอกยังอยู่ เข้าสู่ระบบแล้วกดบันทึกอีกครั้ง`,true);
-    else alert(e.message);
-    return false;
-  }
-  loadOrders();
-  return true;
-}
-
-let ordersById=new Map();
-let loadedScope=null;
-let loadCount=0;
-
-async function loadOrders(){
-  const scope={date:orderDate.value,shift:shift.value};
-  const thisLoad=++loadCount;
-  let data;
-  try{
-    data=await api(`/api/orders?date=${encodeURIComponent(scope.date)}&shift=${scope.shift}`);
-  }catch(e){
-    if(thisLoad!==loadCount) return;
-    if(e.sessionExpired) showNotice('เซสชันหมดอายุ รายการด้านล่างอาจไม่เป็นปัจจุบัน',true);
-    else showNotice(`โหลดรายการไม่สำเร็จ ข้อมูลด้านล่างอาจไม่เป็นปัจจุบัน (${e.message})`);
-    return;
-  }
-  /* เปลี่ยนวัน/เวรระหว่างรอ ให้ใช้ผลของครั้งล่าสุดเท่านั้น */
-  if(thisLoad!==loadCount) return;
-  hideNotice();
-  loadedScope=scope;
-  ordersById=new Map(data.orders.map(o=>[o.id,o]));
-  const sorted=[...data.orders].sort((a,b)=>bedNum(a.bed)-bedNum(b.bed));
-  renderSection('continueRows','continueCount',sorted.filter(o=>o.isContinue),continueActions);
-  renderSection('rows','todayCount',sorted.filter(o=>!o.isContinue),todayActions);
-}
-
-function continueActions(o){
-  return o.continueActive&&o.status!=='cancelled'?`<button class="btn btn-stop" data-action="stop">หยุด</button>`:'-';
-}
-function todayActions(o){
-  const open=o.status!=='cancelled'&&o.status!=='confirmed';
-  return `${o.status==='done'?'<button class="btn btn-confirm" data-action="confirm">✓ ยืนยัน</button>':''}
-    ${open?'<button class="btn btn-edit" data-action="edit">แก้ไข</button><button class="btn btn-neutral" data-action="cancel">ยกเลิก</button>':''}
-    <button class="btn btn-danger" data-action="delete">ลบ</button>`;
-}
-
-/* 1 order = 1 แถวเสมอ จัดกลุ่มตามผู้ป่วย และเรียง DTX ไว้ท้ายกลุ่ม */
-function renderSection(bodyId,countId,orders,actions){
-  document.getElementById(countId).textContent=`${orders.length} รายการ`;
-  const groups=new Map();
-  orders.forEach(o=>{
-    const key=`${o.bed}__${o.patientName}`;
-    if(!groups.has(key)) groups.set(key,[]);
-    groups.get(key).push(o);
-  });
-  const html=[];
-  groups.forEach(items=>{
-    items.sort((a,b)=>isDtxOrder(a.orderType,a.note)-isDtxOrder(b.orderType,b.note));
-    items.forEach((o,i)=>{
-      const patient=i===0?`<td rowspan="${items.length}" class="patient-cell"><strong>${esc(o.bed)}</strong></td><td rowspan="${items.length}" class="patient-cell"><strong>${esc(o.patientName)}</strong></td>`:'';
-      const results=Object.entries(o.completionNotes||{}).map(([t,v])=>t==='done'?esc(v):`${esc(t)}: ${esc(v)}`).join(' | ')||'-';
-      const doneTimes=(o.completedTimes||[]).map(t=>t==='done'?'ทำแล้ว':esc(t)).join(', ')||'-';
-      html.push(`<tr data-id="${esc(o.id)}">${patient}
-        <td>${o.priority==='urgent'?'<span class="urgent-badge">ด่วน</span>':''}<strong>${esc(o.orderType||'-')}</strong>${o.isContinue?' <span class="continue-badge">∞</span>':''}<br><small>${esc(o.note||'-')}</small></td>
-        <td>${(o.scheduleTimes||[]).map(esc).join(', ')||'-'}<br><small>ทำแล้ว: ${doneTimes}</small><br><small>ผล: ${results}</small></td>
-        <td><span class="pill ${esc(o.status)}">${statusLabel(o.status)}</span>${o.isContinue&&!o.continueActive&&o.status!=='cancelled'?'<small class="stopped-note">หยุดแล้ว เวรถัดไปไม่ขึ้น</small>':''}</td>
-        <td><div class="action-btns">${actions(o)}</div></td></tr>`);
-    });
-  });
-  document.getElementById(bodyId).innerHTML=html.join('');
-}
-
-document.querySelector('.table-wrap').addEventListener('click',e=>{
-  const button=e.target.closest('[data-action]');
-  if(!button) return;
-  const o=ordersById.get(button.closest('tr').dataset.id);
-  if(!o) return;
-  const action=button.dataset.action;
-  if(action==='edit') openEdit(o);
-  if(action==='stop') openStop(o);
-  if(action==='confirm') updateStatus(o.id,'confirmed');
-  if(action==='cancel') updateStatus(o.id,'cancelled');
-  if(action==='delete') deleteOrder(o.id);
-});
-
-function getExpectedShift(timeStr){
-  const m=timeStr.trim().match(/^(\d{1,2}):(\d{2})$/);
-  if(!m) return null;
-  const h=parseInt(m[1],10);
-  if(h>=8&&h<=15) return 'morning';
-  if(h>=16&&h<=23) return 'afternoon';
-  return 'night';
-}
-
-function shiftName(s){return s==='morning'?'เช้า (08:00-15:59)':s==='afternoon'?'บ่าย (16:00-23:59)':'ดึก (00:00-07:59)';}
-
-async function createOrder(){
-  const items=parseOrderItems();
-  if(items.length===0){alert('กรุณาใส่ประเภทออเดอร์อย่างน้อย 1 รายการ');return;}
-
-  /* ตรวจสอบเวลาที่ไม่ตรงกับเวรที่เลือก */
-  const currentShift=shift.value;
-  const wrongTimes=[];
-  items.forEach(item=>{
-    item.scheduleTimes.forEach(t=>{
-      const expected=getExpectedShift(t);
-      if(expected && expected!==currentShift){
-        wrongTimes.push(`"${t}" ควรอยู่เวร${shiftName(expected)}`);
-      }
-    });
-  });
-
-  if(wrongTimes.length>0){
-    const msg=`⚠️ พบเวลาที่อาจไม่ตรงกับเวร${shiftName(currentShift)}:\n\n${[...new Set(wrongTimes)].join('\n')}\n\nต้องการบันทึกต่อไหม?`;
-    if(!confirm(msg)) return;
-  }
-
-  const isContinue=document.getElementById('isContinue');
-  const body={patientName:patientName.value,bed:bed.value,note:note.value,priority:priority.value,orderDate:orderDate.value,shift:shift.value,orderItems:items,isContinue:isContinue.checked};
-  const createBtn=document.getElementById('createBtn');
-  createBtn.disabled=true;
-  const saved=await save('/api/orders','POST',body);
-  createBtn.disabled=false;
-  if(!saved) return;
-  patientName.value='';bed.value='';note.value='';
-  /* ล้างให้หมด ไม่ให้ "ด่วน" หรือ "Continue" ติดไปผู้ป่วยคนถัดไป */
-  priority.value='normal';isContinue.checked=false;
-  orderLineRows.innerHTML=''; addOrderLine();
-}
-
-/* ===== ORDER TEMPLATES — ดึงจาก Supabase ===== */
-let ORDER_SUGGESTIONS = [];
-
-async function loadTemplates() {
-  try {
-    const r = await fetch('/api/order-templates', { credentials: 'same-origin' });
-    if (!r.ok) return;
-    const d = await r.json();
-    ORDER_SUGGESTIONS = d.templates.map(t => ({
-      id: t.id,
-      name: t.name,
-      sub: t.sub || '',
-      times: t.times || '',
-      is_default: t.is_default
-    }));
-  } catch(e) { console.error('loadTemplates error', e); }
-}
-
-async function saveNewTemplate(name, times) {
-  try {
-    const r = await fetch('/api/order-templates', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, sub: 'บันทึกโดยทีม', times })
-    });
-    const d = await r.json();
-    if (r.status === 409) return;
-    if (r.ok) {
-      ORDER_SUGGESTIONS.push({ id: d.template.id, name: d.template.name, sub: d.template.sub, times: d.template.times, is_default: false });
-    }
-  } catch(e) { console.error('saveNewTemplate error', e); }
-}
-
-function highlightMatch(text, query) {
-  if (!query) return esc(text);
-  const idx = text.toLowerCase().indexOf(query.toLowerCase());
-  if (idx === -1) return esc(text);
-  return esc(text.slice(0, idx)) +
-    `<span style="color:#2563eb;font-weight:800">${esc(text.slice(idx, idx + query.length))}</span>` +
-    esc(text.slice(idx + query.length));
-}
-
-function createAutocomplete(inputEl, timesEl) {
-  const wrap = document.createElement('div');
-  wrap.className = 'ac-wrap';
-  inputEl.parentNode.insertBefore(wrap, inputEl);
-  wrap.appendChild(inputEl);
-  const list = document.createElement('div');
-  list.className = 'ac-list';
-  wrap.appendChild(list);
-
-  /* ปุ่ม "บันทึกไว้ใช้ครั้งหน้า" แบบ inline — ไม่มี popup */
-  const saveBar = document.createElement('div');
-  saveBar.style.cssText = 'display:none;margin-top:4px;';
-  saveBar.innerHTML = `<button type="button" style="font-size:.8rem;padding:4px 10px;border-radius:8px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;cursor:pointer;">+ บันทึกไว้ใช้ครั้งหน้า</button>`;
-  wrap.appendChild(saveBar);
-  saveBar.querySelector('button').onclick = async () => {
-    const val = inputEl.value.trim();
-    await saveNewTemplate(val, timesEl ? timesEl.value.trim() : '');
-    saveBar.style.display = 'none';
-    inputEl.dataset.matched = 'true';
-  };
-
-  let activeIdx = -1;
-
-  function getFiltered(q) {
-    if (!q) return ORDER_SUGGESTIONS.slice(0, 8);
-    return ORDER_SUGGESTIONS.filter(s =>
-      s.name.toLowerCase().includes(q.toLowerCase()) ||
-      s.sub.toLowerCase().includes(q.toLowerCase())
-    ).slice(0, 10);
-  }
-
-  function renderList(q) {
-    const filtered = getFiltered(q);
-    activeIdx = -1;
-    if (!filtered.length) { list.classList.remove('open'); return; }
-    list.innerHTML = filtered.map((s, i) =>
-      `<div class="ac-item" data-idx="${i}">
-        <span class="ac-name">${highlightMatch(s.name, q)}</span>
-        <span class="ac-sub">${esc(s.sub)}</span>
-      </div>`
-    ).join('');
-    list.querySelectorAll('.ac-item').forEach((el, i) => {
-      el.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        selectItem(filtered[i]);
-      });
-    });
-    list.classList.add('open');
-  }
-
-  function selectItem(s) {
-    inputEl.value = s.name;
-    if (timesEl && !timesEl.value && s.times) timesEl.value = s.times;
-    list.classList.remove('open');
-    activeIdx = -1;
-    inputEl.dataset.matched = 'true';
-    saveBar.style.display = 'none';
-  }
-
-  inputEl.addEventListener('input', () => {
-    inputEl.dataset.matched = '';
-    saveBar.style.display = 'none';
-    renderList(inputEl.value.trim());
-  });
-  inputEl.addEventListener('focus', () => renderList(inputEl.value.trim()));
-  inputEl.addEventListener('blur', () => {
-    setTimeout(() => {
-      list.classList.remove('open');
-      const val = inputEl.value.trim();
-      const alreadyMatched = inputEl.dataset.matched === 'true';
-      const existsInList = ORDER_SUGGESTIONS.some(s => s.name.toLowerCase() === val.toLowerCase());
-      /* แสดงปุ่มบันทึกเล็กๆ แทน popup */
-      if (val && !alreadyMatched && !existsInList) {
-        saveBar.style.display = 'block';
-      } else {
-        saveBar.style.display = 'none';
-      }
-    }, 150);
-  });
-  inputEl.addEventListener('keydown', (e) => {
-    const items = list.querySelectorAll('.ac-item');
-    if (!list.classList.contains('open') || !items.length) return;
-    if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = Math.min(activeIdx+1, items.length-1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = Math.max(activeIdx-1, 0); }
-    else if (e.key === 'Enter' && activeIdx >= 0) { e.preventDefault(); selectItem(getFiltered(inputEl.value.trim())[activeIdx]); return; }
-    else if (e.key === 'Escape') { list.classList.remove('open'); return; }
-    else return;
-    items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
-    if (activeIdx >= 0) items[activeIdx].scrollIntoView({ block:'nearest' });
-  });
-}
-
-function addOrderLine(orderType='',times='',lineNote='',isIv=false){
-  const row=document.createElement('div');
-  row.className='line-row';
-
-  const orderWrapDiv = document.createElement('div');
-  const orderInput = document.createElement('input');
-  orderInput.className = 'line-order';
-  orderInput.placeholder = 'เช่น DTX';
-  orderInput.value = orderType;
-  orderWrapDiv.appendChild(orderInput);
-
-  const timesInput = document.createElement('input');
-  timesInput.className = 'line-times';
-  timesInput.placeholder = 'เช่น 10:00,15:00 หรือ stat';
-  timesInput.value = times;
-
-  const noteInput = document.createElement('input');
-  noteInput.className = 'line-note';
-  noteInput.placeholder = 'หมายเหตุย่อย';
-  noteInput.value = lineNote;
-
-  /* checkbox iv */
-  const ivCheck = document.createElement('input');
-  ivCheck.type = 'checkbox';
-  ivCheck.className = 'line-iv';
-  ivCheck.checked = isIv;
-  ivCheck.title = 'ติ๊กถ้าเป็นยา iv';
-  ivCheck.style.cssText = 'width:20px;height:20px;accent-color:#2563eb;cursor:pointer';
-
-  const delBtn = document.createElement('button');
-  delBtn.className = 'btn btn-neutral';
-  delBtn.type = 'button';
-  delBtn.textContent = 'ลบ';
-  delBtn.onclick = () => { row.remove(); if(!orderLineRows.children.length) addOrderLine(); };
-
-  row.appendChild(orderWrapDiv);
-  row.appendChild(timesInput);
-  row.appendChild(noteInput);
-  row.appendChild(ivCheck);
-  row.appendChild(delBtn);
-
-  createAutocomplete(orderInput, timesInput);
-  orderLineRows.appendChild(row);
-}
-
-function parseOrderItems(){
-  return [...document.querySelectorAll('#orderLineRows .line-row')].map((row)=>{
-    const orderTypeRaw=row.querySelector('.line-order').value.trim();
-    const timesRaw=row.querySelector('.line-times').value.trim();
-    const noteRaw=row.querySelector('.line-note').value.trim();
-    const ivCheck=row.querySelector('.line-iv');
-    const scheduleTimes=timesRaw.split(',').map((x)=>x.trim()).filter(Boolean);
-    return {orderType:orderTypeRaw,scheduleTimes,lineNote:noteRaw,isIv:ivCheck?ivCheck.checked:false};
-  }).filter((x)=>x.orderType);
-}
-
-/* ===== หยุด continue ===== */
-const stopModal=document.getElementById('stopModal');
-let stopTarget=null;
-function openStop(o){
-  /* จำเวรที่เห็นตอนกด เผื่อเปลี่ยนวัน/เวรระหว่างนั้น */
-  stopTarget={id:o.id,scope:loadedScope};
-  document.getElementById('stopSummary').textContent=`เตียง ${o.bed} ${o.patientName}: ${o.orderType}`;
-  stopModal.classList.add('open');
-  document.getElementById('stopBack').focus();
-}
-function closeStop(){ stopModal.classList.remove('open'); stopTarget=null; }
-stopModal.addEventListener('click',e=>{
-  if(e.target===stopModal||e.target.id==='stopBack'){ closeStop(); return; }
-  const choice=e.target.closest('[data-stop]');
-  if(!choice||!stopTarget) return;
-  const {id,scope}=stopTarget;
-  closeStop();
-  save(`/api/orders/${id}/continue`,'PATCH',{stop:choice.dataset.stop,...scope});
-});
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeStop(); });
-
-function updateStatus(id,status){
-  return save(`/api/orders/${id}/status`,'PATCH',{status});
-}
-
-/* ===== แก้ไข order ===== */
-function openEdit(o){
-  document.getElementById('editId').value=o.id;
-  document.getElementById('editPatientName').value=o.patientName;
-  document.getElementById('editBed').value=o.bed;
-  document.getElementById('editPriority').value=o.priority;
-  document.getElementById('editOrderType').value=o.orderType;
-  document.getElementById('editScheduleTimes').value=(o.scheduleTimes||[]).join(',');
-  document.getElementById('editNote').value=o.note;
-  document.getElementById('editIsIv').checked=o.isIv===true;
-  document.getElementById('editModal').classList.add('open');
-}
-
-function closeModal(){
-  document.getElementById('editModal').classList.remove('open');
-}
-
-async function saveEdit(){
-  const id=document.getElementById('editId').value;
-  const body={
-    patientName:document.getElementById('editPatientName').value,
-    bed:document.getElementById('editBed').value,
-    priority:document.getElementById('editPriority').value,
-    orderType:document.getElementById('editOrderType').value,
-    scheduleTimes:document.getElementById('editScheduleTimes').value.split(',').map(t=>t.trim()).filter(Boolean),
-    note:document.getElementById('editNote').value,
-    isIv:document.getElementById('editIsIv').checked,
-  };
-  if(await save(`/api/orders/${id}`,'PATCH',body)) closeModal();
-}
-
-/* ===== ลบ order ===== */
-async function deleteOrder(id){
-  if(!confirm('ยืนยันลบ order นี้ออกจากระบบ?')) return;
-  await save(`/api/orders/${id}`,'DELETE');
-}
-
-async function createShareLink(){
-  let d;
-  try{ d=await api('/api/orders/share','POST',{date:orderDate.value,shift:shift.value}); }
-  catch(e){
-    if(e.sessionExpired) showNotice('เซสชันหมดอายุ ยังไม่ได้สร้างลิงก์',true);
-    else alert(e.message);
-    return;
-  }
-  const full=location.origin+d.shareUrl;
-  const dtxFull=location.origin+d.shareUrl.replace('order-view.html','dtx-view.html');
-  const ioFull=location.origin+d.shareUrl.replace('order-view.html','io-view.html');
-  share.innerHTML=`
-    <div style="margin-bottom:6px">🔗 <strong>Member:</strong> <a href='${esc(full)}' target='_blank'>${esc(full)}</a></div>
-    <div style="margin-bottom:6px">🔗 <strong>DTX (PN):</strong> <a href='${esc(dtxFull)}' target='_blank'>${esc(dtxFull)}</a></div>
-    <div>🔗 <strong>Intake IV (PN):</strong> <a href='${esc(ioFull)}' target='_blank'>${esc(ioFull)}</a></div>
-  `;
-}
-
-document.getElementById('editModal').addEventListener('click',function(e){
-  if(e.target===this) closeModal();
-});
-
-addOrderLine();
-loadOrders();
-loadTemplates().then(() => {/* templates loaded */});
-orderDate.addEventListener('change',loadOrders);
-shift.addEventListener('change',loadOrders);
-setInterval(loadOrders,10000);
-</script>
+<script src="/assets/shift-tasks.js"></script>
+<script src="/assets/incharge.js"></script>
+<script src="/assets/incharge-form.js"></script>
 </body>
 </html>

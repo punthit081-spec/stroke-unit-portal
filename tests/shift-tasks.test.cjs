@@ -74,3 +74,38 @@ test('a DTX value and its care note survive being split and joined', () => {
   }
   assert.deepEqual(tasks.splitDtx('62, 50% glucose'), { value: '62', action: '50% glucose' });
 });
+
+test('the current and previous shifts follow the local clock across midnight and month ends', () => {
+  const scopeAt = (text) => tasks.currentScope(new Date(text));
+  assert.deepEqual(scopeAt('2026-01-10T00:00:00'), { date: '2026-01-10', shift: 'night' });
+  assert.deepEqual(scopeAt('2026-01-10T08:00:00'), { date: '2026-01-10', shift: 'morning' });
+  assert.deepEqual(scopeAt('2026-01-10T23:59:00'), { date: '2026-01-10', shift: 'afternoon' });
+  assert.deepEqual(tasks.previousScope({ date: '2026-03-01', shift: 'night' }), { date: '2026-02-28', shift: 'afternoon' });
+  assert.deepEqual(tasks.previousScope({ date: '2026-03-01', shift: 'afternoon' }), { date: '2026-03-01', shift: 'morning' });
+});
+
+test('typed times are normalised without breaking times that already have results', () => {
+  assert.deepEqual(tasks.normalizeTimes('9.00, 14:00 14:00 STAT,prn'), ['09:00', '14:00', 'stat', 'prn']);
+  assert.deepEqual(tasks.normalizeTimes('q 4 hr'), ['q 4 hr']);
+  assert.deepEqual(tasks.normalizeTimes('9.00 10:00'), ['09:00', '10:00']);
+  assert.deepEqual(tasks.normalizeTimes('9.00, 9:30', ['9.00']), ['9.00', '09:30']);
+  assert.deepEqual(tasks.normalizeTimes(' , '), []);
+});
+
+test('the incharge is warned about unreadable times and times outside the shift', () => {
+  assert.equal(tasks.timeWarnings(['10:00', 'stat'], scope, false).length, 0);
+  assert.match(tasks.timeWarnings(['0800'], scope, false)[0], /0800 ไม่ใช่รูปแบบเวลา/);
+  assert.match(tasks.timeWarnings(['22:00'], scope, false)[0], /22:00 ไม่อยู่ในเวรเช้า/);
+  assert.equal(tasks.timeWarnings(['06:00', '22:00'], scope, true).length, 0);
+});
+
+test('each time on the board has one clear state', () => {
+  const state = (extra, clock, time = '10:00') => tasks.taskState(order({ scheduleTimes: [time], ...extra }), time, scope, at(clock));
+  assert.equal(state({}, '08:30'), 'later');
+  assert.equal(state({}, '09:00'), 'due');
+  assert.equal(state({}, '10:01'), 'late');
+  assert.equal(state({ completedTimes: ['10:00'] }, '12:00'), 'done');
+  assert.equal(state({ status: 'cancelled' }, '12:00'), 'cancelled');
+  assert.equal(state({ isContinue: true }, '12:00', '22:00'), 'elsewhere');
+  assert.equal(state({}, '12:00', '22:00'), 'later');
+});

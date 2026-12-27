@@ -1,4 +1,4 @@
-// แปลง order ของเวรเป็นงานเรียงตามเวลา (ไม่แตะหน้าจอ จึงทดสอบด้วย node ได้)
+// กติกาเรื่องเวร เวลา และ DTX ที่หน้า Order กับหน้า Member ใช้ร่วมกัน (ไม่แตะหน้าจอ จึงทดสอบด้วย node ได้)
 const ShiftTasks = (() => {
   const SHIFT_LABELS = { night: 'ดึก', morning: 'เช้า', afternoon: 'บ่าย' };
   const SHIFT_START_HOUR = { night: 0, morning: 8, afternoon: 16 };
@@ -7,6 +7,43 @@ const ShiftTasks = (() => {
   // เกณฑ์ DTX (mg/dL) ใช้ร่วมกันทุกหน้า
   const DTX_LOW = 80;
   const DTX_HIGH = 180;
+
+  function esc(value) {
+    return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /* ---------- เวร ---------- */
+
+  // ใช้วันที่ตามเวลาเครื่อง ไม่ใช้ toISOString เพราะเป็นเวลา UTC ทำให้ช่วง 00:00-06:59 ได้วันเมื่อวาน
+  function localDate(date) {
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  }
+
+  function currentScope(now) {
+    const hour = now.getHours();
+    return { date: localDate(now), shift: hour < 8 ? 'night' : hour < 16 ? 'morning' : 'afternoon' };
+  }
+
+  function previousScope({ date, shift }) {
+    if (shift === 'afternoon') return { date, shift: 'morning' };
+    if (shift === 'morning') return { date, shift: 'night' };
+    const dayBefore = new Date(`${date}T12:00:00`);
+    dayBefore.setDate(dayBefore.getDate() - 1);
+    return { date: localDate(dayBefore), shift: 'afternoon' };
+  }
+
+  const sameScope = (a, b) => a.date === b.date && a.shift === b.shift;
+
+  function scopeLabel({ date, shift }) {
+    const day = new Date(`${date}T00:00:00`).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+    return `เวร${SHIFT_LABELS[shift]} ${day}`;
+  }
+
+  function hoursOf(shift) {
+    return Array.from({ length: 8 }, (_, index) => clock((SHIFT_START_HOUR[shift] + index) * 60));
+  }
+
+  /* ---------- DTX ---------- */
 
   function classifyDtx(value) {
     const text = String(value ?? '').trim();
@@ -65,6 +102,27 @@ const ShiftTasks = (() => {
     return { kind: 'timed', key: clock(minutes), label: clock(minutes), minutes };
   }
 
+  // แปลงข้อความเวลาที่พิมพ์เป็นรายการเวลา เวลาใน keep คงข้อความเดิมไว้ เพราะผลที่บันทึกแล้วผูกกับข้อความนั้น
+  function normalizeTimes(text, keep = []) {
+    const times = String(text).split(/,|\s+(?=\d{1,2}[:.]\d{2}|stat\b)/i).map((part) => part.trim()).filter(Boolean).map((part) => {
+      if (keep.includes(part)) return part;
+      if (/^stat$/i.test(part)) return 'stat';
+      const minutes = parseMinutes(part);
+      return minutes === null ? part : clock(minutes);
+    });
+    return [...new Set(times)];
+  }
+
+  function timeWarnings(times, scope, isContinue) {
+    const kinds = times.map((time) => [time, placeTime(time, scope.shift).kind]);
+    const list = (kind) => kinds.filter((entry) => entry[1] === kind).map((entry) => entry[0]).join(', ');
+    const warnings = [];
+    if (list('untimed')) warnings.push(`${list('untimed')} ไม่ใช่รูปแบบเวลา จะขึ้นเป็น "ไม่ระบุเวลา"`);
+    // Continue ใส่เวลาของทุกเวรได้ แต่ละเวรจะเห็นเวลาของตัวเอง
+    if (list('outside') && !isContinue) warnings.push(`${list('outside')} ไม่อยู่ในเวร${SHIFT_LABELS[scope.shift]}`);
+    return warnings;
+  }
+
   function buildSections(orders, scope) {
     const sections = new Map();
     for (const order of orders) {
@@ -80,9 +138,12 @@ const ShiftTasks = (() => {
       SECTION_ORDER[a.kind] - SECTION_ORDER[b.kind] || (a.minutes ?? 0) - (b.minutes ?? 0));
   }
 
+  const isDone = (order, time) => (order.completedTimes || []).includes(time);
+  const taskKind = (time, shift) => placeTime(time, shift).kind;
+
   // งานที่เวรนี้ยังต้องทำ เวลาของ Continue ที่อยู่นอกเวรเป็นหน้าที่ของเวรอื่น
   function isOpen({ order, time, kind }) {
-    if (order.status === 'cancelled' || (order.completedTimes || []).includes(time)) return false;
+    if (order.status === 'cancelled' || isDone(order, time)) return false;
     return kind !== 'outside' || !order.isContinue;
   }
 
@@ -92,14 +153,34 @@ const ShiftTasks = (() => {
     return [hours && `${hours} ชม.`, (rest || !hours) && `${rest} นาที`].filter(Boolean).join(' ');
   }
 
+  function minutesLate(key, scope, now) {
+    return Math.floor((now - new Date(`${scope.date}T${key}:00`)) / 60000);
+  }
+
+  function lateText(time, scope, now) {
+    return `เลยเวลา ${duration(minutesLate(placeTime(time, scope.shift).key, scope, now))}`;
+  }
+
+  // สถานะของ 1 เวลาใน 1 order: done, cancelled, elsewhere (ของเวรอื่น), late, due (ใน 60 นาที), later
+  function taskState(order, time, scope, now) {
+    const { kind, key } = placeTime(time, scope.shift);
+    if (isDone(order, time)) return 'done';
+    if (order.status === 'cancelled') return 'cancelled';
+    if (!isOpen({ order, time, kind })) return 'elsewhere';
+    if (kind === 'stat') return 'due';
+    if (kind !== 'timed') return 'later';
+    const late = minutesLate(key, scope, now);
+    if (late > 0) return 'late';
+    return late >= -60 ? 'due' : 'later';
+  }
+
   function sectionState(section, scope, now) {
     const remaining = section.tasks.filter(isOpen).length;
     if (remaining === 0) {
-      return { remaining, tone: 'ok', text: section.tasks.some(({ order, time }) => (order.completedTimes || []).includes(time)) ? 'ครบแล้ว' : 'ไม่มีงานค้าง' };
+      return { remaining, tone: 'ok', text: section.tasks.some(({ order, time }) => isDone(order, time)) ? 'ครบแล้ว' : 'ไม่มีงานค้าง' };
     }
     if (section.kind !== 'timed') return { remaining, tone: section.kind === 'stat' ? 'late' : '', text: `เหลือ ${remaining}` };
-    const due = new Date(`${scope.date}T${section.key}:00`);
-    const late = Math.floor((now - due) / 60000);
+    const late = minutesLate(section.key, scope, now);
     if (late > 0) return { remaining, overdue: true, tone: 'late', text: `เลยเวลา ${duration(late)}` };
     if (late === 0) return { remaining, tone: 'soon', text: 'ถึงเวลาแล้ว' };
     if (late >= -60) return { remaining, tone: 'soon', text: `อีก ${duration(-late)}` };
@@ -122,8 +203,9 @@ const ShiftTasks = (() => {
   }
 
   return {
-    SHIFT_LABELS, DTX_LOW, DTX_HIGH, classifyDtx, splitDtx, joinDtx, isDtx, byBed,
-    buildSections, isOpen, sectionState, groupByPatient
+    esc, SHIFT_LABELS, currentScope, previousScope, sameScope, scopeLabel, hoursOf,
+    DTX_LOW, DTX_HIGH, classifyDtx, splitDtx, joinDtx, isDtx, byBed,
+    normalizeTimes, timeWarnings, buildSections, isDone, isOpen, taskKind, taskState, lateText, sectionState, groupByPatient
   };
 })();
 
