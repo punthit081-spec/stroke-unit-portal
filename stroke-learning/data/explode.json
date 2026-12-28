@@ -1,0 +1,8 @@
+{
+  "cortex_frontal": [2.6, 1.8, 4.4],
+  "cortex_parietal": [2.6, 5.0, -1.4],
+  "cortex_temporal": [6.4, -1.2, 0.8],
+  "cortex_occipital": [2.6, 1.2, -5.4],
+  "corpus_callosum": [0, 1.6, 0],
+  "cerebellum": [0, -3.0, -4.2]
+}

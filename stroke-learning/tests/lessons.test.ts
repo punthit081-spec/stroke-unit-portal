@@ -6,6 +6,7 @@ import { bedsideQuestions, checksIn, checkTimes, monitoring, treatmentQuestions 
 import { caseStepTotal, strokeCases } from "@/data/cases";
 import { lessonIds, lessons } from "@/data/lessons";
 import { NIHSS_MAX, nihssItems, nihssQuestions, practicePatient, practiceTotal } from "@/data/nihss";
+import { brainParts, explodeOffset, partGroups, peelOf, peelStage, peelSteps } from "@/data/brainParts";
 import { teachingFor } from "@/data/symptoms";
 import { focusOfPart, overviewLabels, segmentName, vesselFocuses } from "@/data/vessels";
 
@@ -40,6 +41,27 @@ describe("ปุ่มเลือกดูหลอดเลือด", () => {
     for (const name of vessels) expect(segmentName(name), name).not.toMatch(/_/);
     expect(focusOfPart("acom")).toBe("acom"); expect(focusOfPart("pcom_L")).toBe("pcom"); expect(focusOfPart("mca_m4_sup_fine_R")).toBe("mca"); expect(focusOfPart("pontine_perf_R")).toBe("vb");
     for (const name of vessels) { const id = focusOfPart(name), item = vesselFocuses.find((entry) => entry.id === id); expect(item?.match.test(name), `${name} → ${id}`).toBe(true); }
+  });
+});
+
+describe("ถอดชิ้นสมอง", () => {
+  const tissue = names("su-brain.glb");
+  it("ทุกชิ้นในโมเดลมีชื่อ หน้าที่ และอยู่ในรายการให้เลือก", () => {
+    const listed = partGroups.flatMap((group) => group.parts);
+    for (const mesh of tissue) { const id = mesh.replace(/_[LR]$/, ""); expect(brainParts[id]?.role, mesh).toBeTruthy(); expect(listed, mesh).toContain(id); }
+    for (const id of listed) expect(tissue.some((mesh) => mesh.replace(/_[LR]$/, "") === id), id).toBe(true);
+  });
+  it("แถบเลื่อนถอดสมองใหญ่ก่อน แล้วส่วนลึก จนเหลือแต่หลอดเลือด", () => {
+    const left = (id: string) => tissue.filter((mesh) => peelOf(mesh, peelSteps.find((step) => step.id === id)!.at).gone < 0.98);
+    expect(left("whole")).toEqual(tissue); expect(left("apart")).toEqual(tissue);
+    expect(tissue.every((mesh) => peelOf(mesh, 0).apart === 0)).toBe(true); expect(peelOf("cortex_frontal_L", 1 / 3).apart).toBe(1);
+    expect(left("deep").some((mesh) => mesh.startsWith("cortex"))).toBe(false); expect(left("deep")).toContain("thalamus_L"); expect(left("deep")).toContain("cerebellum");
+    expect(left("vessels")).toEqual([]);
+    for (const step of peelSteps) expect(peelStage(step.at)).toBe(step.id);
+  });
+  it("กลีบซ้ายขวาเลื่อนออกคนละทาง", () => {
+    for (const lobe of partGroups[0].parts) expect(explodeOffset(`${lobe}_L`)![0]).toBe(-explodeOffset(`${lobe}_R`)![0]);
+    expect(explodeOffset("thalamus_L")).toBeNull();
   });
 });
 

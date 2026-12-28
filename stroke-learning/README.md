@@ -22,12 +22,12 @@
 app/                 หน้าเว็บ
 components/atlas/    ภาพ 3D: BrainStage (โมเดล กล้อง การแตะ), LabelLayer (ป้ายชื่อ), LazyStage
 components/lesson/   หน้าของแต่ละบทและแบบฝึก
-data/                เนื้อหาทั้งหมด: vessels (ปุ่มเลือกเส้นและสี), atlas, symptoms, nihss, care, cases, sources
+data/                เนื้อหาทั้งหมด: brainParts (ชิ้นที่ถอดได้และขั้นของแถบเลื่อน), explode (ระยะแยกชิ้น), vessels (ปุ่มเลือกเส้นและสี), atlas, symptoms, nihss, care, cases, sources
 modeling/            โค้ดที่ปั้นโมเดล (numpy, scipy, Blender)
 public/models/       โมเดลที่ปั้นเสร็จแล้ว
 ```
 
-โมเดลสมองและหลอดเลือดปั้นขึ้นเองจากโค้ดใน `modeling/` ไม่ได้มาจากภาพของผู้ป่วยและไม่ใช้โมเดลของผู้อื่น สร้างใหม่ด้วย `modeling/build.sh`
+โมเดลสมองและหลอดเลือดปั้นขึ้นเองจากโค้ดใน `modeling/` ไม่ได้มาจากภาพของผู้ป่วยและไม่ใช้โมเดลของผู้อื่น สร้างใหม่ด้วย `modeling/build.sh` ซึ่งได้ไฟล์ Blender มาด้วย ในไฟล์นั้นทุกชิ้นเป็นวัตถุแยกตาม Collection เลือกวัตถุ `CONTROL` แล้วเลื่อนค่า `explode` เพื่อแยกชิ้น
 
 ## คำสั่ง
 

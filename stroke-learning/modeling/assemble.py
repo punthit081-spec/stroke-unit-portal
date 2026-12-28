@@ -30,7 +30,7 @@ class Glb:
         if box: rec["min"], rec["max"] = a[:, :n].min(0).tolist(), a[:, :n].max(0).tolist()
         self.acc.append(rec); return len(self.acc) - 1
 
-    def add(self, name, v, n, f, color=None, region=None):
+    def add(self, name, v, n, f, color=None, region=None, inner=None):
         v = v[:, [0, 2, 1]] / 10; n = n[:, [0, 2, 1]]                 # (ซ้าย, หน้า, บน) -> (ซ้าย, บน, หน้า)
         fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
         if (fn * n[f[:, 0]]).sum() < 0: f = f[:, ::-1]
@@ -41,6 +41,8 @@ class Glb:
         if color is not None:
             c = np.full((len(v), 4), 255, "u1"); c[:, :3] = np.round(np.clip(color, 0, 1) * 255); at["COLOR_0"] = self.data(c, 5121, "VEC4", 34962, True, 4)
         if region is not None: at["_REGION"] = self.data(region.astype("u1"), 5121, "VEC4", 34962, False, 4)
+        if inner is not None:                                          # ความลึกจากผิวสมอง ใช้แยกเนื้อเทาและเนื้อขาวที่หน้าตัด
+            c = np.zeros((len(v), 4), "u1"); c[:, 0] = np.clip(inner * 25, 0, 255); at["_INNER"] = self.data(c, 5121, "VEC4", 34962, False, 4)
         big = len(v) > 65535; idx = f.astype("<u4" if big else "<u2").ravel()
         self.meshes.append({"name": name, "primitives": [{"attributes": at, "indices": self.data(idx, 5125 if big else 5123, "SCALAR", 34963)}]})
         self.nodes.append({"name": name, "mesh": len(self.meshes) - 1, "translation": mid.tolist(), "scale": [half] * 3})
@@ -63,13 +65,14 @@ def load(name):
     d, i = cKDTree(hi["v"]).query(lo["v"], k=4)
     n = hn[i].mean(1); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
     bad = (n * ln).sum(1) < .2; n[bad] = ln[bad]
-    return lo["v"].astype(float), n, lo["f"], hi["depth"][i].mean(1)
+    extra = (hi["ribbon"][i].mean(1),) if "ribbon" in hi else ()
+    return (lo["v"].astype(float), n, lo["f"], hi["depth"][i].mean(1), *extra)
 
 
 def shade(v, depth, deep, seed):
     """สีคูณ: สันสมองสว่าง ก้นร่องแดงคล้ำ มีจุดด่างเล็กน้อย"""
     t = np.clip((depth - .7) / deep, 0, 1)[:, None] ** .75
-    c = np.array([1, 1, 1]) * (1 - t) + np.array([.34, .15, .14]) * t
+    c = np.array([1, 1, 1]) * (1 - t) + np.array([.50, .17, .19]) * t
     return c * (1 + .035 * noise(v, 14, seed) + .02 * noise(v, 4, seed + 1))[:, None]
 
 
@@ -81,19 +84,19 @@ def weights(ids, order, v, f):
 
 
 brain = Glb()
-for s, nm in ((1, "left"), (-1, "right")):
-    v, n, f, d = load(nm); ter = cortical(v)
+for lobe, s, nm in ((k, *q) for q in ((1, "left"), (-1, "right")) for k in ("frontal", "parietal", "temporal", "occipital")):
+    v, n, f, d, r = load(f"{lobe}_{nm}"); ter = cortical(v)
     # MCA แบ่งเป็นแขนงบน (12) และแขนงล่าง (13) ด้วยแนว Sylvian
     y, z = v[:, 1], v[:, 2]
     upper = np.where(y > -38, z > 3 + .30 * np.maximum(-y, 0) - .5 * np.maximum(y - 8, 0), z > 34 + .9 * np.maximum(-38 - y, 0))
     ids = np.where(ter == 2, np.where(upper, 12, 13), ter)
     reg = weights(ids, (1, 12, 13, 3), v, f)
-    brain.add(f"cortex_{nm}", v * [s, 1, 1], n * [s, 1, 1], f, shade(v, d, 6.5, 5), reg)
+    brain.add(f"cortex_{lobe}_{'L' if s > 0 else 'R'}", v * [s, 1, 1], n * [s, 1, 1], f, shade(v, d, 6.5, 5), reg, r)
 v, n, f, d = load("cerebellum")
 ax = np.abs(v[:, 0])
 ids = np.where(v[:, 2] > -30 + noise(v, 25, 2) * 2, 4, np.where((v[:, 1] > -48) & (ax > 14), 5, 6))   # SCA, AICA, PICA
 brain.add("cerebellum", v, n, f, shade(v, d, 2.2, 8), weights(ids, (4, 5, 6), v, f))
-for nm in ("midbrain", "pons", "medulla", "corpus_callosum", "ventricles"):
+for nm in ("midbrain", "pons", "medulla", "corpus_callosum", "ventricles", "optic", "olfactory", "cranial_nerves"):
     v, n, f, _ = load(nm); brain.add(nm, v, n, f)
 for nm in ("thalamus", "caudate", "putamen", "globus_pallidus", "internal_capsule", "hippocampus", "amygdala"):
     v, n, f, _ = load(nm)

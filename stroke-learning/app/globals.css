@@ -33,7 +33,11 @@ button, a, input, select { outline-color: #004cff; }
 .learning-progress::-webkit-progress-value { background: #004cff; border-radius: 999px; }
 .learning-progress::-moz-progress-bar { background: #004cff; border-radius: 999px; }
 
+.soft-in { animation: soft-in 420ms ease-out both; }
+@keyframes soft-in { from { opacity: 0; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .soft-in { animation: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

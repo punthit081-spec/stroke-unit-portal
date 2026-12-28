@@ -123,7 +123,7 @@ def folding(v, f, seed):
     return u, grad, depth * np.clip(core / 4, 0, 1)
 
 
-def build(seed, h=0.56):
+def build(seed, h=0.56, field=False):
     lo, hi = (-3, -112, -48), (74, 78, 82)
     g = grid(lo, hi, 1.5)
     hv, hf = largest(*surface_nets(hull(g), lo, 1.5))
@@ -149,6 +149,7 @@ def build(seed, h=0.56):
     out = d.copy()
     out[band] = np.maximum(d[band], fold)
     out = gaussian_filter(out, .5)
+    if field: return None, None, None, (hv, hf, u, depth), out, lo
     v, f = largest(*surface_nets(out, lo, h))
     v = smooth(v, f, 6)
     i = np.clip(((v - lo) / h).round().astype(int), 0, np.array(d.shape) - 1)
