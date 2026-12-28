@@ -1,7 +1,7 @@
 // กระดาน order ของ Incharge (order.html) ส่วนฟอร์มอยู่ใน incharge-form.js
 const {
-  esc, SHIFT_LABELS, classifyDtx, splitDtx, isDtx, byBed, isOpen, taskKind, taskState,
-  lateText, currentScope, previousScope, sameScope, scopeLabel
+  esc, SHIFT_LABELS, classifyDtx, splitDtx, isDtx, byBed, taskState,
+  lateText, timesOf, isFinished, orderFlags, currentScope, previousScope, sameScope, scopeLabel
 } = ShiftTasks;
 
 const $ = (id) => document.getElementById(id);
@@ -77,6 +77,7 @@ async function loadOrders() {
   if (noticeFromLoad) hideNotice();
   $('updated').textContent = `อัปเดต ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
   render();
+  if ($('formDialog').open) renderPatientChoices();
 }
 
 async function loadPreviousPatients() {
@@ -86,16 +87,17 @@ async function loadPreviousPatients() {
     const { date, shift } = previousScope(loading);
     const data = await api(`/api/orders?date=${date}&shift=${shift}`);
     if (sameScope(loading, scope)) previousPatients = data.orders;
+    if ($('formDialog').open) renderPatientChoices();
   } catch (error) {
     // แค่ตัวช่วยเลือกชื่อ พิมพ์เองได้ จึงไม่ต้องเตือน
     console.error(error);
   }
 }
 
-function openScope(next) {
+function openScope(next, view = 'all') {
   scope = next;
   orders = null;
-  filter = 'all';
+  filter = view;
   $('orderDate').value = scope.date;
   $('shift').value = scope.shift;
   $('title').textContent = `Order ${scopeLabel(scope)}`;
@@ -116,23 +118,22 @@ function knownPatients() {
 
 /* ---------- ตัวกรอง ---------- */
 
-const timesOf = (order) => (order.scheduleTimes?.length ? order.scheduleTimes : ['done']);
-const isFinished = (order) => order.status === 'cancelled' || order.status === 'confirmed';
 const dtxLevel = (order, time) => (isDtx(order) ? classifyDtx(splitDtx(order.completionNotes?.[time]).value) : '');
-const hasOpenWork = (order) => !isFinished(order) && timesOf(order).some((time) => isOpen({ order, time, kind: taskKind(time, scope.shift) }));
 
 const FILTERS = [
-  { key: 'all', label: 'ทั้งหมด', match: () => true },
-  { key: 'late', label: 'เลยเวลา', alert: true, match: (order, now) => !isFinished(order) && timesOf(order).some((time) => taskState(order, time, scope, now) === 'late') },
-  { key: 'urgent', label: 'ด่วน ยังไม่เสร็จ', alert: true, match: (order) => order.priority === 'urgent' && hasOpenWork(order) },
-  { key: 'dtx', label: 'DTX ผิดปกติ', alert: true, match: (order) => timesOf(order).some((time) => ['low', 'high'].includes(dtxLevel(order, time))) },
-  { key: 'confirm', label: 'รอยืนยัน', match: (order) => !order.isContinue && order.status === 'done' }
+  { key: 'all', label: 'ทั้งหมด' },
+  { key: 'late', label: 'เลยเวลา', alert: true },
+  { key: 'urgent', label: 'ด่วน ยังไม่เสร็จ', alert: true },
+  { key: 'dtx', label: 'DTX ผิดปกติ', alert: true },
+  { key: 'confirm', label: 'รอยืนยัน' },
+  { key: 'open', label: 'ยังไม่เสร็จ' }
 ];
+const matches = (key, order, now) => key === 'all' || orderFlags(order, scope, now)[key];
 
 function renderFilters(now) {
   const focused = document.activeElement?.dataset?.filter;
-  $('filters').innerHTML = FILTERS.map(({ key, label, alert, match }) => {
-    const count = (orders || []).filter((order) => match(order, now)).length;
+  $('filters').innerHTML = FILTERS.map(({ key, label, alert }) => {
+    const count = (orders || []).filter((order) => matches(key, order, now)).length;
     return `<button class="btn filter" type="button" data-filter="${key}" data-alert="${Boolean(alert && count)}" aria-pressed="${filter === key}">${label} <b>${count}</b></button>`;
   }).join('');
   if (focused) $('filters').querySelector(`[data-filter="${focused}"]`)?.focus();
@@ -214,13 +215,12 @@ function renderPatient(patient, sharedBeds, now) {
 
 function renderBoard(now) {
   if (!orders) return '<p class="empty">กำลังโหลด</p>';
-  const { match } = FILTERS.find(({ key }) => key === filter);
   const names = new Map();
   for (const { bed, patientName } of orders) names.set(bed, (names.get(bed) || new Set()).add(patientName));
   const sharedBeds = new Set([...names].filter(([bed, list]) => bed !== '-' && list.size > 1).map(([bed]) => bed));
 
   const patients = new Map();
-  for (const order of orders.filter((item) => match(item, now))) {
+  for (const order of orders.filter((item) => matches(filter, item, now))) {
     const key = JSON.stringify([order.bed, order.patientName]);
     if (!patients.has(key)) patients.set(key, { bed: order.bed, patientName: order.patientName, orders: [] });
     patients.get(key).orders.push(order);
@@ -404,4 +404,9 @@ for (const dialog of document.querySelectorAll('dialog')) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadOrders(); });
 setInterval(loadOrders, 10000);
-openScope(scope);
+
+// หน้าแรกส่งมาพร้อมตัวกรองหรือเวรที่ต้องการดู ใช้ครั้งเดียว รีเฟรชแล้วกลับมาเวรปัจจุบัน
+const asked = Object.fromEntries(new URLSearchParams(location.search));
+history.replaceState(null, '', location.pathname);
+const askedScope = /^\d{4}-\d{2}-\d{2}$/.test(asked.date) && Object.hasOwn(SHIFT_LABELS, asked.shift || '');
+openScope(askedScope ? { date: asked.date, shift: asked.shift } : scope, FILTERS.some(({ key }) => key === asked.view) ? asked.view : 'all');
