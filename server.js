@@ -13,16 +13,13 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 // ===== SUPABASE SETUP =====
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_ANON_KEY
-);
-
-// Used only by authenticated order creation and dashboard listing.
-const orderWriteKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-const dashboardOrdersClient = orderWriteKey ? createClient(process.env.SUPABASE_URL, orderWriteKey, {
+// ตาราง orders และ share_tokens เปิด RLS โดยไม่มี policy คีย์ทั่วไปจึงอ่านและเขียนไม่ได้ ใช้ได้เฉพาะคีย์ลับของเซิร์ฟเวอร์
+// คีย์นี้ข้าม RLS ทุก route ที่ใช้ supabase ต้องตรวจ session (requireAuth) หรือลิงก์แชร์ (requireShare) ก่อนเสมอ
+const serverKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabase = serverKey ? createClient(process.env.SUPABASE_URL, serverKey, {
     auth: { persistSession: false, autoRefreshToken: false }
 }) : null;
+if (!supabase) console.error('Order routes are disabled: set SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY');
 
 // ===== SESSION (เก็บใน memory — session สั้น ไม่จำเป็นต้อง persist) =====
 const SESSION_COOKIE = 'stroke_portal_sid';
@@ -143,10 +140,10 @@ function apiRoute(handler) {
 }
 
 // Order ทั้งหมดที่ต้องเห็นในเวรหนึ่ง: ของเวรนั้นเอง + Continue จากเวรก่อนหน้า
-async function fetchShiftOrders(client, scope) {
-    const continued = () => client.from('orders').select('*').eq('is_continue', true).order('created_at', { ascending: true });
+async function fetchShiftOrders(scope) {
+    const continued = () => supabase.from('orders').select('*').eq('is_continue', true).order('created_at', { ascending: true });
     const results = await Promise.all([
-        client.from('orders').select('*').eq('order_date', scope.date).eq('shift', scope.shift).order('created_at', { ascending: false }),
+        supabase.from('orders').select('*').eq('order_date', scope.date).eq('shift', scope.shift).order('created_at', { ascending: false }),
         continued().eq('continue_active', true).neq('status', 'cancelled'),
         // ที่กดหยุดในเวรนี้ ยังต้องเห็นจนจบเวร
         continued().eq('continue_active', false).eq(`completion_notes->>${LAST_SHIFT_KEY}`, shiftKey(scope))
@@ -162,10 +159,10 @@ async function fetchShiftOrders(client, scope) {
 }
 
 // อ่าน-แก้-เขียน โดยไม่ทับของคนอื่น: เขียนได้เฉพาะเมื่อแถวยังไม่ถูกแก้หลังจากที่อ่าน ถ้าถูกแก้แล้วให้อ่านใหม่
-async function updateOrderSafely(client, id, buildUpdates) {
+async function updateOrderSafely(id, buildUpdates) {
     let previousVersion;
     for (let attempt = 0; attempt < 15; attempt++) {
-        const { data: row, error } = await client.from('orders').select('*').eq('id', id).maybeSingle();
+        const { data: row, error } = await supabase.from('orders').select('*').eq('id', id).maybeSingle();
         if (error) throw new HttpError(500, error.message);
         if (!row) throw new HttpError(404, 'ไม่พบรายการ');
         // แถวไม่เปลี่ยนแต่เขียนไม่ลง แปลว่าฐานข้อมูลไม่ให้สิทธิ์ ไม่ใช่ชนกับคนอื่น
@@ -176,7 +173,7 @@ async function updateOrderSafely(client, id, buildUpdates) {
 
         const updates = buildUpdates(row);
         const lastTime = row.updated_at ? new Date(row.updated_at).getTime() : 0;
-        const query = client.from('orders')
+        const query = supabase.from('orders')
             .update({ ...updates, updated_at: new Date(Math.max(Date.now(), lastTime + 1)).toISOString() })
             .eq('id', id);
         const { data, error: updateError } = await (row.updated_at
@@ -238,6 +235,11 @@ app.post('/api/logout', (req, res) => {
 });
 
 // ===== ORDERS API =====
+app.use('/api/orders', (req, res, next) => {
+    if (supabase) return next();
+    return res.status(503).json({ success: false, message: 'เซิร์ฟเวอร์ยังไม่ได้ตั้งค่าสิทธิ์ใช้ฐานข้อมูล Order กรุณาติดต่อผู้ดูแลระบบ' });
+});
+
 /* หยุด continue: stop = 'now' (ยกเลิกทันที) หรือ 'after_shift' (เวรนี้ยังทำต่อ เวรถัดไปไม่ขึ้น) */
 app.patch('/api/orders/:id/continue', requireAuth, apiRoute(async (req, res) => {
     const { stop, date, shift, continueActive } = req.body || {};
@@ -246,7 +248,7 @@ app.patch('/api/orders/:id/continue', requireAuth, apiRoute(async (req, res) => 
     if (!isStop && typeof continueActive !== 'boolean') {
         throw new HttpError(400, 'ต้องระบุว่าจะหยุดทันทีหรือหยุดหลังจบเวรนี้');
     }
-    const updated = await updateOrderSafely(supabase, req.params.id, (row) => {
+    const updated = await updateOrderSafely(req.params.id, (row) => {
         if (!isStop) return { continue_active: continueActive };
         return {
             continue_active: false,
@@ -262,11 +264,8 @@ app.get('/api/orders', requireAuth, apiRoute(async (req, res) => {
     if (!isValidScope(date, shift)) {
         throw new HttpError(400, 'ต้องระบุ date (YYYY-MM-DD) และ shift (morning|afternoon|night)');
     }
-    if (!dashboardOrdersClient) {
-        throw new HttpError(503, 'กรุณาติดต่อผู้ดูแลระบบเพื่อตั้งค่าสิทธิ์อ่าน Order');
-    }
     const scope = { date, shift };
-    const rows = await fetchShiftOrders(dashboardOrdersClient, scope);
+    const rows = await fetchShiftOrders(scope);
     return res.json({ success: true, orders: rows.map((row) => toClientOrder(row, scope)) });
 }));
 
@@ -326,10 +325,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
         };
     });
 
-    if (!dashboardOrdersClient) {
-        return res.status(503).json({ success: false, message: 'ยังไม่ได้ตั้งค่าสิทธิ์บันทึก Order บนเซิร์ฟเวอร์ กรุณาติดต่อผู้ดูแลระบบ' });
-    }
-    const { data, error } = await dashboardOrdersClient.from('orders').insert(rows).select();
+    const { data, error } = await supabase.from('orders').insert(rows).select();
     if (error) return res.status(500).json({ success: false, message: error.message });
     return res.json({ success: true, orders: data.map((row) => toClientOrder(row)) });
 });
@@ -423,7 +419,7 @@ async function requireShare(token) {
 
 app.get('/api/orders/shared/:token/dtx', apiRoute(async (req, res) => {
     const { scope } = await requireShare(req.params.token);
-    const rows = await fetchShiftOrders(supabase, scope);
+    const rows = await fetchShiftOrders(scope);
     const dtxOrders = rows
         .map((row) => toClientOrder(row, scope))
         .filter((o) => `${o.orderType || ''} ${o.note || ''}`.toUpperCase().includes('DTX'));
@@ -432,7 +428,7 @@ app.get('/api/orders/shared/:token/dtx', apiRoute(async (req, res) => {
 
 app.get('/api/orders/shared/:token', apiRoute(async (req, res) => {
     const { share, scope } = await requireShare(req.params.token);
-    const rows = await fetchShiftOrders(supabase, scope);
+    const rows = await fetchShiftOrders(scope);
     return res.json({ success: true, orders: rows.map((row) => toClientOrder(row, scope)), expiresAt: share.expires_at, date: scope.date, shift: scope.shift });
 }));
 
@@ -441,7 +437,7 @@ function sharedOrderRoute(buildUpdates) {
     return apiRoute(async (req, res) => {
         const { scope } = await requireShare(req.params.token);
         const { time } = req.params;
-        const updated = await updateOrderSafely(supabase, req.params.id, (row) => {
+        const updated = await updateOrderSafely(req.params.id, (row) => {
             if (!isOrderInShift(row, scope)) throw new HttpError(404, 'ไม่พบรายการ');
             if (!requiredTimes(row).includes(time)) throw new HttpError(400, 'ไม่พบเวลาที่ระบุใน order นี้');
             return buildUpdates(row, resultKey(row, scope, time), req.body || {}, scope);

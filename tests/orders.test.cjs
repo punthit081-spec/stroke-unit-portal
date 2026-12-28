@@ -1,5 +1,7 @@
 const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { createFakeSupabase } = require('./helpers/fake-supabase.cjs');
 
 const fake = createFakeSupabase();
@@ -184,7 +186,7 @@ test('a link cannot change an order from another shift', async () => {
 
 test('writes refused or failed by the database are reported, never shown as saved', async () => {
   const order = await addOrder(), token = await share(DAY1, 'morning');
-  control.blockWritesFor = 'synthetic-anon';
+  control.blockWritesFor = 'synthetic-secret';
   assert.equal((await tick(token, order.id, '10:00', { done: true })).status, 403);
   assert.equal((await saveMl(token, order.id, '10:00', '10')).status, 403);
   assert.equal((await call('DELETE', `/api/orders/${order.id}`)).json.success, false);
@@ -192,4 +194,23 @@ test('writes refused or failed by the database are reported, never shown as save
   control.blockWritesFor = null;
   control.failNext = 'PATCH';
   assert.equal((await saveMl(token, order.id, '10:00', '10')).status, 500);
+});
+
+test('order routes stay closed, and say so, when the server key is missing', () => {
+  const script = `
+    const app = require('./server');
+    const s = app.listen(0, '127.0.0.1', async () => {
+      const base = 'http://127.0.0.1:' + s.address().port;
+      const login = await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'fixture-admin', password: 'fixture-only' }) });
+      const headers = { 'Content-Type': 'application/json', Cookie: login.headers.get('set-cookie').split(';')[0] };
+      const urls = [['GET', '/api/orders?date=2026-01-10&shift=morning'], ['POST', '/api/orders/share'], ['DELETE', '/api/orders/x'], ['GET', '/api/orders/shared/x']];
+      const statuses = [];
+      for (const [method, url] of urls) statuses.push((await fetch(base + url, { method, headers })).status);
+      console.log(JSON.stringify(statuses));
+      process.exit(0);
+    });`;
+  // A dead address: this child must refuse before it reaches any database.
+  const env = { ...process.env, SUPABASE_URL: 'http://127.0.0.1:9', SUPABASE_SECRET_KEY: '', SUPABASE_SERVICE_ROLE_KEY: '' };
+  const output = execFileSync(process.execPath, ['-e', script], { cwd: path.join(__dirname, '..'), env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20000 });
+  assert.deepEqual(JSON.parse(output.trim().split('\n').at(-1)), [503, 503, 503, 503]);
 });
