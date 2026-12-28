@@ -1,81 +1,13 @@
 // หน้า admin: ผู้ใช้ เครื่องที่ล็อกอินอยู่ ลิงก์ทีม รายการ order ประจำ และเหตุการณ์
-const $ = (id) => document.getElementById(id);
-const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ROLE_LABELS = { admin: 'ผู้ดูแลระบบ', nurse: 'พยาบาล' };
 const SHIFT_LABELS = { morning: 'เช้า', afternoon: 'บ่าย', night: 'ดึก' };
 const EVENT_LABELS = {
   'login': 'เข้าสู่ระบบ', 'login-failed': 'ใส่ชื่อหรือรหัสผิด', 'user-created': 'สร้างบัญชี', 'user-role': 'เปลี่ยนสิทธิ์',
   'user-enabled': 'เปิดบัญชี', 'user-disabled': 'ปิดบัญชี', 'user-password': 'ตั้งรหัสใหม่ให้', 'password-changed': 'เปลี่ยนรหัสของตัวเอง',
-  'session-ended': 'ให้ออกจากระบบ', 'share-closed': 'ปิดลิงก์ทีม'
+  'session-ended': 'ให้ออกจากระบบ', 'share-closed': 'ปิดลิงก์ทีม', 'content-updated': 'แก้ข้อมูลหอ'
 };
 
-/* ---------- ติดต่อเซิร์ฟเวอร์ ---------- */
-
-async function api(url, method = 'GET', body) {
-  let response;
-  try {
-    response = await fetch(url, {
-      method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout?.(20000)
-    });
-  } catch {
-    throw new Error(method === 'GET' ? 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้' : 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ไม่แน่ใจว่าสำเร็จหรือยัง ตรวจในรายการก่อนกดซ้ำ');
-  }
-  if (response.status === 401) { location.href = 'login.html'; throw new Error('เซสชันหมดอายุ'); }
-  const data = await response.json().catch(() => null);
-  if (!response.ok || !data) throw new Error(data?.message || 'ทำรายการไม่สำเร็จ กรุณาลองใหม่');
-  return data;
-}
-
-let toastTimer;
-function toast(message) {
-  $('toast').textContent = message;
-  $('toast').hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
-}
-function showError(error) { $('notice').textContent = error.message; $('notice').hidden = false; }
-
-const dateTime = (value) => new Date(value).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-function ago(value) {
-  const minutes = Math.floor((Date.now() - new Date(value)) / 60000);
-  if (minutes < 1) return 'เมื่อสักครู่';
-  if (minutes < 60) return `${minutes} นาทีที่แล้ว`;
-  return minutes < 1440 ? `${Math.floor(minutes / 60)} ชม.ที่แล้ว` : dateTime(value);
-}
-
-/* ---------- กล่องโต้ตอบ ---------- */
-
-function openDialog(title, html, onSubmit) {
-  $('dialog').innerHTML = `<h2 id="dialogTitle">${esc(title)}</h2><form class="stack" autocomplete="off"><p class="form-error" role="alert" hidden></p>${html}</form>`;
-  const form = $('dialog').querySelector('form'), error = form.querySelector('.form-error');
-  form.addEventListener('click', (event) => { if (event.target.closest('[data-close]')) $('dialog').close(); });
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const button = form.querySelector('[data-submit]');
-    if (button.disabled) return;
-    button.disabled = true;
-    error.hidden = true;
-    try {
-      await onSubmit(Object.fromEntries(new FormData(form)));
-    } catch (problem) {
-      error.textContent = problem.message;
-      error.hidden = false;
-      error.scrollIntoView({ block: 'nearest' });
-    } finally {
-      button.disabled = false;
-    }
-  });
-  if ($('dialog').open) form.querySelector('[data-submit]').focus();
-  else $('dialog').showModal();
-  return form;
-}
-
-function confirmDialog(title, text, action, run) {
-  openDialog(title, `<p style="margin:0">${esc(text)}</p>
-    <div class="row-actions"><button class="btn btn-danger" data-submit>${esc(action)}</button><button class="btn" type="button" data-close>ยกเลิก</button></div>`,
-  async () => { await run(); $('dialog').close(); });
-}
+/* ---------- รหัสผ่าน ---------- */
 
 // ไม่มี 0 O 1 l I เพราะต้องอ่านและพิมพ์ตามได้ ทิ้งค่าที่เกิน limit ทุกตัวจึงมีโอกาสออกเท่ากัน
 function randomPassword() {
@@ -240,11 +172,50 @@ function renderEvents({ events, startedAt }) {
     <p class="hint" style="margin-top:12px">เก็บ 200 เหตุการณ์ล่าสุดตั้งแต่เซิร์ฟเวอร์เริ่มทำงานเมื่อ ${dateTime(startedAt)} และจะหายเมื่อเซิร์ฟเวอร์เริ่มใหม่</p>`;
 }
 
+// หน้า ward.html ใช้ตัววาดเดียวกับที่คนในหอเห็น การแก้จึงทำที่นั่น ตรงนี้บอกว่าหมวดไหนแก้เมื่อไร
+const ITEM_COUNT = (data) => Object.values(data).reduce((sum, part) => sum + (Array.isArray(part) ? part.length : 0), 0);
+function renderContent({ sections }) {
+  return `<table><thead><tr><th>หมวด</th><th>แก้ล่าสุด</th><th><span class="sr-only">จัดการ</span></th></tr></thead><tbody>${Object.entries(WardSchema.SECTIONS).map(([key, { label }]) => {
+    const saved = sections[key];
+    return `<tr><td><strong>${label}</strong><small>${saved ? `${ITEM_COUNT(saved.data)} รายการ` : 'ยังไม่มีข้อมูล'}</small></td>
+      <td>${saved ? `${dateTime(saved.version)}<small>${esc(saved.updatedBy)}</small>` : '-'}</td>
+      <td><div class="row-actions"><a class="btn" href="ward.html?edit=1#${key}" aria-label="แก้ไข ${label}">แก้ไข</a></div></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+// ใช้ตอนเริ่มระบบครั้งแรก เติมเฉพาะหมวดที่ยังว่าง หมวดที่มีคนแก้แล้วไม่ถูกทับ
+function importContent() {
+  const form = openDialog('นำเข้าข้อมูลหอจากไฟล์', `<p style="margin:0">เติมเฉพาะหมวดที่ยังไม่มีข้อมูล หมวดที่มีอยู่แล้วไม่ถูกแตะ</p>
+    <label>ไฟล์ .json<input class="input" type="file" name="file" accept="application/json,.json" required></label><p class="hint" role="status" id="importStatus"></p>
+    <div class="row-actions"><button class="btn btn-primary" data-submit>นำเข้า</button><button class="btn" type="button" data-close>ปิด</button></div>`,
+  async ({ file }) => {
+    let source;
+    try { source = JSON.parse(await file.text()); } catch { /* แจ้งด้านล่าง */ }
+    if (source?.kind !== 'stroke-unit-ward-content') throw new Error('ไฟล์นี้ไม่ใช่ข้อมูลหอ');
+    const { sections } = await api('/api/content');
+    const waiting = Object.entries(source.sections).filter(([key]) => !sections[key]);
+    // ตรวจทุกหมวดก่อนส่ง จะได้ไม่ค้างครึ่งทางเพราะไฟล์ผิดรูปแบบ
+    waiting.forEach(([key, data]) => WardSchema.cleanSection(key, data));
+    for (const [position, [key, data]] of waiting.entries()) {
+      form.querySelector('#importStatus').textContent = `กำลังนำเข้า ${WardSchema.SECTIONS[key].label} (${position + 1}/${waiting.length})`;
+      for (const image of data.images || []) {
+        const bytes = Uint8Array.from(atob(source.images[image.file]), (character) => character.charCodeAt(0));
+        image.file = await uploadFile(new Blob([bytes], { type: 'image/jpeg' }));
+      }
+      await api(`/api/admin/content/${key}`, 'PUT', { data, version: null });
+    }
+    $('dialog').close();
+    toast(waiting.length ? `นำเข้าแล้ว ${waiting.length} หมวด` : 'ทุกหมวดมีข้อมูลอยู่แล้ว ไม่ได้เปลี่ยนอะไร');
+    refresh();
+  });
+}
+
 const SECTIONS = {
   users: { label: 'ผู้ใช้', url: '/api/admin/users', list: 'users', render: renderUsers, action: ['สร้างบัญชี', createUser], hint: 'ให้แต่ละคนมีบัญชีของตัวเอง ถ้าใครย้ายออกให้ปิดบัญชี ไม่ต้องเปลี่ยนรหัสทั้งวอร์ด' },
   sessions: { label: 'เครื่องที่เข้าอยู่', url: '/api/admin/sessions', list: 'sessions', render: renderSessions, hint: 'ถ้ามีเครื่องที่ไม่รู้จัก ให้ออกจากระบบ แล้วตั้งรหัสใหม่ให้บัญชีนั้น' },
   shares: { label: 'ลิงก์ทีม', url: '/api/admin/shares', list: 'shares', render: renderShares, hint: 'ลิงก์ Member เปิดเห็นชื่อผู้ป่วยได้โดยไม่ต้องล็อกอิน ถ้าส่งผิดคนให้ปิดทันที' },
   templates: { label: 'รายการ order ประจำ', url: '/api/order-templates', list: 'templates', render: renderTemplates, action: ['เพิ่มรายการ', createTemplate], hint: 'รายการที่ขึ้นให้เลือกตอนรับ order' },
+  content: { label: 'ข้อมูลหอ', url: '/api/content', render: renderContent, action: ['นำเข้าจากไฟล์', importContent], hint: 'เลือกหมวดที่จะแก้ ทุกคนที่ล็อกอินเห็นของใหม่ทันทีที่บันทึก' },
   events: { label: 'เหตุการณ์ล่าสุด', url: '/api/admin/events', list: 'events', render: renderEvents, hint: 'การเข้าระบบ การใส่รหัสผิด และสิ่งที่ admin ทำ' }
 };
 
@@ -257,12 +228,12 @@ let shown = '', shownContent = '';
 function render() {
   const current = SECTIONS[section];
   $('sections').innerHTML = Object.entries(SECTIONS).map(([key, { label, list }]) => `<a href="#${key}" ${key === section ? 'aria-current="true"' : ''}>${label}
-    ${loaded[key] && key !== 'events' ? `<span>${loaded[key][list].length}</span>` : ''}</a>`).join('');
+    ${loaded[key] && list && key !== 'events' ? `<span>${loaded[key][list].length}</span>` : ''}</a>`).join('');
   if (shown !== section) {
     shown = section;
     shownContent = '';
     $('panel').innerHTML = `<div class="panel-head"><div><h2>${current.label}</h2><p>${current.hint}</p></div>
-      ${current.action ? `<button class="btn btn-primary" type="button" id="mainAction">${current.action[0]}</button>` : ''}
+      ${current.action ? `<button class="btn ${section === 'content' ? '' : 'btn-primary'}" type="button" id="mainAction">${current.action[0]}</button>` : ''}
       ${section === 'templates' ? `<input class="input search" type="search" id="search" placeholder="ค้นหารายการ" aria-label="ค้นหารายการ" value="${esc(search)}">` : ''}</div><div id="content"></div>`;
     if (current.action) $('mainAction').addEventListener('click', current.action[1]);
     if (section === 'templates') $('search').addEventListener('input', () => { search = $('search').value; render(); });

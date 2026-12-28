@@ -136,7 +136,34 @@ input[type="range"]:disabled { opacity: .4; cursor: default; }
 .lessons { margin: 0; padding: 0; list-style: none; }
 .lessons a { display: flex; align-items: center; min-height: var(--tap); border-bottom: 1px solid var(--border); font: 500 1.0625rem/1.4 var(--display); text-decoration: none; }
 
+/* ส่วนข้อมูลหออยู่ใน HTML เอง อ่านเบอร์โทรได้แม้ bundle ของภาพโหลดไม่ขึ้น พื้นทึบเต็มจอเพื่อบังภาพ */
+.ward { position: relative; scroll-margin-top: -16px; margin: 0 auto; padding: 72px max(32px, calc((100vw - 1536px) / 2)) 96px; border-top: 1px solid var(--heading); background: var(--canvas); }
+.ward h2 { margin-bottom: 14px; font-size: clamp(1.5rem, 2.4vw, 2.25rem); font-weight: 700; line-height: 1.25; }
+.ward > h2 { margin-top: 72px; }
+.ward .lead { max-width: 44ch; }
+.ward-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; }
+.ward dl { margin: 0; border-top: 1px solid var(--heading); }
+.ward dl > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 20px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 1.0625rem; }
+.ward dt { color: var(--subtle); font-family: var(--display); }
+.ward dd { margin: 0; color: var(--heading); overflow-wrap: anywhere; }
+.works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 0 32px; margin: 0; padding: 0; list-style: none; }
+.works li { display: flex; flex-direction: column; padding: 18px 0 8px; border-top: 1px solid var(--heading); }
+.works h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
+.works p { margin: 6px 0 0; }
+.works .open { display: flex; gap: 24px; margin-top: auto; }
+.works .open a { display: inline-flex; align-items: center; min-height: var(--tap); font: 500 1rem/1 var(--display); }
+.award { display: flex; align-items: center; gap: 40px; padding-top: 22px; border-top: 1px solid var(--heading); }
+.award img { width: 170px; height: auto; mix-blend-mode: multiply; }
+.award ul { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.award strong { display: block; color: var(--heading); font: 600 1.25rem/1.4 var(--display); }
+
 @media (max-width: 899px) {
+  .ward { padding: 40px 20px 64px; }
+  .ward > h2 { margin-top: 52px; }
+  .ward-intro { grid-template-columns: minmax(0, 1fr); }
+  .ward dl > div { grid-template-columns: 96px minmax(0, 1fr); gap: 0 14px; }
+  .award { gap: 22px; }
+  .award img { width: 112px; }
   .masthead > div, .hero, .chapter { padding-inline: 20px; }
   .masthead > div { justify-content: space-between; }
   .masthead nav { display: none; }

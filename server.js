@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
 const { createLearningRouter } = require('./src/learning-router');
 const { createAdminRouter } = require('./src/admin-router');
+const { createContentRouters } = require('./src/content-router');
 const {
     environmentAccounts, passwordProblem, hashPassword, checkPassword, sameText, createLoginLimiter, createEventLog
 } = require('./src/accounts');
@@ -219,6 +220,7 @@ app.get('/login.html', (req, res) => getSessionFromRequest(req) ? res.redirect('
 app.get('/index.html', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/sft.html', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'sft.html')));
 app.get('/order.html', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'order.html')));
+app.get('/ward.html', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'ward.html')));
 app.get('/admin.html', requireAuth, requireAdmin, (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('/order-view.html', (req, res) => res.sendFile(path.join(__dirname, 'order-view.html')));
 app.get('/dtx-view.html', (req, res) => res.sendFile(path.join(__dirname, 'dtx-view.html')));
@@ -314,6 +316,9 @@ app.post('/api/logout', (req, res) => {
     return res.json({ success: true });
 });
 
+const content = createContentRouters({ supabase, events, HttpError, apiRoute });
+app.use('/api/content', requireAuth, content.reader);
+app.use('/api/admin', requireAuth, requireAdmin, content.editor);
 app.use('/api/admin', requireAuth, requireAdmin, createAdminRouter({ supabase, sessions, envAccounts, limiter, events, HttpError, apiRoute }));
 
 // ===== ORDERS API =====

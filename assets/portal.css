@@ -48,6 +48,7 @@ button, summary, .btn, .badge { font-family: var(--display); }
 }
 
 .btn {
+  text-decoration: none;
   min-height: var(--tap); padding: 8px 16px;
   border: 1px solid var(--control); border-radius: var(--radius);
   background: var(--surface); color: var(--heading); font-weight: 500; cursor: pointer;
@@ -105,3 +106,26 @@ dialog h2 { font-size: 1.25rem; font-weight: 600; }
 .stack .input { width: 100%; font-weight: 400; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .form-error { margin: 0; padding: 10px 12px; background: var(--danger-soft); color: var(--danger); font-weight: 500; }
+
+/* หน้าที่มีเมนูหมวดอยู่ด้านซ้าย: ผู้ดูแลระบบ และข้อมูลหอ */
+.wrap > h1 { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; }
+.admin { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 48px; margin-top: 24px; border-top: 1px solid var(--heading); }
+.sections { position: sticky; top: 0; align-self: start; display: grid; padding-top: 8px; }
+.sections a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); border-bottom: 1px solid var(--border); color: var(--text); font: 500 1rem/1.3 var(--display); text-decoration: none; }
+.sections a:hover, .sections a[aria-current] { color: var(--brand); }
+.sections a[aria-current] { border-bottom-color: var(--brand); box-shadow: inset 0 -1px 0 var(--brand); }
+.sections span { font-variant-numeric: tabular-nums; }
+.panel { min-width: 0; padding-top: 20px; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+.panel h2 { font-size: 1.375rem; font-weight: 600; }
+.panel-head p { max-width: 62ch; margin: 4px 0 0; color: var(--subtle); }
+.hint { margin: 0; color: var(--subtle); font-size: .9375rem; }
+.panel .empty { margin: 0; padding: 28px 0; border-bottom: 1px solid var(--border); color: var(--subtle); }
+.panel .search { width: min(100%, 320px); }
+.toast { position: fixed; z-index: 20; left: 50%; bottom: 16px; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); padding: 14px 20px; background: var(--heading); color: #fff; }
+@media (max-width: 899px) {
+  .admin { grid-template-columns: minmax(0, 1fr); }
+  .sections { position: static; display: flex; gap: 0 22px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+  .sections a { flex: none; border-bottom: 0; }
+}
+dialog.wide { width: min(100% - 24px, 1080px); }
