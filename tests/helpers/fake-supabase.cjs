@@ -19,6 +19,7 @@ function matches(row, params) {
     if (op === 'is') return expected === 'null' && cell === null;
     if (cell === null) return false;
     if (op === 'eq') return String(cell) === expected;
+    if (op === 'gt') return Number(cell) > Number(expected);
     if (op === 'neq') return String(cell) !== expected;
     if (op === 'ilike') return String(cell).toLowerCase() === expected.toLowerCase();
     throw new Error(`fake-supabase: unsupported filter ${column}=${filter}`);
@@ -26,11 +27,11 @@ function matches(row, params) {
 }
 
 // Like the real project: row-level security is on with no policies, so only the server key can use these tables.
-const SERVER_ONLY_TABLES = ['orders', 'share_tokens'];
+const SERVER_ONLY_TABLES = ['orders', 'share_tokens', 'users'];
 const SERVER_KEY = 'synthetic-secret';
 
 function createFakeSupabase() {
-  const db = { orders: [], share_tokens: [], order_presets: [] };
+  const db = { orders: [], share_tokens: [], order_presets: [], users: [] };
   // blockWritesFor / failNext let a test imitate row-level security and outages.
   const control = { blockWritesFor: null, failNext: null };
   const server = http.createServer((req, res) => {
@@ -51,7 +52,12 @@ function createFakeSupabase() {
       let rows = locked ? [] : db[table].filter((row) => matches(row, params));
       if (req.method !== 'GET' && req.method !== 'POST' && control.blockWritesFor === req.headers.apikey) rows = [];
       if (req.method === 'POST') {
-        rows = [].concat(JSON.parse(body)).map((row) => ({ id: crypto.randomUUID(), ...row }));
+        rows = [].concat(JSON.parse(body)).map((row) => (table === 'users'
+          ? { user_id: crypto.randomUUID(), created_at: new Date().toISOString(), deleted_at: null, ...row }
+          : { id: crypto.randomUUID(), ...row }));
+        if (table === 'users' && rows.some((row) => db.users.some((user) => user.username === row.username))) {
+          return send(409, { code: '23505', message: 'duplicate key value violates unique constraint "users_username_key"' });
+        }
         db[table].push(...rows);
       } else if (req.method === 'PATCH') {
         rows.forEach((row) => Object.assign(row, JSON.parse(body)));

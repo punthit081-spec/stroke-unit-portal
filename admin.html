@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ผู้ดูแลระบบ | Stroke Unit</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/assets/portal.css" rel="stylesheet">
+<style>
+.wrap { max-width: 1440px; margin: 0 auto; padding: 28px 16px 72px; }
+.wrap > h1 { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; }
+.admin { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 48px; margin-top: 24px; border-top: 1px solid var(--heading); }
+.sections { position: sticky; top: 0; align-self: start; display: grid; padding-top: 8px; }
+.sections a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); border-bottom: 1px solid var(--border); color: var(--text); font: 500 1rem/1.3 var(--display); text-decoration: none; }
+.sections a:hover, .sections a[aria-current] { color: var(--brand); }
+.sections a[aria-current] { border-bottom-color: var(--brand); box-shadow: inset 0 -1px 0 var(--brand); }
+.sections span { font-variant-numeric: tabular-nums; }
+.panel { min-width: 0; padding-top: 20px; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+.panel h2 { font-size: 1.375rem; font-weight: 600; }
+.panel-head p { max-width: 62ch; margin: 4px 0 0; color: var(--subtle); }
+
+table { width: 100%; border-collapse: collapse; }
+th { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--heading); color: var(--subtle); font: 500 .9375rem/1.3 var(--display); text-align: left; }
+td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--border); vertical-align: middle; font-variant-numeric: tabular-nums; }
+td:last-child, th:last-child { padding-right: 0; }
+td strong { color: var(--heading); font: 600 1.0625rem/1.3 var(--display); overflow-wrap: anywhere; }
+td small { display: block; color: var(--subtle); font-size: .875rem; }
+tr[data-off="true"] strong { color: var(--subtle); text-decoration: line-through; }
+td .row-actions { justify-content: flex-end; }
+td .btn { padding: 6px 12px; }
+.state::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border: 1.5px solid var(--control); border-radius: 50%; }
+.state[data-on="true"]::before { border-color: var(--ok); background: var(--ok); }
+.empty { padding: 28px 0; border-bottom: 1px solid var(--border); color: var(--subtle); }
+.search { width: min(100%, 320px); }
+
+fieldset { margin: 0; padding: 0; border: 0; }
+legend { margin-bottom: 4px; padding: 0; color: var(--heading); font: 500 1rem/1.5 var(--display); }
+.choice { display: grid !important; grid-template-columns: 24px 1fr; align-items: center; gap: 0 12px !important; min-height: var(--tap); padding: 8px 12px; border: 1px solid var(--control); cursor: pointer; }
+.choice + .choice { margin-top: -1px; }
+.choice input { width: 20px; height: 20px; margin: 0; accent-color: var(--brand); }
+.choice small { grid-column: 2; color: var(--subtle); font: 400 .875rem/1.4 var(--reading); }
+.choice:has(:checked) { position: relative; border-color: var(--brand); background: var(--brand-soft); }
+.password-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.password-row .btn { margin-left: -1px; }
+.password-row .input, .credentials dd { font: 500 1.125rem/1.4 ui-monospace, Consolas, monospace; }
+.hint { margin: 0; color: var(--subtle); font-size: .9375rem; }
+.credentials { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 0; padding: 14px 0; border-block: 1px solid var(--heading); }
+.credentials dt { color: var(--subtle); }
+.credentials dd { margin: 0; color: var(--heading); overflow-wrap: anywhere; user-select: all; }
+
+.toast { position: fixed; z-index: 20; left: 50%; bottom: 16px; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); padding: 14px 20px; background: var(--heading); color: #fff; }
+@media (max-width: 899px) {
+  .admin { grid-template-columns: minmax(0, 1fr); }
+  .sections { position: static; display: flex; gap: 0 22px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+  .sections a { flex: none; border-bottom: 0; }
+}
+@media (max-width: 699px) {
+  thead { position: absolute; clip-path: inset(50%); }
+  tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  td { display: block; padding: 2px 0; border: 0; }
+  td[data-label]::before { content: attr(data-label) " "; color: var(--subtle); }
+  td .row-actions { justify-content: flex-start; margin-top: 8px; }
+  .panel-head > .btn, .search { width: 100%; }
+}
+@media (min-width: 700px) { .wrap { padding-left: 24px; padding-right: 24px; } }
+</style>
+</head>
+<body>
+<div class="notice" id="notice" role="alert" hidden></div>
+<header class="site-head"><div>
+  <a class="site-name" href="index.html">Stroke Unit</a>
+  <nav aria-label="เมนูหลัก"><a href="index.html">เวรนี้</a><a href="order.html">กระดาน order</a><a href="/learning/">บทเรียน</a><a href="admin.html" aria-current="page">ผู้ดูแลระบบ</a></nav>
+  <div class="site-user"><button class="link-button" id="changePassword" type="button" hidden>เปลี่ยนรหัสผ่าน</button><button class="link-button" id="logout" type="button">ออกจากระบบ</button></div>
+</div></header>
+<main class="wrap">
+  <h1>ผู้ดูแลระบบ</h1>
+  <div class="admin">
+    <nav class="sections" id="sections" aria-label="ส่วนของหน้า admin"></nav>
+    <section class="panel" id="panel" aria-live="off"></section>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/assets/site.js"></script>
+<script src="/assets/admin.js"></script>
+</body>
+</html>

@@ -230,6 +230,32 @@ const ShiftTasks = (() => {
     return { counts, done, total: done + open, attention: byPatient(attention), next: byPatient(next) };
   }
 
+  // งานทั้งหมดของเวรบนแกนเวลา: slots = มีเวลาในเวร (at = 0 ถึง 1 ของเวร), untimed = stat และไม่ระบุเวลา
+  function shiftTimeline(orders, scope, now) {
+    const start = SHIFT_START_HOUR[scope.shift];
+    const slots = new Map();
+    const untimed = [];
+    for (const order of orders) {
+      for (const time of timesOf(order)) {
+        const place = placeTime(time, scope.shift);
+        let state = taskState(order, time, scope, now);
+        if (state === 'cancelled' || state === 'elsewhere') continue;
+        if (order.status === 'confirmed') state = 'done';
+        if (place.kind !== 'timed') { untimed.push(state); continue; }
+        if (!slots.has(place.key)) slots.set(place.key, { time: place.key, at: (place.minutes - start * 60) / 480, states: [] });
+        slots.get(place.key).states.push(state);
+      }
+    }
+    const rank = { done: 0, late: 1, due: 2, later: 3 };
+    const sorted = (states) => states.sort((a, b) => rank[a] - rank[b]);
+    slots.forEach((slot) => sorted(slot.states));
+    const nowAt = (now - new Date(`${scope.date}T${clock(start * 60)}:00`)) / (480 * 60000);
+    return {
+      slots: [...slots.values()].sort((a, b) => a.at - b.at), untimed: sorted(untimed),
+      now: nowAt >= 0 && nowAt <= 1 ? nowAt : null, hours: Array.from({ length: 9 }, (_, i) => (start + i) % 24)
+    };
+  }
+
   function sectionState(section, scope, now) {
     const remaining = section.tasks.filter(isOpen).length;
     if (remaining === 0) {
@@ -262,7 +288,7 @@ const ShiftTasks = (() => {
     esc, SHIFT_LABELS, currentScope, previousScope, sameScope, scopeLabel, hoursOf,
     DTX_LOW, DTX_HIGH, classifyDtx, splitDtx, joinDtx, isDtx, byBed,
     normalizeTimes, timeWarnings, buildSections, isDone, isOpen, taskKind, taskState, lateText,
-    timesOf, isFinished, orderFlags, shiftSummary, sectionState, groupByPatient
+    timesOf, isFinished, orderFlags, shiftSummary, shiftTimeline, sectionState, groupByPatient
   };
 })();
 

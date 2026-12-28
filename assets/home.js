@@ -1,5 +1,5 @@
 // หน้าแรก: ภาพรวมของเวรปัจจุบัน (index.html)
-const { esc, splitDtx, classifyDtx, currentScope, previousScope, sameScope, scopeLabel, orderFlags, shiftSummary, lateText } = ShiftTasks;
+const { esc, splitDtx, classifyDtx, currentScope, previousScope, sameScope, scopeLabel, orderFlags, shiftSummary, shiftTimeline, lateText } = ShiftTasks;
 
 const $ = (id) => document.getElementById(id);
 let shownScope = null;
@@ -51,6 +51,22 @@ function renderPatients(patients, scope, now, emptyText) {
     <ul>${items.map((item) => renderItem(item, scope, now)).join('')}</ul></li>`).join('')}</ul>`;
 }
 
+// ตัวเลขในคำอธิบายบอกข้อมูลเดียวกับจุด โปรแกรมอ่านหน้าจอจึงข้ามจุดไปได้
+function renderTimeline(orders, scope, now, done, total) {
+  const timeline = shiftTimeline(orders, scope, now);
+  const dots = (states) => states.map((state) => `<i class="dot" data-state="${state}"></i>`).join('');
+  const percent = (value) => `${(value * 100).toFixed(2)}%`;
+  return `<figure class="timeline"><div class="plot" aria-hidden="true">
+      ${timeline.untimed.length ? `<div class="untimed"><div class="slots">${dots(timeline.untimed)}</div><p>ไม่มีเวลา</p></div>` : ''}
+      <div class="axis"><div class="slots">${timeline.slots.map(({ at, time, states }) => `<div class="slot" style="left:${percent(at)}" title="${time} มี ${states.length} งาน">${dots(states)}</div>`).join('')}</div>
+        <div class="hours">${timeline.hours.map((hour, i) => `<span style="left:${percent(i / 8)}">${String(hour).padStart(2, '0')}</span>`).join('')}</div>
+        ${timeline.now === null ? '' : `<div class="now" data-flip="${timeline.now > .8}" style="left:${percent(timeline.now)}"><span>ตอนนี้</span></div>`}</div>
+    </div>
+    <figcaption><b>ทำแล้ว ${done} จาก ${total} งานของเวรนี้</b>
+      <span class="key"><i class="dot" data-state="done"></i>ทำแล้ว</span><span class="key"><i class="dot" data-state="late"></i>เลยเวลา</span>
+      <span class="key"><i class="dot" data-state="due"></i>ใน 1 ชั่วโมง</span><span class="key"><i class="dot"></i>ยังไม่ถึงเวลา</span></figcaption></figure>`;
+}
+
 function render(orders, scope, now) {
   const { counts, done, total, attention, next } = shiftSummary(orders, scope, now);
   const previous = previousScope(scope);
@@ -58,9 +74,9 @@ function render(orders, scope, now) {
     ${previousOpen === null ? `<p class="carry">โหลดข้อมูล${scopeLabel(previous)} ไม่สำเร็จ จึงยังไม่รู้ว่ามีงานค้างหรือไม่</p>` : ''}
     ${previousOpen ? `<p class="carry">${scopeLabel(previous)} มี ${previousOpen} รายการที่ยังไม่ได้ติ๊กว่าทำครบ
       <a href="order.html?date=${previous.date}&amp;shift=${previous.shift}&amp;view=open">ดูรายการ</a></p>` : ''}
+    ${renderTimeline(orders, scope, now, done, total)}
     <ul class="tiles">${TILES.map(({ key, label, alert }) => `<li><a href="order.html?view=${key}" data-alert="${Boolean(alert && counts[key])}">
       <strong>${counts[key]}</strong> ${label}</a></li>`).join('')}</ul>
-    <div class="progress"><label for="done">ทำแล้ว ${done} จาก ${total} งานของเวรนี้</label><progress id="done" value="${done}" max="${total || 1}"></progress></div>
     <div class="columns">
       <section aria-labelledby="attentionTitle"><h2 id="attentionTitle">ต้องดูก่อน</h2>
         ${renderPatients(attention, scope, now, 'ไม่มีงานด่วน งานเลยเวลา หรือ DTX ผิดปกติ')}</section>
@@ -113,10 +129,6 @@ async function load() {
   }
 }
 
-$('logout').addEventListener('click', async () => {
-  await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
-  location.href = 'login.html';
-});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 setInterval(() => { if (!document.hidden) load(); }, 30000);
 load();

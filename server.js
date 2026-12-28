@@ -4,6 +4,10 @@ const path = require('path');
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
 const { createLearningRouter } = require('./src/learning-router');
+const { createAdminRouter } = require('./src/admin-router');
+const {
+    environmentAccounts, passwordProblem, hashPassword, checkPassword, sameText, createLoginLimiter, createEventLog
+} = require('./src/accounts');
 const {
     LAST_SHIFT_KEY, isValidShift, isValidScope, isOrderInShift,
     shiftKey, resultKey, resultsForShift, requiredTimes
@@ -25,6 +29,9 @@ if (!supabase) console.error('Order routes are disabled: set SUPABASE_SECRET_KEY
 const SESSION_COOKIE = 'stroke_portal_sid';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const sessions = new Map();
+const envAccounts = environmentAccounts();
+const limiter = createLoginLimiter();
+const events = createEventLog();
 
 app.set('trust proxy', 1);
 app.use(express.json());
@@ -94,9 +101,19 @@ function requireAuth(req, res, next) {
         return res.redirect('/login.html');
     }
     sessionData.session.expiresAt = Date.now() + SESSION_TTL_MS;
+    sessionData.session.lastSeenAt = Date.now();
     req.user = sessionData.session.user;
     req.sessionId = sessionData.sessionId;
     return next();
+}
+
+// ใช้หลัง requireAuth เสมอ
+function requireAdmin(req, res, next) {
+    if (req.user.role === 'admin') return next();
+    if (req.originalUrl.startsWith('/api/')) {
+        return res.status(403).json({ success: false, message: 'เฉพาะผู้ดูแลระบบเท่านั้น' });
+    }
+    return res.redirect('/index.html');
 }
 
 // แปลง column DB (snake_case) → client (camelCase) โดยใช้ผลของเวรที่กำลังดู
@@ -194,11 +211,15 @@ app.use('/learning', requireAuth, createLearningRouter(path.join(__dirname, 'str
 // CSS/JS ที่หน้าเว็บใช้ร่วมกัน ไม่มีข้อมูลผู้ป่วย หน้าจากลิงก์แชร์จึงโหลดได้โดยไม่ต้องล็อกอิน
 app.use('/assets', express.static(path.join(__dirname, 'assets'), { index: false }));
 
+// หน้าเปิดก่อนล็อกอิน (React + three.js) สร้างจาก landing/ ไม่มีข้อมูลผู้ป่วย ถ้าไฟล์นี้หายหน้า login ยังใช้ได้
+app.use('/landing', express.static(path.join(__dirname, 'landing', 'out'), { index: false }));
+
 app.get('/', (req, res) => getSessionFromRequest(req) ? res.redirect('/index.html') : res.redirect('/login.html'));
 app.get('/login.html', (req, res) => getSessionFromRequest(req) ? res.redirect('/index.html') : res.sendFile(path.join(__dirname, 'login.html')));
 app.get('/index.html', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/sft.html', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'sft.html')));
 app.get('/order.html', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'order.html')));
+app.get('/admin.html', requireAuth, requireAdmin, (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('/order-view.html', (req, res) => res.sendFile(path.join(__dirname, 'order-view.html')));
 app.get('/dtx-view.html', (req, res) => res.sendFile(path.join(__dirname, 'dtx-view.html')));
 app.get('/io-view.html', (req, res) => res.sendFile(path.join(__dirname, 'io-view.html')));
@@ -207,25 +228,84 @@ app.get('/api/session', (req, res) => {
     const sessionData = getSessionFromRequest(req);
     if (!sessionData) return res.status(401).json({ authenticated: false });
     sessionData.session.expiresAt = Date.now() + SESSION_TTL_MS;
-    return res.json({ authenticated: true, role: sessionData.session.user.role });
+    const { username, role, source } = sessionData.session.user;
+    return res.json({ authenticated: true, username, role, canChangePassword: source === 'database' });
 });
 
-app.post('/api/login', (req, res) => {
-    const { username, password } = req.body || {};
-    if (typeof username !== 'string' || !username || typeof password !== 'string' || !password) {
-        return res.status(401).json({ success: false, message: 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน' });
+// ชื่อเครื่องแบบสั้น ให้ admin แยกออกว่าเซสชันไหนอยู่ที่เครื่องไหน
+function deviceName(userAgent = '') {
+    const system = /iPhone|iPad/.test(userAgent) ? 'iPhone/iPad' : /Android/.test(userAgent) ? 'Android'
+        : /Windows/.test(userAgent) ? 'Windows' : /Mac OS/.test(userAgent) ? 'Mac' : 'ไม่ทราบเครื่อง';
+    const browser = /Edg\//.test(userAgent) ? 'Edge' : /Firefox\//.test(userAgent) ? 'Firefox'
+        : /Chrome\//.test(userAgent) ? 'Chrome' : /Safari\//.test(userAgent) ? 'Safari' : '';
+    return [system, browser].filter(Boolean).join(' ');
+}
+
+// บัญชีใน Environment มาก่อนเสมอ ชื่อเดียวกันในฐานข้อมูลจึงใช้แทนไม่ได้
+async function findAccount(username, password) {
+    const fixed = envAccounts.find((account) => account.username === username);
+    if (fixed) return sameText(password, fixed.password) ? { username, role: fixed.role, source: 'environment' } : null;
+    if (envAccounts.some((account) => account.username.toLowerCase() === username.toLowerCase())) return null;
+    if (!supabase) return null;
+    const { data, error } = await supabase.from('users').select('username, role, password_hash, deleted_at').eq('username', username.toLowerCase());
+    if (error) throw new HttpError(503, 'ตรวจบัญชีไม่ได้ เพราะฐานข้อมูลไม่ตอบ กรุณาลองใหม่');
+    const row = data.find((candidate) => !candidate.deleted_at);
+    const matched = await checkPassword(password, row?.password_hash);
+    return matched ? { username: row.username, role: row.role, source: 'database' } : null;
+}
+
+app.post('/api/login', apiRoute(async (req, res) => {
+    const { password } = req.body || {};
+    const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
+    if (!username || typeof password !== 'string' || !password) {
+        throw new HttpError(401, 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
     }
-    const isAdmin = (username === process.env.USER1_USERNAME && password === process.env.USER1_PASSWORD);
-    const isNurse = (username === process.env.USER2_USERNAME && password === process.env.USER2_PASSWORD);
-    if (isAdmin || isNurse) {
-        const sessionId = crypto.randomBytes(32).toString('hex');
-        const role = isAdmin ? 'admin' : 'nurse';
-        sessions.set(sessionId, { user: { username, role }, expiresAt: Date.now() + SESSION_TTL_MS });
-        setSessionCookie(res, sessionId);
-        return res.json({ success: true, role });
+    const wait = limiter.minutesLeft(username, req.ip);
+    if (wait) throw new HttpError(429, `ใส่รหัสผิดหลายครั้งเกินไป รออีก ${wait} นาที หรือให้ผู้ดูแลระบบตั้งรหัสใหม่ให้`);
+
+    // นับไว้ก่อนตรวจ คำขอที่ส่งมาพร้อมกันหลายอันจึงลองเกินจำนวนไม่ได้
+    limiter.fail(username, req.ip);
+    const user = await findAccount(username, password).catch((error) => {
+        // ฐานข้อมูลล่มไม่ใช่การใส่รหัสผิด ต้องไม่ทำให้โดนล็อก
+        limiter.clear(username);
+        throw error;
+    });
+    if (!user) {
+        events.add('login-failed', username.slice(0, 40), deviceName(req.headers['user-agent']));
+        throw new HttpError(401, 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
     }
-    return res.status(401).json({ success: false, message: 'รหัสผ่านไม่ถูกต้อง' });
-});
+    limiter.clear(username);
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    const now = Date.now();
+    sessions.set(sessionId, {
+        user, expiresAt: now + SESSION_TTL_MS, startedAt: now, lastSeenAt: now, device: deviceName(req.headers['user-agent'])
+    });
+    setSessionCookie(res, sessionId);
+    events.add('login', user.username, deviceName(req.headers['user-agent']));
+    return res.json({ success: true, role: user.role });
+}));
+
+// เปลี่ยนรหัสผ่านของตัวเอง รหัสที่ admin ตั้งให้จึงไม่ต้องเป็นรหัสที่ admin รู้ตลอดไป
+app.post('/api/account/password', requireAuth, apiRoute(async (req, res) => {
+    const { currentPassword, newPassword } = req.body || {};
+    const { username, source } = req.user;
+    if (source !== 'database') throw new HttpError(400, 'บัญชีนี้ตั้งรหัสไว้ที่เซิร์ฟเวอร์ เปลี่ยนจากหน้าเว็บไม่ได้');
+    if (limiter.minutesLeft(username, req.ip)) throw new HttpError(429, 'ใส่รหัสผิดหลายครั้งเกินไป กรุณารอสักครู่');
+    limiter.fail(username, req.ip);
+    if (typeof currentPassword !== 'string' || !await findAccount(username, currentPassword)) {
+        throw new HttpError(400, 'รหัสผ่านปัจจุบันไม่ถูกต้อง');
+    }
+    limiter.clear(username);
+    const problem = passwordProblem(newPassword, username);
+    if (problem) throw new HttpError(400, problem);
+    if (newPassword === currentPassword) throw new HttpError(400, 'รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสเดิม');
+    const { data, error } = await supabase.from('users')
+        .update({ password_hash: await hashPassword(newPassword) }).eq('username', username).select('username');
+    if (error || !data.length) throw new HttpError(500, 'เปลี่ยนรหัสผ่านไม่สำเร็จ รหัสเดิมยังใช้ได้');
+    for (const [id, session] of sessions) if (session.user.username === username && id !== req.sessionId) sessions.delete(id);
+    events.add('password-changed', username);
+    return res.json({ success: true });
+}));
 
 app.post('/api/logout', (req, res) => {
     const sessionData = getSessionFromRequest(req);
@@ -233,6 +313,8 @@ app.post('/api/logout', (req, res) => {
     clearSessionCookie(res);
     return res.json({ success: true });
 });
+
+app.use('/api/admin', requireAuth, requireAdmin, createAdminRouter({ supabase, sessions, envAccounts, limiter, events, HttpError, apiRoute }));
 
 // ===== ORDERS API =====
 app.use('/api/orders', (req, res, next) => {

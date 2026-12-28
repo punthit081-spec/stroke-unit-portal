@@ -10,15 +10,15 @@ const config: Config = {
     extend: {
       colors: {
         ui: {
-          canvas: "#f3f6fb",
+          canvas: "#f7f8fa",
           surface: "#ffffff",
-          muted: "#edf4fc",
-          border: "#dfe7f3",
-          heading: "#1f2a44",
-          text: "#334155",
-          subtle: "#52647d",
-          brand: "#0f6ab8",
-          brandHover: "#084e8a"
+          muted: "#eef1f6",
+          border: "#dde1e8",
+          heading: "#101114",
+          text: "#2a2d34",
+          subtle: "#5a6170",
+          brand: "#004cff",
+          brandHover: "#0037ba"
         },
         med: {
           night: "#06111f",
@@ -34,10 +34,11 @@ const config: Config = {
           rose: "#ff8a95"
         }
       },
+      borderRadius: { DEFAULT: "2px", md: "2px", lg: "2px", xl: "2px", "2xl": "3px", "3xl": "3px" },
       boxShadow: {
-        glow: "0 8px 24px rgba(15, 106, 184, 0.08)",
+        glow: "none",
         artery: "0 0 32px rgba(255, 107, 95, 0.2)",
-        panel: "0 8px 24px rgba(15, 23, 42, 0.06)"
+        panel: "none"
       },
       keyframes: {
         "scan-line": {

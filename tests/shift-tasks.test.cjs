@@ -137,3 +137,18 @@ test('the shift overview puts urgent, late and abnormal work first and never lis
   assert.deepEqual([summary.done, summary.total], [1, 6]);
   assert.deepEqual(summary.counts, { open: 3, late: 1, urgent: 1, dtx: 1, confirm: 1 });
 });
+
+test('the shift timeline places each task once, with untimed work apart', () => {
+  const line = tasks.shiftTimeline([
+    order({ scheduleTimes: ['10:00', '14:00'], completedTimes: ['10:00'] }), order({ scheduleTimes: ['10.00'] }), order({ scheduleTimes: [] })
+  ], scope, at('12:00'));
+  assert.deepEqual(line.slots.map((slot) => [slot.time, slot.at, slot.states]), [['10:00', 0.25, ['done', 'late']], ['14:00', 0.75, ['later']]]);
+  assert.equal(line.untimed.length, 1);
+  assert.equal(line.now, 0.5);
+  assert.deepEqual([line.hours[0], line.hours.at(-1)], [8, 16]);
+});
+
+test('the shift timeline has no "now" outside its own shift', () => {
+  assert.equal(tasks.shiftTimeline([], scope, at('07:59')).now, null);
+  assert.equal(tasks.shiftTimeline([], scope, at('16:01')).now, null);
+});

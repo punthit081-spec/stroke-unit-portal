@@ -395,10 +395,6 @@ $('orderDate').addEventListener('change', () => {
   if ($('orderDate').value) openScope({ date: $('orderDate').value, shift: scope.shift });
 });
 $('shift').addEventListener('change', () => openScope({ date: scope.date, shift: $('shift').value }));
-$('logout').addEventListener('click', async () => {
-  await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
-  location.href = 'login.html';
-});
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.addEventListener('click', (event) => { if (event.target.closest('[data-close]')) dialog.close(); });
 }
