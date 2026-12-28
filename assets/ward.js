@@ -168,6 +168,7 @@ $('sections').addEventListener('click', (event) => { if (event.target.closest('a
 window.addEventListener('beforeunload', (event) => { if (ward.dirty) event.preventDefault(); });
 
 function openFromHash() {
+  $('viewer').close();   // ปุ่มย้อนกลับของมือถือเปลี่ยนหมวด รูปต้องไม่ค้างบังหน้า
   const wanted = location.hash.slice(1);
   ward.key = Object.hasOwn(WardSchema.SECTIONS, wanted) ? wanted : 'fasttrack';
   render();
