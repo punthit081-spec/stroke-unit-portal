@@ -25,6 +25,10 @@ function matches(row, params) {
   });
 }
 
+// Like the real project: row-level security is on with no policies, so only the server key can use these tables.
+const SERVER_ONLY_TABLES = ['orders', 'share_tokens'];
+const SERVER_KEY = 'synthetic-secret';
+
 function createFakeSupabase() {
   const db = { orders: [], share_tokens: [], order_presets: [] };
   // blockWritesFor / failNext let a test imitate row-level security and outages.
@@ -42,7 +46,9 @@ function createFakeSupabase() {
       if (!db[table]) return send(404, { message: `no table ${table}` });
       if (control.failNext === req.method) { control.failNext = null; return send(500, { message: 'synthetic outage' }); }
 
-      let rows = db[table].filter((row) => matches(row, params));
+      const locked = SERVER_ONLY_TABLES.includes(table) && req.headers.apikey !== SERVER_KEY;
+      if (locked && req.method === 'POST') return send(401, { message: `new row violates row-level security policy for table "${table}"` });
+      let rows = locked ? [] : db[table].filter((row) => matches(row, params));
       if (req.method !== 'GET' && req.method !== 'POST' && control.blockWritesFor === req.headers.apikey) rows = [];
       if (req.method === 'POST') {
         rows = [].concat(JSON.parse(body)).map((row) => ({ id: crypto.randomUUID(), ...row }));
