@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Territories } from './sections/Territories';
-import { TimeChart } from './sections/TimeChart';
+import { Time } from './sections/Time';
 import type { ParticleStage } from './stage/ParticleStage';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -78,7 +78,7 @@ export function App() {
         });
       });
     }, root);
-    // กราฟและรายการเปลี่ยนความสูงได้ ตำแหน่งของตอนถัดไปต้องคิดใหม่
+    // รายการเปลี่ยนความสูงได้ ตำแหน่งของตอนถัดไปต้องคิดใหม่
     const observer = new ResizeObserver(() => ScrollTrigger.refresh());
     root.current!.querySelectorAll('.chapter-body').forEach((body) => observer.observe(body));
     return () => { observer.disconnect(); context.revert(); glide.tween.kill(); };
@@ -88,7 +88,7 @@ export function App() {
     try { localStorage.setItem(MOTION_KEY, paused ? 'on' : 'off'); } catch { /* ใช้ได้เฉพาะครั้งนี้ */ }
     setPaused(!paused);
   };
-  const bodies = [<Territories stage={stage} active={active === 1} />, <TimeChart />];
+  const bodies = [<Territories stage={stage} active={active === 1} />, <Time />];
   return (
     <>
       {createPortal(<button type="button" className="link-button" onClick={toggle} hidden={!stage}>{paused ? 'เล่นภาพ' : 'หยุดภาพ'}</button>, document.getElementById('motion')!)}
