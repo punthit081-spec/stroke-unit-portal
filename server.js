@@ -4,21 +4,22 @@ const path = require('path');
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
 const { createLearningRouter } = require('./src/learning-router');
+const {
+    LAST_SHIFT_KEY, isValidShift, isValidScope, isOrderInShift,
+    shiftKey, resultKey, resultsForShift, requiredTimes
+} = require('./src/order-shifts');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
 // ===== SUPABASE SETUP =====
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_ANON_KEY
-);
-
-// Used only by authenticated order creation and dashboard listing.
-const orderWriteKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-const dashboardOrdersClient = orderWriteKey ? createClient(process.env.SUPABASE_URL, orderWriteKey, {
+// ตาราง orders และ share_tokens เปิด RLS โดยไม่มี policy คีย์ทั่วไปจึงอ่านและเขียนไม่ได้ ใช้ได้เฉพาะคีย์ลับของเซิร์ฟเวอร์
+// คีย์นี้ข้าม RLS ทุก route ที่ใช้ supabase ต้องตรวจ session (requireAuth) หรือลิงก์แชร์ (requireShare) ก่อนเสมอ
+const serverKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabase = serverKey ? createClient(process.env.SUPABASE_URL, serverKey, {
     auth: { persistSession: false, autoRefreshToken: false }
 }) : null;
+if (!supabase) console.error('Order routes are disabled: set SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY');
 
 // ===== SESSION (เก็บใน memory — session สั้น ไม่จำเป็นต้อง persist) =====
 const SESSION_COOKIE = 'stroke_portal_sid';
@@ -85,19 +86,22 @@ function clearSessionCookie(res) {
 
 function requireAuth(req, res, next) {
     const sessionData = getSessionFromRequest(req);
-    if (!sessionData) return res.redirect('/login.html');
+    if (!sessionData) {
+        // หน้าเว็บต้องรู้ว่าบันทึกไม่สำเร็จ ถ้า redirect ไปหน้า login จะได้ 200 กลับไปแทน
+        if (req.originalUrl.startsWith('/api/')) {
+            return res.status(401).json({ success: false, message: 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่' });
+        }
+        return res.redirect('/login.html');
+    }
     sessionData.session.expiresAt = Date.now() + SESSION_TTL_MS;
     req.user = sessionData.session.user;
     req.sessionId = sessionData.sessionId;
     return next();
 }
 
-function isValidShift(shift) {
-    return ['morning', 'afternoon', 'night'].includes(shift);
-}
-
-// แปลง column DB (snake_case) → client (camelCase)
-function toClientOrder(row) {
+// แปลง column DB (snake_case) → client (camelCase) โดยใช้ผลของเวรที่กำลังดู
+function toClientOrder(row, scope = { date: row.order_date, shift: row.shift }) {
+    const results = resultsForShift(row, scope);
     return {
         id: row.id,
         patientName: row.patient_name,
@@ -108,17 +112,78 @@ function toClientOrder(row) {
         shift: row.shift,
         orderDate: row.order_date,
         scheduleTimes: row.schedule_times || [],
-        completedTimes: row.completed_times || [],
-        completionNotes: row.completion_notes || {},
-        status: row.status,
+        completedTimes: results.completedTimes,
+        completionNotes: results.completionNotes,
+        status: results.status,
         isIv: row.is_iv || false,
-        ivMl: row.iv_ml || {},
+        ivMl: results.ivMl,
         isContinue: row.is_continue || false,
         continueActive: row.continue_active !== false,
         createdAt: row.created_at,
         updatedAt: row.updated_at,
         createdBy: row.created_by
     };
+}
+
+class HttpError extends Error {
+    constructor(status, message) { super(message); this.status = status; }
+}
+
+function apiRoute(handler) {
+    return async (req, res) => {
+        try {
+            return await handler(req, res);
+        } catch (error) {
+            return res.status(error.status || 500).json({ success: false, message: error.message });
+        }
+    };
+}
+
+// Order ทั้งหมดที่ต้องเห็นในเวรหนึ่ง: ของเวรนั้นเอง + Continue จากเวรก่อนหน้า
+async function fetchShiftOrders(scope) {
+    const continued = () => supabase.from('orders').select('*').eq('is_continue', true).order('created_at', { ascending: true });
+    const results = await Promise.all([
+        supabase.from('orders').select('*').eq('order_date', scope.date).eq('shift', scope.shift).order('created_at', { ascending: false }),
+        continued().eq('continue_active', true).neq('status', 'cancelled'),
+        // ที่กดหยุดในเวรนี้ ยังต้องเห็นจนจบเวร
+        continued().eq('continue_active', false).eq(`completion_notes->>${LAST_SHIFT_KEY}`, shiftKey(scope))
+    ]);
+    const failed = results.find((result) => result.error);
+    if (failed) throw new HttpError(500, failed.error.message);
+
+    const rows = new Map();
+    for (const row of results.flatMap((result) => result.data)) {
+        if (isOrderInShift(row, scope)) rows.set(row.id, row);
+    }
+    return [...rows.values()];
+}
+
+// อ่าน-แก้-เขียน โดยไม่ทับของคนอื่น: เขียนได้เฉพาะเมื่อแถวยังไม่ถูกแก้หลังจากที่อ่าน ถ้าถูกแก้แล้วให้อ่านใหม่
+async function updateOrderSafely(id, buildUpdates) {
+    let previousVersion;
+    for (let attempt = 0; attempt < 15; attempt++) {
+        const { data: row, error } = await supabase.from('orders').select('*').eq('id', id).maybeSingle();
+        if (error) throw new HttpError(500, error.message);
+        if (!row) throw new HttpError(404, 'ไม่พบรายการ');
+        // แถวไม่เปลี่ยนแต่เขียนไม่ลง แปลว่าฐานข้อมูลไม่ให้สิทธิ์ ไม่ใช่ชนกับคนอื่น
+        if (attempt > 0 && row.updated_at === previousVersion) {
+            throw new HttpError(403, 'ฐานข้อมูลไม่อนุญาตให้บันทึก กรุณาติดต่อผู้ดูแลระบบ');
+        }
+        previousVersion = row.updated_at;
+
+        const updates = buildUpdates(row);
+        const lastTime = row.updated_at ? new Date(row.updated_at).getTime() : 0;
+        const query = supabase.from('orders')
+            .update({ ...updates, updated_at: new Date(Math.max(Date.now(), lastTime + 1)).toISOString() })
+            .eq('id', id);
+        const { data, error: updateError } = await (row.updated_at
+            ? query.eq('updated_at', row.updated_at)
+            : query.is('updated_at', null)).select();
+        if (updateError) throw new HttpError(500, updateError.message);
+        if (data.length > 0) return data[0];
+        await new Promise((resolve) => setTimeout(resolve, Math.random() * 25 * (attempt + 1)));
+    }
+    throw new HttpError(409, 'มีหลายคนบันทึกรายการนี้พร้อมกัน กรุณาลองอีกครั้ง');
 }
 
 app.use(enforceHttps);
@@ -167,59 +232,39 @@ app.post('/api/logout', (req, res) => {
 });
 
 // ===== ORDERS API =====
-/* API หยุด/เปิด continue */
-app.patch('/api/orders/:id/continue', requireAuth, async (req, res) => {
-    const { continueActive } = req.body;
-    const { data, error } = await supabase
-        .from('orders')
-        .update({ continue_active: continueActive, updated_at: new Date().toISOString() })
-        .eq('id', req.params.id)
-        .select().single();
-    if (error) return res.status(500).json({ success: false, message: error.message });
-    return res.json({ success: true, order: toClientOrder(data) });
+app.use('/api/orders', (req, res, next) => {
+    if (supabase) return next();
+    return res.status(503).json({ success: false, message: 'เซิร์ฟเวอร์ยังไม่ได้ตั้งค่าสิทธิ์ใช้ฐานข้อมูล Order กรุณาติดต่อผู้ดูแลระบบ' });
 });
 
-app.get('/api/orders', requireAuth, async (req, res) => {
+/* หยุด continue: stop = 'now' (ยกเลิกทันที) หรือ 'after_shift' (เวรนี้ยังทำต่อ เวรถัดไปไม่ขึ้น) */
+app.patch('/api/orders/:id/continue', requireAuth, apiRoute(async (req, res) => {
+    const { stop, date, shift, continueActive } = req.body || {};
+    const isStop = ['now', 'after_shift'].includes(stop) && isValidScope(date, shift);
+    // continueActive: หน้าเวอร์ชันเก่าที่ยังเปิดค้างอยู่
+    if (!isStop && typeof continueActive !== 'boolean') {
+        throw new HttpError(400, 'ต้องระบุว่าจะหยุดทันทีหรือหยุดหลังจบเวรนี้');
+    }
+    const updated = await updateOrderSafely(req.params.id, (row) => {
+        if (!isStop) return { continue_active: continueActive };
+        return {
+            continue_active: false,
+            completion_notes: { ...(row.completion_notes || {}), [LAST_SHIFT_KEY]: shiftKey({ date, shift }) },
+            ...(stop === 'now' ? { status: 'cancelled' } : {})
+        };
+    });
+    return res.json({ success: true, order: toClientOrder(updated, isStop ? { date, shift } : undefined) });
+}));
+
+app.get('/api/orders', requireAuth, apiRoute(async (req, res) => {
     const { date, shift } = req.query;
-    if (!date || !shift || !isValidShift(shift)) {
-        return res.status(400).json({ success: false, message: 'ต้องระบุ date (YYYY-MM-DD) และ shift (morning|afternoon|night)' });
+    if (!isValidScope(date, shift)) {
+        throw new HttpError(400, 'ต้องระบุ date (YYYY-MM-DD) และ shift (morning|afternoon|night)');
     }
-
-    if (!dashboardOrdersClient) {
-        return res.status(503).json({ success: false, message: 'กรุณาติดต่อผู้ดูแลระบบเพื่อตั้งค่าสิทธิ์อ่าน Order' });
-    }
-
-    /* ดึง orders ของเวรนี้ */
-    const { data: todayOrders, error } = await dashboardOrdersClient
-        .from('orders')
-        .select('*')
-        .eq('order_date', date)
-        .eq('shift', shift)
-        .order('created_at', { ascending: false });
-    if (error) return res.status(500).json({ success: false, message: error.message });
-
-    /* ดึง continue orders ที่ยัง active อยู่ (จากทุกวันทุกเวร) */
-    const { data: continueOrders, error: continueError } = await dashboardOrdersClient
-        .from('orders')
-        .select('*')
-        .eq('is_continue', true)
-        .eq('continue_active', true)
-        .neq('status', 'cancelled')
-        .order('created_at', { ascending: true });
-
-    if (continueError) return res.status(500).json({ success: false, message: continueError.message });
-
-    /* กรอง continue orders ที่ยังไม่อยู่ในเวรนี้ */
-    const todayIds = new Set(todayOrders.map(o => `${o.patient_name}__${o.order_type}`));
-    const extraContinue = (continueOrders || []).filter(o =>
-        !(o.order_date === date && o.shift === shift) &&
-        !todayIds.has(`${o.patient_name}__${o.order_type}`)
-    );
-
-    /* รวมทั้งหมด */
-    const allOrders = [...todayOrders, ...extraContinue];
-    return res.json({ success: true, orders: allOrders.map(toClientOrder) });
-});
+    const scope = { date, shift };
+    const rows = await fetchShiftOrders(scope);
+    return res.json({ success: true, orders: rows.map((row) => toClientOrder(row, scope)) });
+}));
 
 app.post('/api/orders', requireAuth, async (req, res) => {
     const { patientName, bed, orderType, note, priority, shift, orderDate, scheduleTimes, orderItems } = req.body;
@@ -277,12 +322,9 @@ app.post('/api/orders', requireAuth, async (req, res) => {
         };
     });
 
-    if (!dashboardOrdersClient) {
-        return res.status(503).json({ success: false, message: 'ยังไม่ได้ตั้งค่าสิทธิ์บันทึก Order บนเซิร์ฟเวอร์ กรุณาติดต่อผู้ดูแลระบบ' });
-    }
-    const { data, error } = await dashboardOrdersClient.from('orders').insert(rows).select();
+    const { data, error } = await supabase.from('orders').insert(rows).select();
     if (error) return res.status(500).json({ success: false, message: error.message });
-    return res.json({ success: true, orders: data.map(toClientOrder) });
+    return res.json({ success: true, orders: data.map((row) => toClientOrder(row)) });
 });
 
 // แก้ไขข้อมูล order
@@ -311,12 +353,15 @@ app.patch('/api/orders/:id', requireAuth, async (req, res) => {
 
 // ลบ order
 app.delete('/api/orders/:id', requireAuth, async (req, res) => {
-    const { error } = await supabase
+    const { data, error } = await supabase
         .from('orders')
         .delete()
-        .eq('id', req.params.id);
+        .eq('id', req.params.id)
+        .select('id');
 
-    if (error) return res.status(404).json({ success: false, message: error.message });
+    if (error) return res.status(500).json({ success: false, message: error.message });
+    // ฐานข้อมูลที่ไม่ให้สิทธิ์ลบจะไม่แจ้ง error แต่ลบ 0 แถว
+    if (data.length === 0) return res.status(404).json({ success: false, message: 'ลบไม่สำเร็จ: ไม่พบรายการ หรือฐานข้อมูลไม่อนุญาตให้ลบ' });
     return res.json({ success: true });
 });
 
@@ -339,7 +384,7 @@ app.patch('/api/orders/:id/status', requireAuth, async (req, res) => {
 // ===== SHARE TOKENS API =====
 app.post('/api/orders/share', requireAuth, async (req, res) => {
     const { date, shift } = req.body;
-    if (!date || !shift || !isValidShift(shift)) {
+    if (!isValidScope(date, shift)) {
         return res.status(400).json({ success: false, message: 'ต้องระบุวันที่และเวรที่จะส่งให้ member' });
     }
     const token = crypto.randomBytes(18).toString('base64url');
@@ -357,189 +402,80 @@ app.post('/api/orders/share', requireAuth, async (req, res) => {
     return res.json({ success: true, token, shareUrl: `/order-view.html?token=${token}`, expiresAt, date, shift });
 });
 
-app.get('/api/orders/shared/:token/dtx', async (req, res) => {
+async function requireShare(token) {
     const { data: share, error } = await supabase
         .from('share_tokens')
         .select('*')
-        .eq('token', req.params.token)
+        .eq('token', token)
         .single();
-
     if (error || !share || share.expires_at < Date.now()) {
-        return res.status(401).json({ success: false, message: 'ลิงก์หมดอายุหรือไม่ถูกต้อง' });
+        throw new HttpError(401, 'ลิงก์หมดอายุหรือไม่ถูกต้อง');
     }
+    return { share, scope: { date: share.order_date, shift: share.shift } };
+}
 
-    const { data: orders, error: ordersError } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('order_date', share.order_date)
-        .eq('shift', share.shift)
-        .order('created_at', { ascending: false });
+app.get('/api/orders/shared/:token/dtx', apiRoute(async (req, res) => {
+    const { scope } = await requireShare(req.params.token);
+    const rows = await fetchShiftOrders(scope);
+    const dtxOrders = rows
+        .map((row) => toClientOrder(row, scope))
+        .filter((o) => `${o.orderType || ''} ${o.note || ''}`.toUpperCase().includes('DTX'));
+    return res.json({ success: true, orders: dtxOrders, date: scope.date, shift: scope.shift });
+}));
 
-    if (ordersError) return res.status(500).json({ success: false, message: ordersError.message });
+app.get('/api/orders/shared/:token', apiRoute(async (req, res) => {
+    const { share, scope } = await requireShare(req.params.token);
+    const rows = await fetchShiftOrders(scope);
+    return res.json({ success: true, orders: rows.map((row) => toClientOrder(row, scope)), expiresAt: share.expires_at, date: scope.date, shift: scope.shift });
+}));
 
-    /* กรองเฉพาะ DTX orders */
-    const dtxOrders = orders
-        .map(toClientOrder)
-        .filter(o => {
-            const normalized = `${o.orderType||''} ${o.note||''}`.trim().toUpperCase();
-            return normalized.includes('DTX');
+// บันทึกจากลิงก์ member: ตรวจลิงก์ เวร และเวลา แล้วให้ buildUpdates แก้เฉพาะช่องของเวรนั้น
+function sharedOrderRoute(buildUpdates) {
+    return apiRoute(async (req, res) => {
+        const { scope } = await requireShare(req.params.token);
+        const { time } = req.params;
+        const updated = await updateOrderSafely(req.params.id, (row) => {
+            if (!isOrderInShift(row, scope)) throw new HttpError(404, 'ไม่พบรายการ');
+            if (!requiredTimes(row).includes(time)) throw new HttpError(400, 'ไม่พบเวลาที่ระบุใน order นี้');
+            return buildUpdates(row, resultKey(row, scope, time), req.body || {}, scope);
         });
+        return res.json({ success: true, order: toClientOrder(updated, scope) });
+    });
+}
 
-    return res.json({ success: true, orders: dtxOrders, date: share.order_date, shift: share.shift });
-});
+function withValue(values, key, rawValue) {
+    const next = { ...(values || {}) };
+    const value = String(rawValue ?? '').trim();
+    if (value) next[key] = value;
+    else delete next[key];
+    return next;
+}
 
-app.get('/api/orders/shared/:token', async (req, res) => {
-    const { data: share, error } = await supabase
-        .from('share_tokens')
-        .select('*')
-        .eq('token', req.params.token)
-        .single();
+app.patch('/api/orders/shared/:token/:id/times/:time/complete', sharedOrderRoute((row, key, body, scope) => {
+    if (row.status === 'cancelled') throw new HttpError(400, 'รายการนี้ถูกยกเลิกแล้ว');
+    if (row.status === 'confirmed') throw new HttpError(400, 'Incharge ยืนยันรายการนี้แล้ว');
 
-    if (error || !share || share.expires_at < Date.now()) {
-        return res.status(401).json({ success: false, message: 'ลิงก์หมดอายุหรือไม่ถูกต้อง' });
-    }
+    const completed = new Set(row.completed_times || []);
+    // ส่งสถานะที่ต้องการมาตรง ๆ คนที่สองที่ติ๊กจึงไม่ไปยกเลิกของคนแรก (หน้าเวอร์ชันเก่าไม่ส่ง done มา)
+    const done = typeof body.done === 'boolean' ? body.done : !completed.has(key);
+    if (done) completed.add(key);
+    else completed.delete(key);
 
-    const { data: orders, error: ordersError } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('order_date', share.order_date)
-        .eq('shift', share.shift)
-        .order('created_at', { ascending: false });
+    const updates = { completed_times: [...completed] };
+    if (done && String(body.note ?? '').trim()) updates.completion_notes = withValue(row.completion_notes, key, body.note);
+    // status ของ Continue คิดแยกตามเวรตอนอ่าน จึงไม่เก็บลงแถวที่ทุกเวรใช้ร่วมกัน
+    if (!row.is_continue) updates.status = resultsForShift({ ...row, ...updates }, scope).status;
+    return updates;
+}));
 
-    if (ordersError) return res.status(500).json({ success: false, message: ordersError.message });
-    return res.json({ success: true, orders: orders.map(toClientOrder), expiresAt: share.expires_at, date: share.order_date, shift: share.shift });
-});
-
-app.patch('/api/orders/shared/:token/:id/times/:time/complete', async (req, res) => {
-    const { data: share, error: shareError } = await supabase
-        .from('share_tokens')
-        .select('*')
-        .eq('token', req.params.token)
-        .single();
-
-    if (shareError || !share || share.expires_at < Date.now()) {
-        return res.status(401).json({ success: false, message: 'ลิงก์หมดอายุหรือไม่ถูกต้อง' });
-    }
-
-    const { data: order, error: orderError } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('id', req.params.id)
-        .eq('order_date', share.order_date)
-        .eq('shift', share.shift)
-        .single();
-
-    if (orderError || !order) return res.status(404).json({ success: false, message: 'ไม่พบรายการ' });
-    if (order.status === 'cancelled') return res.status(400).json({ success: false, message: 'รายการนี้ถูกยกเลิกแล้ว' });
-
-    const targetTime = decodeURIComponent(req.params.time);
-    /* ถ้ามี schedule_times ต้องตรวจว่าเวลานั้นอยู่ใน list
-       ถ้าไม่มี schedule_times (order ไม่ระบุเวลา) ให้ใช้ key 'done' ได้เลย */
-    if (order.schedule_times.length > 0 && !order.schedule_times.includes(targetTime)) {
-        return res.status(400).json({ success: false, message: 'ไม่พบเวลาที่ระบุใน order นี้' });
-    }
-
-    const noteText = String(req.body?.note || '').trim();
-    let completedTimes = [...(order.completed_times || [])];
-    let completionNotes = { ...(order.completion_notes || {}) };
-
-    const hasTime = completedTimes.includes(targetTime);
-    if (hasTime) {
-        completedTimes = completedTimes.filter((x) => x !== targetTime);
-        delete completionNotes[targetTime];
-    } else {
-        completedTimes.push(targetTime);
-        if (noteText) completionNotes[targetTime] = noteText;
-    }
-
-    /* ถ้าไม่มี schedule_times ให้เช็คจาก completedTimes แทน */
-    let status = order.status;
-    const totalTimes = order.schedule_times.length > 0 ? order.schedule_times.length : 1;
-    if (completedTimes.length >= totalTimes) {
-        status = 'done';
-    } else if (completedTimes.length > 0 && status !== 'cancelled') {
-        status = 'in_progress';
-    } else if (status !== 'cancelled') {
-        status = 'pending';
-    }
-
-    const { data: updated, error: updateError } = await supabase
-        .from('orders')
-        .update({ completed_times: completedTimes, completion_notes: completionNotes, status, updated_at: new Date().toISOString() })
-        .eq('id', req.params.id)
-        .select()
-        .single();
-
-    if (updateError) return res.status(500).json({ success: false, message: updateError.message });
-    return res.json({ success: true, order: toClientOrder(updated) });
-});
-
-app.patch('/api/orders/shared/:token/:id/times/:time/note', async (req, res) => {
-    const { data: share, error: shareError } = await supabase
-        .from('share_tokens')
-        .select('*')
-        .eq('token', req.params.token)
-        .single();
-
-    if (shareError || !share || share.expires_at < Date.now()) {
-        return res.status(401).json({ success: false, message: 'ลิงก์หมดอายุหรือไม่ถูกต้อง' });
-    }
-
-    const { data: order, error: orderError } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('id', req.params.id)
-        .eq('order_date', share.order_date)
-        .eq('shift', share.shift)
-        .single();
-
-    if (orderError || !order) return res.status(404).json({ success: false, message: 'ไม่พบรายการ' });
-
-    const targetTime = decodeURIComponent(req.params.time);
-    if (order.schedule_times.length > 0 && !order.schedule_times.includes(targetTime)) {
-        return res.status(400).json({ success: false, message: 'ไม่พบเวลาที่ระบุใน order นี้' });
-    }
-
-    const completionNotes = { ...(order.completion_notes || {}) };
-    const noteText = String(req.body?.note || '').trim();
-    if (noteText) completionNotes[targetTime] = noteText;
-    else delete completionNotes[targetTime];
-
-    const { data: updated, error: updateError } = await supabase
-        .from('orders')
-        .update({ completion_notes: completionNotes, updated_at: new Date().toISOString() })
-        .eq('id', req.params.id)
-        .select()
-        .single();
-
-    if (updateError) return res.status(500).json({ success: false, message: updateError.message });
-    return res.json({ success: true, order: toClientOrder(updated) });
-});
+app.patch('/api/orders/shared/:token/:id/times/:time/note', sharedOrderRoute((row, key, body) => ({
+    completion_notes: withValue(row.completion_notes, key, body.note)
+})));
 
 /* บันทึก ml ของ iv order */
-app.patch('/api/orders/shared/:token/:id/iv-ml/:time', async (req, res) => {
-    const { data: share, error: shareError } = await supabase
-        .from('share_tokens').select('*').eq('token', req.params.token).single();
-    if (shareError || !share || share.expires_at < Date.now())
-        return res.status(401).json({ success: false, message: 'ลิงก์หมดอายุหรือไม่ถูกต้อง' });
-
-    const { data: order, error: orderError } = await supabase
-        .from('orders').select('*').eq('id', req.params.id)
-        .eq('order_date', share.order_date).eq('shift', share.shift).single();
-    if (orderError || !order) return res.status(404).json({ success: false, message: 'ไม่พบรายการ' });
-
-    const targetTime = decodeURIComponent(req.params.time);
-    const ml = String(req.body?.ml || '').trim();
-    const ivMl = { ...(order.iv_ml || {}) };
-    if (ml) ivMl[targetTime] = ml;
-    else delete ivMl[targetTime];
-
-    const { data: updated, error: updateError } = await supabase
-        .from('orders').update({ iv_ml: ivMl, updated_at: new Date().toISOString() })
-        .eq('id', req.params.id).select().single();
-    if (updateError) return res.status(500).json({ success: false, message: updateError.message });
-    return res.json({ success: true, order: toClientOrder(updated) });
-});
+app.patch('/api/orders/shared/:token/:id/iv-ml/:time', sharedOrderRoute((row, key, body) => ({
+    iv_ml: withValue(row.iv_ml, key, body.ml)
+})));
 
 // ===== ORDER TEMPLATES API =====
 

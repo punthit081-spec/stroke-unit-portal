@@ -28,6 +28,9 @@ td.val{text-align:center;min-width:90px}
 .action{font-size:.82rem;color:#475569;margin-top:4px;font-style:italic}
 .dash{color:#cbd5e1;font-size:1.2rem}
 .update-bar{text-align:center;margin-top:12px;font-size:.85rem;color:#64748b}
+.update-bar .stale{display:block;color:#991b1b;font-weight:600}
+.unticked{font-size:.75rem;color:#475569}
+.urgent-badge{background:#b91c1c;color:#fff;font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:4px}
 .countdown{font-weight:600;color:#2563eb}
 tr:last-child td{border-bottom:none}
 </style>
@@ -44,13 +47,12 @@ tr:last-child td{border-bottom:none}
         <tr>
           <th class="left" style="width:70px">เตียง</th>
           <th class="left">ชื่อ</th>
-          <div id="time-headers"></div>
         </tr>
       </thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
-  <div class="update-bar">อัปเดตอัตโนมัติใน <span class="countdown" id="countdown">60</span> วินาที</div>
+  <div class="update-bar"><span class="stale" id="stale" role="alert"></span>อัปเดตอัตโนมัติใน <span class="countdown" id="countdown">60</span> วินาที</div>
 </div>
 
 <script>
@@ -72,16 +74,20 @@ function valClass(v){
 
 async function load(){
   if(!token){rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>ไม่พบ token</td></tr>";return;}
-  const r=await fetch(`/api/orders/shared/${token}/dtx`);
-  if(!r.ok){rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>ลิงก์หมดอายุหรือไม่ถูกต้อง</td></tr>";return;}
+  const r=await fetch(`/api/orders/shared/${encodeURIComponent(token)}/dtx`);
+  if(!r.ok&&r.status!==401) throw new Error(`HTTP ${r.status}`);
+  if(r.status===401){rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>ลิงก์หมดอายุหรือไม่ถูกต้อง</td></tr>";return;}
   const d=await r.json();
 
   periodEl.textContent=`วันที่ ${d.date} | เวร${shiftLabel(d.shift)}`;
 
+  /* order ที่ไม่ระบุเวลา เก็บผลไว้ที่ key 'done' */
+  const timesOf=o=>o.scheduleTimes?.length?o.scheduleTimes:['done'];
+
   /* รวบรวม time slots ทั้งหมด */
   const timeSet=new Set();
   d.orders.forEach(o=>{
-    (Array.isArray(o.scheduleTimes)?o.scheduleTimes:[]).forEach(t=>timeSet.add(t));
+    timesOf(o).forEach(t=>timeSet.add(t));
   });
   const times=[...timeSet].sort();
 
@@ -90,7 +96,7 @@ async function load(){
   thead.innerHTML=`
     <th class="left" style="width:70px">เตียง</th>
     <th class="left">ชื่อ</th>
-    ${times.map(t=>`<th>${esc(t)}</th>`).join('')}
+    ${times.map(t=>`<th>${t==='done'?'ไม่ระบุเวลา':esc(t)}</th>`).join('')}
   `;
 
   /* เรียงตามเตียง */
@@ -105,7 +111,7 @@ async function load(){
   sorted.forEach(o=>{
     const completedTimes=Array.isArray(o.completedTimes)?o.completedTimes:[];
     const notes=o.completionNotes||{};
-    const scheduleTimes=Array.isArray(o.scheduleTimes)?o.scheduleTimes:[];
+    const scheduleTimes=timesOf(o);
 
     const cells=times.map(t=>{
       const isDone=completedTimes.includes(t);
@@ -113,11 +119,10 @@ async function load(){
       const isScheduled=scheduleTimes.includes(t);
 
       if(!isScheduled) return `<td class="val"><span class="dash">—</span></td>`;
-      if(!isDone) return `<td class="val"><span class="dash" style="color:#bfdbfe">○</span></td>`;
+      if(!note&&o.status==='cancelled') return `<td class="val">ยกเลิก</td>`;
+      if(!note) return isDone?`<td class="val">ทำแล้ว<div class="unticked">ไม่ได้กรอกค่า</div></td>`:`<td class="val"><span class="dash" style="color:#64748b" role="img" aria-label="ยังไม่ได้ทำ">○</span></td>`;
 
       const cls=valClass(note);
-      const numVal=parseFloat(note);
-      const displayVal=!isNaN(numVal)?numVal:note;
 
       let badge='';
       if(cls==='low') badge=`<div><span class="badge low">ต่ำ</span></div>`;
@@ -132,12 +137,13 @@ async function load(){
         <div class="num ${cls}">${esc(numPart)}</div>
         ${badge}
         ${actionPart?`<div class="action">${esc(actionPart)}</div>`:''}
+        ${isDone?'':'<div class="unticked">ยังไม่ได้ติ๊กว่าทำแล้ว</div>'}
       </td>`;
     }).join('');
 
     rowsEl.innerHTML+=`<tr>
       <td class="bed">${esc(o.bed)}</td>
-      <td class="name">${esc(o.patientName)}</td>
+      <td class="name">${o.priority==='urgent'?'<span class="urgent-badge">ด่วน</span> ':''}${esc(o.patientName)}</td>
       ${cells}
     </tr>`;
   });
@@ -148,11 +154,25 @@ let sec=60;
 const countEl=document.getElementById('countdown');
 setInterval(()=>{
   sec--;
-  if(sec<=0){sec=60;load();}
+  if(sec<=0){sec=60;refresh();}
   countEl.textContent=sec;
 },1000);
 
-load().catch(e=>{console.error(e);rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>โหลดข้อมูลไม่สำเร็จ</td></tr>";});
+/* โหลดไม่ได้ชั่วคราว: คงตารางเดิมไว้และบอกว่าข้อมูลอาจเก่า */
+const staleEl=document.getElementById('stale');
+let lastLoaded='';
+async function refresh(){
+  try{
+    await load();
+    lastLoaded=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+    staleEl.textContent='';
+  }catch(e){
+    console.error(e);
+    if(lastLoaded) staleEl.textContent=`โหลดข้อมูลใหม่ไม่ได้ ตารางนี้เป็นข้อมูลเมื่อ ${lastLoaded}`;
+    else rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>โหลดข้อมูลไม่สำเร็จ</td></tr>";
+  }
+}
+refresh();
 </script>
 </body>
 </html>

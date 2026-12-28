@@ -12,9 +12,30 @@ h1{margin:0 0 6px 0;font-size:1.45rem;color:#1d4ed8}.period{font-weight:600;colo
 table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #e2e8f0;vertical-align:top}th{background:#f8fafc;text-align:left}
 label{display:inline-flex;align-items:center;gap:8px;margin:2px 10px 4px 0;padding:4px 8px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc}
 input[type="checkbox"]{width:22px;height:22px;accent-color:#2563eb;cursor:pointer}
+.time-item{margin-bottom:10px}
+.field{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0 0 28px}
+.field input{width:180px;box-sizing:border-box;padding:6px 8px;border:1px solid #94a3b8;border-radius:6px;font:inherit;font-size:16px}
+.field.ml input{width:90px;background:#eff6ff}
+.field.unsaved input{border-color:#b91c1c}
+.unsaved-note{display:none;color:#991b1b;font-size:.85rem;font-weight:600}
+.unsaved .unsaved-note{display:inline}
+.unsaved-note button{font:inherit;padding:4px 8px;border:1px solid #991b1b;border-radius:6px;background:#fff;color:#991b1b;cursor:pointer}
+.urgent-badge,.cancelled-badge{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-right:4px}
+.urgent-badge{background:#b91c1c;color:#fff}
+.cancelled-badge{background:#e2e8f0;color:#334155}
+.cancelled-name{text-decoration:line-through}
+.notice{display:none;position:sticky;top:0;z-index:10;background:#991b1b;color:#fff;padding:12px 16px;text-align:center;font-weight:600}
+.notice.open{display:block}
+@media(max-width:760px){
+  table,tbody,tr,td{display:block}
+  thead,td.empty-cell{display:none}
+  td{border-bottom:0;padding:6px 4px;overflow-wrap:anywhere}
+  tr{border-bottom:1px solid #e2e8f0;padding:4px 0}
+  td.patient{background:#eff6ff;border-radius:8px;padding:8px 10px}
+}
 </style>
 </head>
-<body><div class='wrap'><div class='top'><h1>Member Order Dashboard</h1><div id='period' class='period'></div></div><div class='card'><table><thead><tr><th>ข้อมูลผู้ป่วย</th><th>Order</th><th>Checklist เวลา</th><th>Order DTX</th><th>Checklist DTX</th></tr></thead><tbody id='rows'></tbody></table></div></div>
+<body><div class="notice" id="notice" role="alert"></div><div class='wrap'><div class='top'><h1>Member Order Dashboard</h1><div id='period' class='period'></div></div><div class='card'><table><thead><tr><th>ข้อมูลผู้ป่วย</th><th>Order</th><th>Checklist เวลา</th><th>Order DTX</th><th>Checklist DTX</th></tr></thead><tbody id='rows'></tbody></table></div></div>
 <script>
 const token = new URLSearchParams(location.search).get('token');
 const periodEl = document.getElementById('period');
@@ -33,31 +54,115 @@ function esc(str) {
 function shiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
 
 
-async function toggleTime(orderId,time,checkboxEl){
-  const noteInput=document.getElementById(`note-${orderId}-${cssSafe(time)}`);
-  const note=noteInput?noteInput.value:'';
-  /* ปิด checkbox ชั่วคราวระหว่าง request */
-  if(checkboxEl) checkboxEl.disabled=true;
-  const r=await fetch(`/api/orders/shared/${token}/${orderId}/times/${encodeURIComponent(time)}/complete`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({note})});
-  if(!r.ok){
-    alert('อัปเดตไม่สำเร็จ');
-    /* คืนค่า checkbox กลับ */
-    if(checkboxEl){checkboxEl.checked=!checkboxEl.checked;checkboxEl.disabled=false;}
+const noticeEl=document.getElementById('notice');
+function showNotice(message){ noticeEl.textContent=message; noticeEl.classList.add('open'); }
+function hideNotice(){ noticeEl.classList.remove('open'); }
+
+let shiftData=null;          /* ข้อมูลล่าสุดจากเซิร์ฟเวอร์ */
+let shownData='';            /* ข้อมูลที่วาดอยู่บนจอ ถ้าไม่เปลี่ยนก็ไม่ต้องวาดใหม่ */
+const unsaved=new Map();     /* ค่าที่พิมพ์แล้วแต่ยังไม่ถึงเซิร์ฟเวอร์ ห้ามหายตอนรีเฟรช */
+let pendingSaves=0;
+let saveCount=0;
+let saveQueue=Promise.resolve();
+let composing=false, pointerDown=false, renderWaiting=false, rendering=false;
+
+const FIELDS={
+  note:{path:'note',saved:(o,t)=>o.completionNotes?.[t]||''},
+  ml:{path:'iv-ml',saved:(o,t)=>o.ivMl?.[t]||''}
+};
+function fieldKey(kind,id,time){ return JSON.stringify([kind,id,time]); }
+function findOrder(id){ return shiftData?.orders.find(o=>o.id===id); }
+
+/* ส่งทีละคำสั่งตามลำดับที่กด ค่าที่แก้ทีหลังจึงไม่โดนค่าเก่าทับ */
+function send(url,body){
+  pendingSaves++; saveCount++;
+  const result=saveQueue.then(async()=>{
+    let r;
+    try{
+      r=await fetch(`/api/orders/shared/${encodeURIComponent(token)}/${url}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout?.(15000)});
+    }catch(e){ throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'); }
+    const data=await r.json().catch(()=>null);
+    if(!r.ok||!data?.order) throw new Error(data?.message||'เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง');
+    const i=shiftData.orders.findIndex(o=>o.id===data.order.id);
+    if(i>=0){
+      /* ถ้าไม่มีอะไรรอวาดอยู่ หน้าจอตรงกับข้อมูลใหม่แล้ว */
+      const inSync=shownData===JSON.stringify(shiftData.orders);
+      shiftData.orders[i]=data.order;
+      if(inSync) shownData=JSON.stringify(shiftData.orders);
+    }
+  });
+  saveQueue=result.catch(()=>{});
+  return result.finally(()=>{ pendingSaves--; if(renderWaiting) render(); });
+}
+
+async function saveTick(box){
+  const {id,time}=box.closest('.time-item').dataset;
+  const done=box.checked;
+  const body={done};
+  const typed=unsaved.get(fieldKey('note',id,time));
+  if(done&&typed) body.note=typed;
+  box.disabled=true;
+  try{
+    await send(`${id}/times/${encodeURIComponent(time)}/complete`,body);
+  }catch(e){
+    box.checked=!done;
+    alert(`เวลา ${timeLabel(time)} ยังไม่ถูกบันทึก: ${e.message}`);
+    load();
+  }
+  box.disabled=false;
+}
+
+async function saveField(input){
+  const {id,time}=input.closest('.time-item').dataset;
+  const {kind}=input.dataset;
+  const key=fieldKey(kind,id,time);
+  if(!unsaved.has(key)) return;
+  const value=unsaved.get(key);
+  if(kind==='ml'&&value.trim()&&!/^\d+(\.\d+)?$/.test(value.trim())){
+    showNotice('ช่อง ml ต้องเป็นตัวเลขเท่านั้น ค่านี้ยังไม่ถูกบันทึก');
     return;
   }
-  if(checkboxEl) checkboxEl.disabled=false;
-  /* ไม่ต้อง reload ทั้งหน้า — checkbox อัปเดตตัวเองแล้ว */
+  const url=kind==='ml'?`${id}/iv-ml/${encodeURIComponent(time)}`:`${id}/times/${encodeURIComponent(time)}/note`;
+  try{
+    await send(url,{[kind]:value});
+  }catch(e){
+    showNotice(`ค่าเวลา ${timeLabel(time)} ยังไม่ถูกบันทึก: ${e.message}`);
+    return;
+  }
+  /* ระหว่างรออาจพิมพ์แก้ต่อ ให้ล้างเฉพาะเมื่อค่ายังเหมือนที่ส่งไป */
+  if(unsaved.get(key)===value) unsaved.delete(key);
+  document.querySelectorAll('.field').forEach(markField);
+  if(unsaved.size===0) hideNotice();
 }
-async function saveTimeNote(orderId,time){
-  const noteInput=document.getElementById(`note-${orderId}-${cssSafe(time)}`);
-  const note=noteInput?noteInput.value:'';
-  const r=await fetch(`/api/orders/shared/${token}/${orderId}/times/${encodeURIComponent(time)}/note`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({note})});
-  if(!r.ok){alert('บันทึกค่าไม่สำเร็จ');}
+
+function markField(field){
+  const {id,time}=field.closest('.time-item').dataset;
+  field.classList.toggle('unsaved',unsaved.has(fieldKey(field.querySelector('input').dataset.kind,id,time)));
 }
-async function saveMl(orderId,time,ml){
-  await fetch(`/api/orders/shared/${token}/${orderId}/iv-ml/${encodeURIComponent(time)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({ml})});
-}
-function cssSafe(v){return v.replace(/[^a-zA-Z0-9]/g,'_');}
+
+rowsEl.addEventListener('change',e=>{ if(e.target.type==='checkbox') saveTick(e.target); });
+rowsEl.addEventListener('input',e=>{
+  const {kind}=e.target.dataset;
+  if(!kind) return;
+  const {id,time}=e.target.closest('.time-item').dataset;
+  const key=fieldKey(kind,id,time);
+  /* ถ้ากำลังส่งอยู่ ค่าในเครื่องอาจยังเก่า จึงเก็บไว้ส่งเสมอ */
+  if(pendingSaves===0&&e.target.value===FIELDS[kind].saved(findOrder(id),time)) unsaved.delete(key);
+  else unsaved.set(key,e.target.value);
+  markField(e.target.closest('.field'));
+});
+rowsEl.addEventListener('focusout',e=>{ if(!rendering&&e.target.dataset.kind) saveField(e.target); });
+rowsEl.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset.kind) e.target.blur(); });
+rowsEl.addEventListener('click',e=>{ if(e.target.matches('.unsaved-note button')) saveField(e.target.closest('.field').querySelector('input')); });
+window.addEventListener('beforeunload',e=>{ if(unsaved.size||pendingSaves) e.preventDefault(); });
+
+/* ห้ามวาดตารางใหม่ระหว่างพิมพ์ไทยค้างคำหรือกำลังกดนิ้วอยู่ ไม่งั้นคำหรือการกดจะหาย */
+rowsEl.addEventListener('compositionstart',()=>{composing=true;});
+rowsEl.addEventListener('compositionend',()=>{composing=false;setTimeout(()=>{if(renderWaiting) render();});});
+document.addEventListener('pointerdown',()=>{pointerDown=true;});
+['pointerup','pointercancel'].forEach(type=>document.addEventListener(type,()=>setTimeout(()=>{pointerDown=false;if(renderWaiting) render();})));
+
+function timeLabel(t){ return t==='done'?'(ไม่ระบุ)':t; }
 function isDtxOrder(orderType,note=''){
   const normalized=`${orderType||''} ${note||''}`.trim().toUpperCase();
   return normalized.includes('DTX');
@@ -67,96 +172,103 @@ function normalizeTimes(rawTimes){
   if(typeof rawTimes==='string') return rawTimes.split(',').map((t)=>t.trim()).filter(Boolean);
   return [];
 }
+function renderField(o,t,kind,{label,disabled,unit=''}){
+  const key=fieldKey(kind,o.id,t);
+  const value=unsaved.has(key)?unsaved.get(key):FIELDS[kind].saved(o,t);
+  return `<div class="field ${kind} ${unsaved.has(key)?'unsaved':''}">
+    <input data-kind="${kind}" value="${esc(value)}" placeholder="${esc(label)}" aria-label="${esc(`${label} ${o.patientName} ${o.orderType} เวลา ${timeLabel(t)}`)}" autocomplete="off" ${kind==='ml'?'inputmode="decimal"':''} ${disabled?'disabled':''}>${unit}
+    <span class="unsaved-note">ยังไม่บันทึก <button type="button">บันทึก</button></span>
+  </div>`;
+}
 function renderChecks(o){
   const scheduleTimes=normalizeTimes(o.scheduleTimes);
-  const completedTimes=Array.isArray(o.completedTimes)?o.completedTimes:[];
-  const disabled=(o.status==='cancelled'||o.status==='confirmed')?'disabled':'';
-  const isIv=o.isIv===true;
-  const ivMl=o.ivMl||{};
-
-  function mlInput(t){
-    if(!isIv) return '';
-    const safe=cssSafe(t);
-    const val=ivMl[t]||'';
-    return `<div style="display:flex;align-items:center;gap:4px;margin-left:28px;margin-top:4px">
-      <input id="ml-${esc(o.id)}-${safe}" type="number" placeholder="ml" value="${esc(val)}" style="width:70px;padding:3px 6px;border:1px solid #bfdbfe;border-radius:6px;font-size:13px;background:#eff6ff" onblur="saveMl('${esc(o.id)}','${esc(t)}',this.value)">
-      <span style="font-size:12px;color:#64748b">ml</span>
-    </div>`;
-  }
-
-  if(scheduleTimes.length===0){
-    const t='done';
-    const safe=cssSafe(t);
-    const checked=completedTimes.includes(t);
-    const saved=(o.completionNotes&&o.completionNotes[t])?o.completionNotes[t]:'';
-    return `<label style='display:flex;flex-direction:column;align-items:flex-start;gap:6px'><span><input type='checkbox' ${checked?'checked':''} ${disabled} onchange="toggleTime('${esc(o.id)}','${esc(t)}',this)"> ทำแล้ว</span><input id='note-${esc(o.id)}-${safe}' placeholder='' value='${esc(saved)}' ${disabled} onblur="saveTimeNote('${esc(o.id)}','${esc(t)}')" style='width:180px'></label>${mlInput(t)}`;
-  }
-
-  return scheduleTimes.map(t=>{
-    const safe=cssSafe(t);
-    const checked=completedTimes.includes(t);
-    const saved=(o.completionNotes&&o.completionNotes[t])?o.completionNotes[t]:'';
-    return `<div style="margin-bottom:8px">
-      <label style='display:flex;align-items:center;gap:6px'><input type='checkbox' ${checked?'checked':''} ${disabled} onchange="toggleTime('${esc(o.id)}','${esc(t)}',this)"> ${esc(t)}</label>
-      <input id='note-${esc(o.id)}-${safe}' placeholder='' value='${esc(saved)}' ${disabled} onblur="saveTimeNote('${esc(o.id)}','${esc(t)}')" style='width:180px;margin-left:28px;margin-top:4px'>
-      ${mlInput(t)}
-    </div>`;
-  }).join('');
+  const completedTimes=o.completedTimes||[];
+  const disabled=o.status==='cancelled';
+  return (scheduleTimes.length?scheduleTimes:['done']).map(t=>`<div class="time-item" data-id="${esc(o.id)}" data-time="${esc(t)}">
+    <label><input type="checkbox" ${completedTimes.includes(t)?'checked':''} ${disabled?'disabled':''}> ${t==='done'?'ทำแล้ว':esc(t)}</label>
+    ${renderField(o,t,'note',{label:isDtxOrder(o.orderType,o.note)?'ค่า DTX (mg/dL)':'ผล / หมายเหตุ',disabled})}
+    ${o.isIv===true?renderField(o,t,'ml',{label:'ปริมาณ',unit:'ml'}):''}
+  </div>`).join('');
 }
-async function load(){
-  const r=await fetch(`/api/orders/shared/${token}`);
-  if(!r.ok){document.body.innerHTML='<h2 style="padding:20px">ลิงก์ไม่ถูกต้องหรือหมดอายุ</h2>';return;}
-  const d=await r.json(); periodEl.textContent=`วันที่ ${d.date} | เวร${shiftLabel(d.shift)}`; rowsEl.innerHTML='';
-  const grouped=Object.values(d.orders.reduce((acc,o)=>{
+function renderOrder(o){
+  const cancelled=o.status==='cancelled';
+  return `${cancelled?'<span class="cancelled-badge">ยกเลิกแล้ว ไม่ต้องทำ</span>':o.priority==='urgent'?'<span class="urgent-badge">ด่วน</span>':''}<strong class="${cancelled?'cancelled-name':''}">${esc(o.orderType||'-')}</strong><br><small>${esc(o.note||'-')}</small>`;
+}
+function orderCells(o){
+  return o?`<td>${renderOrder(o)}</td><td>${renderChecks(o)}</td>`:'<td class="empty-cell">-</td><td class="empty-cell">-</td>';
+}
+
+function render(){
+  if(composing||pointerDown||pendingSaves>0){ renderWaiting=true; return; }
+  renderWaiting=false;
+  const data=JSON.stringify(shiftData.orders);
+  if(data===shownData) return;
+  shownData=data;
+
+  /* จำช่องที่กำลังพิมพ์ แล้วคืนโฟกัสกับตำแหน่งเคอร์เซอร์หลังวาดใหม่ */
+  const active=document.activeElement;
+  const item=rowsEl.contains(active)?active.closest('.time-item'):null;
+  const focus=item&&active.dataset.kind?{...item.dataset,kind:active.dataset.kind,start:active.selectionStart,end:active.selectionEnd}:null;
+
+  const groups=new Map();
+  shiftData.orders.forEach(o=>{
     /* ซ่อน order ที่ incharge ยืนยันแล้ว */
-    if(o.status==='confirmed') return acc;
+    if(o.status==='confirmed') return;
     const key=`${o.patientName}__${o.bed}`;
-    if(!acc[key]) acc[key]={patientName:o.patientName,bed:o.bed,items:[]};
-    acc[key].items.push(o);
-    return acc;
-  },{})).sort((a,b)=>{
-    const matchA=String(a.bed).match(/\d+/);
-    const matchB=String(b.bed).match(/\d+/);
-    const bedA=parseInt(matchA?matchA[0]:'9999',10);
-    const bedB=parseInt(matchB?matchB[0]:'9999',10);
-    return bedA-bedB;
+    if(!groups.has(key)) groups.set(key,{patientName:o.patientName,bed:o.bed,regular:[],dtx:[]});
+    groups.get(key)[isDtxOrder(o.orderType,o.note)?'dtx':'regular'].push(o);
   });
-
-  grouped.forEach((g)=>{
-    /* แก้ไขบัค DTX: แยก regular และ dtx items แล้ว render แต่ละกลุ่มถูกต้อง */
-    const regularItems=g.items.filter(o=>!isDtxOrder(o.orderType,o.note));
-    const dtxItems=g.items.filter(o=>isDtxOrder(o.orderType,o.note));
-    const totalRows=Math.max(regularItems.length, dtxItems.length, 1);
-
-    for(let i=0; i<totalRows; i++){
-      const tr=document.createElement('tr');
-      const regOrder=regularItems[i]||null;
-      const dtxOrder=dtxItems[i]||null;
-
-      /* คอลัมน์ชื่อผู้ป่วย: แสดงเฉพาะแถวแรกของกลุ่ม */
-      const patientCell=i===0
-        ?`<td rowspan='${totalRows}'><strong>${esc(g.patientName)}</strong><br><small>เตียง ${esc(g.bed)}</small></td>`
-        :'';
-
-      /* คอลัมน์ Order ปกติ */
-      const regularOrderCell=regOrder
-        ?`<strong>${esc(regOrder.orderType||'-')}</strong><br><small>${esc(regOrder.note||'-')}</small>`
-        :'-';
-      const regularCheckCell=regOrder?(renderChecks(regOrder)||'-'):'-';
-
-      /* คอลัมน์ DTX */
-      const dtxOrderCell=dtxOrder
-        ?`<strong>${esc(dtxOrder.orderType||'-')}</strong><br><small>${esc(dtxOrder.note||'-')}</small>`
-        :'-';
-      const dtxCheckCell=dtxOrder?(renderChecks(dtxOrder)||'-'):'-';
-
-      tr.innerHTML=`${patientCell}<td>${regularOrderCell}</td><td>${regularCheckCell}</td><td>${dtxOrderCell}</td><td>${dtxCheckCell}</td>`;
-      rowsEl.appendChild(tr);
+  const bedNum=b=>parseInt(String(b).match(/\d+/)?.[0]||'9999',10);
+  const html=[];
+  [...groups.values()].sort((a,b)=>bedNum(a.bed)-bedNum(b.bed)).forEach(g=>{
+    const totalRows=Math.max(g.regular.length,g.dtx.length);
+    for(let i=0;i<totalRows;i++){
+      const patient=i===0?`<td rowspan="${totalRows}" class="patient"><strong>${esc(g.patientName)}</strong><br><small>เตียง ${esc(g.bed)}</small></td>`:'';
+      html.push(`<tr>${patient}${orderCells(g.regular[i])}${orderCells(g.dtx[i])}</tr>`);
     }
   });
-
-  if(!rowsEl.children.length){rowsEl.innerHTML="<tr><td colspan='5' style='text-align:center;color:#64748b'>ไม่มี order ในเวรนี้</td></tr>";}
+  rendering=true;
+  rowsEl.innerHTML=html.join('')||"<tr><td colspan='5' style='text-align:center;color:#64748b'>ไม่มี order ในเวรนี้</td></tr>";
+  if(focus){
+    const next=[...rowsEl.querySelectorAll('input[data-kind]')].find(input=>{
+      const {id,time}=input.closest('.time-item').dataset;
+      return input.dataset.kind===focus.kind&&id===focus.id&&time===focus.time;
+    });
+    if(next&&!next.disabled){ next.focus({preventScroll:true}); next.setSelectionRange(focus.start,focus.end); }
+  }
+  rendering=false;
 }
-load().catch((err)=>{console.error(err); rowsEl.innerHTML="<tr><td colspan='5' style='color:#dc2626'>โหลดข้อมูลไม่สำเร็จ</td></tr>";});
-setInterval(()=>{load().catch((err)=>console.error(err));},10000);
+
+let loadFailed=false;
+let expired=false;
+async function load(){
+  if(expired) return;
+  const savesBefore=saveCount;
+  let r,data;
+  try{
+    r=await fetch(`/api/orders/shared/${encodeURIComponent(token)}`,{signal:AbortSignal.timeout?.(15000)});
+    data=await r.json();
+    if(!r.ok&&r.status!==401) throw new Error(data.message);
+  }catch(e){
+    console.error(e);
+    loadFailed=true;
+    showNotice(shiftData?'โหลดข้อมูลใหม่ไม่ได้ รายการด้านล่างอาจไม่เป็นปัจจุบัน':'โหลดข้อมูลไม่สำเร็จ กำลังลองใหม่');
+    return;
+  }
+  if(r.status===401){
+    /* ถ้ายังมีค่าที่ไม่ได้บันทึก อย่าเพิ่งล้างหน้าจอ */
+    if(unsaved.size){ showNotice('ลิงก์หมดอายุแล้ว ค่าที่ขึ้นว่า "ยังไม่บันทึก" ไม่ถูกส่ง กรุณาแจ้ง Incharge'); return; }
+    expired=true;
+    document.body.innerHTML='<h2 style="padding:20px">ลิงก์ไม่ถูกต้องหรือหมดอายุ</h2>';
+    return;
+  }
+  if(loadFailed){ loadFailed=false; if(!unsaved.size) hideNotice(); }
+  /* มีการบันทึกระหว่างรอ คำตอบนี้อาจเก่ากว่าที่เห็นอยู่ ให้รอรอบถัดไป */
+  if(pendingSaves>0||savesBefore!==saveCount) return;
+  shiftData=data;
+  periodEl.textContent=`วันที่ ${data.date} | เวร${shiftLabel(data.shift)}`;
+  render();
+}
+load();
+setInterval(load,10000);
 </script></body></html>
