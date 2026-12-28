@@ -7,10 +7,11 @@ import { createFormation, createLinks, FORMATIONS, REGIONS, type Formation } fro
 import { DEFAULTS, MAX_COUNT, MIN_COUNT, type Settings } from './settings';
 import { linkFragment, linkVertex, pointFragment, pointVertex, quadVertex, simulationFragment } from './shaders';
 
-// มุมมองของแต่ละตอน: [หมุนต่อวินาที, มุมเงย, ความเข้มของเส้นเชื่อม]
-const VIEWS: Record<Formation, [number, number, number]> = {
-  random: [0.05, 0.1, 0.1], network: [0.09, 0.12, 0.34], brain: [0.1, 0.16, 0.03], knot: [0.14, -0.35, 0.02],
-  helix: [0.3, 0.08, 0.04], cube: [0.12, 0.46, 0.05], wordmark: [0, 0, 0.03]
+// มุมมองของแต่ละตอน: [หมุนต่อวินาที, มุมเงย, ความเข้มของเส้นเชื่อม, ระยะที่จุดลอยเอง]
+// ฉากแรกยังไม่มีรูปทรงให้รักษา จุดจึงลอยได้ไกลที่สุด
+const VIEWS: Record<Formation, [number, number, number, number]> = {
+  random: [0.16, 0.1, 0.1, 0.3], network: [0.18, 0.12, 0.34, 0.04], brain: [0.24, 0.16, 0.03, 0.03], knot: [0.3, -0.35, 0.02, 0.04],
+  helix: [0.5, 0.08, 0.04, 0.03], cube: [0.24, 0.46, 0.05, 0.02], wordmark: [0, 0, 0.03, 0]
 };
 const LINK_NODES = 1300, LINK_NEIGHBOURS = 3, FIELD_OF_VIEW = 35;
 type Uniforms = Record<string, IUniform>;
@@ -82,7 +83,7 @@ export class ParticleStage {
     this.simulationMaterial = new ShaderMaterial({
       glslVersion: GLSL3, vertexShader: quadVertex, fragmentShader: simulationFragment, depthTest: false, depthWrite: false,
       uniforms: {
-        ...shared, uVelocity: { value: null }, uTime: { value: 0 }, uDelta: { value: 0 }, uAttraction: { value: 0 }, uNoise: { value: 0 },
+        ...shared, uVelocity: { value: null }, uTime: { value: 0 }, uDelta: { value: 0 }, uAttraction: { value: 0 }, uNoise: { value: 0 }, uDrift: { value: 0 },
         uWaveAge: { value: -1 }, uWaveOrigin: { value: new Vector3() }, uSnap: { value: true }
       }
     });
@@ -197,6 +198,8 @@ export class ParticleStage {
     uniforms.uFrom.value = this.texture(chosen ?? FORMATIONS[from]);
     uniforms.uTo.value = this.texture(chosen ?? FORMATIONS[from + 1]);
     uniforms.uMix.value = chosen ? 1 : blend;
+    // ในช่องทดลอง คนปรับ noise เอง จึงไม่บวกการลอยเพิ่ม
+    uniforms.uDrift.value = chosen ? 0 : VIEWS[FORMATIONS[from]][3] * (1 - blend) + VIEWS[FORMATIONS[from + 1]][3] * blend;
     this.connect(nearest);
 
     this.turn(delta, chosen, from, blend);
