@@ -3,9 +3,8 @@ import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
 
 export const metadata: Metadata = {
-  title: "Stroke Unit Interactive Learning Platform",
-  description:
-    "Thai-first interactive stroke localization, vascular territory, NIHSS, and Stroke Unit nursing education platform."
+  title: { default: "Stroke E-learning", template: "%s | Stroke E-learning" },
+  description: "บทเรียน stroke สำหรับพยาบาลหอผู้ป่วยโรคหลอดเลือดสมอง"
 };
 
 export default function RootLayout({

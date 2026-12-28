@@ -1,122 +1,41 @@
-# Stroke Unit Interactive Learning Platform
+# Stroke E-learning
 
-Premium Thai-first educational MVP for stroke localization, vascular territory learning, ischemia progression simulation, NIHSS reasoning, fictional case practice, and Stroke Unit nursing review.
+บทเรียนสำหรับพยาบาล Stroke Unit เปิดที่ `/learning/` ของเว็บวอร์ดหลังล็อกอิน เป็น Next.js แบบ static export
 
-## Medical Safety Boundary
+เนื้อหาใช้เพื่อการเรียนเท่านั้น ไม่ใช่เครื่องมือวินิจฉัยหรือแนวทางรักษา ผู้ป่วยในบทเคสเป็นผู้ป่วยสมมติทั้งหมด และทุกบทขึ้นข้อความ “รอแพทย์ของหอตรวจ” จนกว่าจะเปลี่ยน `physicianReviewed` ใน `data/lessons.ts`
 
-This application is for education only. It is not a diagnostic tool, treatment protocol, NIHSS certification replacement, or patient-specific clinical decision system.
+## บทเรียน
 
-Use local hospital stroke protocol, responsible physician judgment, and stroke-team escalation for real patients. All cases are fictional and contain no PHI.
+| เส้นทาง | เนื้อหา |
+|---|---|
+| `/brain/` | สมองและหลอดเลือด: เลือกดูทีละเส้น (เริ่มที่ Circle of Willis) ภาพ CTA จำลองศีรษะและคอ และอาการเมื่อเส้นนั้นตัน |
+| `/nihss/` | NIHSS 15 ข้อย่อยพร้อมผู้ป่วยฝึกให้คะแนน |
+| `/after-treatment/` | 24 ชั่วโมงแรกหลังให้ยาหรือทำ EVT |
+| `/bedside/` | การดูแลข้างเตียง |
+| `/cases/` | เคสที่อาการเปลี่ยนไปเรื่อยๆ |
 
-## Local Development
+บทนับว่าเรียนจบเมื่อทำแบบฝึกได้ 80% ขึ้นไป ผลเก็บในเบราว์เซอร์ของเครื่องนั้น
 
-```bash
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000`.
-
-On Windows PowerShell systems where script execution blocks `npm`, use:
-
-```bash
-npm.cmd install
-npm.cmd run dev
-```
-
-## Verification
-
-```bash
-npm run lint
-npm run test
-npx tsc --noEmit
-npm run build
-npm audit --omit=dev
-```
-
-## Project Structure
+## โครงสร้าง
 
 ```text
-app/                 Next.js App Router pages
-components/          Reusable layout, brain, card, and simulation components
-data/                Reviewable medical education content
-data/directusSeed.ts Directus-shaped local seed records for future CMS migration
-lib/content/         Content adapter, review filters, and CMS-to-UI mappers
-types/               Shared TypeScript models
-stores/              Lightweight Zustand simulation state
-lib/                 Small utilities
+app/                 หน้าเว็บ
+components/atlas/    ภาพ 3D: BrainStage (โมเดล กล้อง การแตะ), LabelLayer (ป้ายชื่อ), LazyStage
+components/lesson/   หน้าของแต่ละบทและแบบฝึก
+data/                เนื้อหาทั้งหมด: brainParts (ชิ้นที่ถอดได้และขั้นของแถบเลื่อน), explode (ระยะแยกชิ้น), vessels (ปุ่มเลือกเส้นและสี), atlas, symptoms, nihss, care, cases, sources
+modeling/            โค้ดที่ปั้นโมเดล (numpy, scipy, Blender)
+public/models/       โมเดลที่ปั้นเสร็จแล้ว
 ```
 
-## Future Directus Integration
+โมเดลสมองและหลอดเลือดปั้นขึ้นเองจากโค้ดใน `modeling/` ไม่ได้มาจากภาพของผู้ป่วยและไม่ใช้โมเดลของผู้อื่น สร้างใหม่ด้วย `modeling/build.sh` ซึ่งได้ไฟล์ Blender มาด้วย ในไฟล์นั้นทุกชิ้นเป็นวัตถุแยกตาม Collection เลือกวัตถุ `CONTROL` แล้วเลื่อนค่า `explode` เพื่อแยกชิ้น
 
-The UI does not read the raw medical seed files directly. Pages now read through `lib/content/contentAdapter.ts`, which currently uses local Directus-shaped seed records from `data/directusSeed.ts`.
-
-Future migration path:
-
-1. Create Directus collections named:
-   - `stroke_territories`
-   - `nihss_items`
-   - `nursing_topics`
-   - `case_scenarios`
-   - `ischemia_simulations`
-   - `medical_references`
-   - `review_logs`
-2. Add the shared review fields defined in `types/content.ts`:
-   - `id`
-   - `module`
-   - `title_th`
-   - `title_en`
-   - `summary_th`
-   - `summary_en`
-   - `key_findings_th`
-   - `nursing_concerns_th`
-   - `localization_pearls_th`
-   - `caution_notes_th`
-   - `review_status`
-   - `references_needed`
-   - `reviewer_note`
-   - `last_reviewed_at`
-   - `reviewed_by`
-   - `is_published`
-   - `sort_order`
-3. Add collection-specific fields that are also typed in `types/content.ts`.
-4. Seed Directus from `data/directusSeed.ts` or a later export script.
-5. Replace `localContentAdapter` with a Directus-backed adapter that returns the same UI-facing types.
-
-The public website filters content through `isReviewedAndPublished()`, so only records with `is_published: true` and `review_status` of `reviewed` or `expert_reviewed` render.
-
-## Expert Review Priority
-
-Stroke expert validation should focus on:
-
-- Vascular territory summaries and localization pearls in `data/strokeKnowledge.ts`
-- Reperfusion and treatment-eligibility wording in `data/cases.ts`
-- NIHSS scoring caveats and localization notes in `data/nihss.ts`
-- Nursing protocol-dependent topics in `data/nursing.ts`
-- Ischemia progression simulation wording and visual assumptions
-
-## Deployment Notes
-
-The MVP has no required environment variables, database, auth service, or background worker.
-
-The current configuration uses `output: "export"`. Build and publish the contents of `out/` to a static host (or configure Nginx to serve that directory):
+## คำสั่ง
 
 ```bash
 npm ci
+npm run dev        # http://localhost:3000
+npm run lint
+npm test
+npx tsc --noEmit
 npm run build
 ```
-
-`npm run start` invokes `next start` and does not serve this static export configuration. For local interactive development, use `npm run dev`. See `DEPLOYMENT.md` for static hosting instructions.
-
-## Learning progress
-
-The home page offers five modules with a resume link. Each module has a self-reported completion button at the bottom. Progress is stored only in this browser under `stroke-learning-progress-v1`; it is not an assessment result and does not sync between devices. The home page includes a confirmed reset. If browser storage is blocked or full, learning remains available and the UI reports that progress cannot be saved. Corrupt or unknown-version data falls back to empty progress.
-
-Content-review status changes use a separate storage key and do not publish or clinically approve the source content. If saving fails, the dashboard keeps changes in memory and offers JSON export.
-
-## Reference Anchors For Review
-
-- CDC stroke warning signs and emergency-response framing: https://www.cdc.gov/stroke/signs-symptoms/
-- AHA/ASA 2026 acute ischemic stroke guideline summary: https://professional.heart.org/en/science-news/2026-guideline-for-the-early-management-of-patients-with-acute-ischemic-stroke/top-things-to-know
-- AHA acute ischemic stroke nursing care statement: https://www.heart.org/-/media/Files/Professional/Quality-improvement/Stroke-Month-2021/Nursing-Guides/Nursing-Care-of-the-Patient-With-Acute-Ischemic-StrokeMArch-2021.pdf
-- NINDS NIH Stroke Scale overview: https://www.ninds.nih.gov/health-information/stroke/assess-and-treat/nih-stroke-scale

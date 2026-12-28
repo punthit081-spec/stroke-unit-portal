@@ -1,67 +1,28 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { moduleForPath } from "@/data/learning";
-import { emptyProgress, LEARNING_PROGRESS_KEY, parseProgress, readProgress, saveProgress, setModuleCompleted } from "@/lib/learningProgress";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { emptyProgress, hasPassed, LEARNING_PROGRESS_KEY, parseProgress, recordResult } from "@/lib/learningProgress";
 import { useLearningStore } from "@/stores/learningStore";
 
-beforeEach(() => {
-  localStorage.clear();
-  useLearningStore.setState({ progress: emptyProgress(), ready: false, storageAvailable: true });
-});
-afterEach(() => vi.restoreAllMocks());
+describe("ผลการเรียน", () => {
+  beforeEach(() => { window.localStorage.clear(); useLearningStore.setState({ progress: emptyProgress(), ready: false, storageAvailable: true }); });
 
-describe("learning progress persistence", () => {
-  it.each([null, "broken JSON", "null", "[]", '{"version":2,"completed":["cases"]}'])("recovers safely from %s", (raw) => {
-    expect(parseProgress(raw)).toEqual(emptyProgress());
+  it("ผ่านเมื่อถูกอย่างน้อย 80%", () => {
+    expect(hasPassed({ best: 8, total: 10, attempts: 1 })).toBe(true); expect(hasPassed({ best: 7, total: 10, attempts: 1 })).toBe(false); expect(hasPassed(undefined)).toBe(false);
   });
-  it("deduplicates modules and rejects unknown modules and resume URLs", () => {
-    expect(parseProgress(JSON.stringify({ version: 1, completed: ["cases", "cases", "fake", null], lastVisited: "https://example.com" })))
-      .toEqual({ version: 1, completed: ["cases"], lastVisited: null });
+  it("เก็บคะแนนที่ดีที่สุดและนับจำนวนครั้ง", () => {
+    let progress = recordResult(emptyProgress(), "nihss", 13, 15); progress = recordResult(progress, "nihss", 9, 15);
+    expect(progress.results.nihss).toEqual({ best: 13, total: 15, attempts: 2 });
+    expect(recordResult(progress, "nihss", 5, 10).results.nihss).toEqual({ best: 5, total: 10, attempts: 3 });
   });
-  it("loads before saving and preserves existing progress on hydration", () => {
-    const progress = { version: 1 as const, completed: ["nihss" as const], lastVisited: "cases" as const };
-    localStorage.setItem(LEARNING_PROGRESS_KEY, JSON.stringify(progress));
-    const write = vi.spyOn(Storage.prototype, "setItem");
-    useLearningStore.getState().visit("territories");
+  it("ทิ้งข้อมูลเสีย ค่าเกินจริง และรูปแบบเก่าที่กดจบเอง", () => {
+    for (const raw of [null, "{", "[]", "3", '{"version":1,"completed":["nihss"]}']) expect(parseProgress(raw)).toEqual(emptyProgress());
+    expect(parseProgress(JSON.stringify({ version: 2, lastVisited: "x", results: { nihss: { best: 99, total: 15, attempts: 1 }, brain: { best: 7, total: 8, attempts: 2 }, evil: { best: 1, total: 1, attempts: 1 }, cases: null } })))
+      .toEqual({ version: 2, lastVisited: null, results: { brain: { best: 7, total: 8, attempts: 2 } } });
+  });
+  it("ไม่เขียนทับก่อนโหลดผลเดิม และยังใช้ได้เมื่อเครื่องไม่ให้บันทึก", () => {
+    useLearningStore.getState().finish("brain", 8, 8); expect(window.localStorage.getItem(LEARNING_PROGRESS_KEY)).toBeNull();
     useLearningStore.getState().hydrate();
-    expect(useLearningStore.getState().progress).toEqual(progress);
-    expect(write).not.toHaveBeenCalled();
-  });
-  it("restores visits and completion after a reload, and supports undo and reset", () => {
-    const store = useLearningStore.getState();
-    store.hydrate();
-    store.visit("cases");
-    store.complete("cases", true);
-    useLearningStore.setState({ progress: emptyProgress(), ready: false });
-    store.hydrate();
-    expect(useLearningStore.getState().progress).toEqual({ version: 1, completed: ["cases"], lastVisited: "cases" });
-    store.complete("cases", false);
-    expect(readProgress().progress.completed).toEqual([]);
-    store.reset();
-    expect(readProgress().progress).toEqual(emptyProgress());
-  });
-  it("keeps progress usable and reports quota failures", () => {
-    useLearningStore.getState().hydrate();
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("Full", "QuotaExceededError"); });
-    expect(saveProgress(emptyProgress())).toBe(false);
-    useLearningStore.getState().complete("cases", true);
-    expect(useLearningStore.getState().progress.completed).toEqual(["cases"]);
-    expect(useLearningStore.getState().storageAvailable).toBe(false);
-  });
-  it("handles a blocked localStorage getter without throwing", () => {
-    vi.spyOn(window, "localStorage", "get").mockImplementation(() => { throw new DOMException("Blocked", "SecurityError"); });
-    expect(readProgress()).toEqual({ progress: emptyProgress(), storageAvailable: false });
-    expect(saveProgress(emptyProgress())).toBe(false);
-  });
-  it("completion is idempotent and leaves the input unchanged", () => {
-    const initial = emptyProgress();
-    const completed = setModuleCompleted(initial, "cases", true);
-    expect(setModuleCompleted(completed, "cases", true).completed).toEqual(["cases"]);
-    expect(initial.completed).toEqual([]);
-  });
-  it("maps both development and static-export paths without treating review as a lesson", () => {
-    expect(moduleForPath("/nihss/")?.id).toBe("nihss");
-    expect(moduleForPath("/nihss")?.id).toBe("nihss");
-    expect(moduleForPath("/content-review/")).toBeUndefined();
-    expect(moduleForPath("/")).toBeUndefined();
+    const blocked = vi.spyOn(window.localStorage, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+    useLearningStore.getState().finish("brain", 8, 8); blocked.mockRestore();
+    expect(useLearningStore.getState().storageAvailable).toBe(false); expect(hasPassed(useLearningStore.getState().progress.results.brain)).toBe(true);
   });
 });

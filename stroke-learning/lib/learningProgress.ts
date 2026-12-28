@@ -1,39 +1,42 @@
-import { isLearningModuleId, type LearningModuleId } from "@/data/learning";
+import { isLessonId, type LessonId } from "@/data/lessons";
 
-export const LEARNING_PROGRESS_KEY = "stroke-learning-progress-v1";
+export const LEARNING_PROGRESS_KEY = "stroke-learning-progress-v2";
+/** ผ่านบทเมื่อตอบถูกตั้งแต่ครั้งแรกอย่างน้อย 80% */
+export const PASS_RATIO = 0.8;
 
-export interface LearningProgress {
-  version: 1;
-  completed: LearningModuleId[];
-  lastVisited: LearningModuleId | null;
-}
+export interface LessonResult { best: number; total: number; attempts: number }
+export interface LearningProgress { version: 2; results: Partial<Record<LessonId, LessonResult>>; lastVisited: LessonId | null }
 
-export function emptyProgress(): LearningProgress {
-  return { version: 1, completed: [], lastVisited: null };
-}
+export const emptyProgress = (): LearningProgress => ({ version: 2, results: {}, lastVisited: null });
 
-// Treat browser storage as untrusted input, including older schema versions.
+const whole = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0;
+
+/** ข้อมูลในเครื่องถูกแก้ได้ จึงตรวจทุกช่องก่อนใช้ */
 export function parseProgress(raw: string | null): LearningProgress {
   try {
-    const value: unknown = JSON.parse(raw ?? "null");
-    if (!value || typeof value !== "object" || !("version" in value) || value.version !== 1) {
-      return emptyProgress();
+    const value = JSON.parse(raw ?? "null") as { version?: unknown; results?: unknown; lastVisited?: unknown } | null;
+    if (!value || typeof value !== "object" || value.version !== 2) return emptyProgress();
+    const results: LearningProgress["results"] = {};
+    if (value.results && typeof value.results === "object") {
+      for (const [id, entry] of Object.entries(value.results as Record<string, Partial<LessonResult> | null>)) {
+        if (isLessonId(id) && entry && whole(entry.best) && whole(entry.total) && whole(entry.attempts) && entry.total > 0 && entry.best <= entry.total) {
+          results[id] = { best: entry.best, total: entry.total, attempts: entry.attempts };
+        }
+      }
     }
-    const completed = "completed" in value && Array.isArray(value.completed)
-      ? Array.from(new Set(value.completed.filter(isLearningModuleId))) : [];
-    const lastVisited = "lastVisited" in value && isLearningModuleId(value.lastVisited)
-      ? value.lastVisited : null;
-    return { version: 1, completed, lastVisited };
+    return { version: 2, results, lastVisited: isLessonId(value.lastVisited) ? value.lastVisited : null };
   } catch {
     return emptyProgress();
   }
 }
 
-export function setModuleCompleted(progress: LearningProgress, id: LearningModuleId, completed: boolean): LearningProgress {
-  return {
-    ...progress,
-    completed: completed ? Array.from(new Set([...progress.completed, id])) : progress.completed.filter((value) => value !== id)
-  };
+export const hasPassed = (result: LessonResult | undefined): boolean => Boolean(result && result.best / result.total >= PASS_RATIO);
+
+export function recordResult(progress: LearningProgress, id: LessonId, score: number, total: number): LearningProgress {
+  const before = progress.results[id];
+  // เทียบเป็นสัดส่วน เพราะจำนวนข้ออาจเปลี่ยนเมื่อปรับบทเรียน
+  const keep = before && before.total === total && before.best >= score;
+  return { ...progress, results: { ...progress.results, [id]: { best: keep ? before.best : score, total, attempts: (before?.attempts ?? 0) + 1 } } };
 }
 
 export function readProgress(): { progress: LearningProgress; storageAvailable: boolean } {

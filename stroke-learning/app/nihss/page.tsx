@@ -1,8 +1,4 @@
-import { NIHSSClient } from "@/app/nihss/NIHSSClient";
-import { contentAdapter } from "@/lib/content/contentAdapter";
-
-export default async function NIHSSPage() {
-  const nihssItems = await contentAdapter.getNIHSSItems();
-
-  return <NIHSSClient nihssItems={nihssItems} />;
-}
+import type { Metadata } from "next";
+import { NihssLesson } from "@/components/lesson/NihssLesson";
+export const metadata: Metadata = { title: "ฝึกให้คะแนน NIHSS" };
+export default function Page() { return <NihssLesson />; }

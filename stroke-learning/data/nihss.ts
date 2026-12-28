@@ -1,199 +1,95 @@
-import type { NIHSSItem } from "@/types/stroke";
+import type { Question } from "@/data/questions";
 
-export const nihssItems: NIHSSItem[] = [
-  {
-    id: "loc",
-    order: 1,
-    titleThai: "ระดับความรู้สึกตัว",
-    titleEnglish: "Level of Consciousness",
-    purpose: "ประเมินความตื่นตัวและการตอบสนองโดยรวมก่อนลงรายละเอียดระบบประสาทอื่น ๆ",
-    commonMistakes: [
-      "ให้คะแนนจากความง่วงอย่างเดียวโดยไม่ดูการกระตุ้นที่เหมาะสม",
-      "ไม่บันทึกปัจจัยรบกวน เช่น ยา sedation หรือ metabolic issue"
-    ],
-    localizationRelevance:
-      "Reduced consciousness may suggest large hemispheric stroke, brainstem involvement, seizure, metabolic issue, or other systemic causes; it is not localizing by itself.",
-    cautionNotes: ["This module does not replace official NIHSS certification."],
-    reviewRequired: false
-  },
-  {
-    id: "loc-questions",
-    order: 2,
-    titleThai: "คำถาม LOC",
-    titleEnglish: "LOC Questions",
-    purpose: "ประเมิน orientation อย่างง่าย โดยดูคำตอบตามเกณฑ์มาตรฐานของ NIHSS",
-    commonMistakes: [
-      "ช่วยใบ้คำตอบมากเกินไป",
-      "ตีความ aphasia เป็น confusion โดยไม่แยกปัญหาภาษา"
-    ],
-    localizationRelevance:
-      "Abnormal answers may reflect aphasia, impaired attention, reduced consciousness, or cognitive disturbance.",
-    cautionNotes: ["Use the official NIHSS instructions for exact scoring."],
-    reviewRequired: false
-  },
-  {
-    id: "loc-commands",
-    order: 3,
-    titleThai: "คำสั่ง LOC",
-    titleEnglish: "LOC Commands",
-    purpose: "ประเมินการเข้าใจและทำตามคำสั่งง่าย ๆ",
-    commonMistakes: [
-      "สาธิตคำสั่งจนกลายเป็น cue",
-      "ไม่แยก limb weakness ออกจาก comprehension"
-    ],
-    localizationRelevance:
-      "Difficulty can arise from aphasia, neglect, apraxia, impaired attention, or motor deficit.",
-    cautionNotes: ["Follow official scoring wording for certification-level use."],
-    reviewRequired: false
-  },
-  {
-    id: "gaze",
-    order: 4,
-    titleThai: "การกลอกตา",
-    titleEnglish: "Best Gaze",
-    purpose: "ประเมิน conjugate gaze และ gaze preference",
-    commonMistakes: [
-      "ไม่แยก gaze preference จาก visual neglect",
-      "ลืมประเมินข้อจำกัดจาก eye disease เดิม"
-    ],
-    localizationRelevance:
-      "Gaze preference can appear in large hemispheric strokes or brainstem eye movement pathway involvement.",
-    cautionNotes: ["Eye movement findings need careful clinical context."],
-    reviewRequired: true
-  },
-  {
-    id: "visual",
-    order: 5,
-    titleThai: "ลานสายตา",
-    titleEnglish: "Visual Fields",
-    purpose: "คัดกรอง visual field defect เช่น homonymous hemianopia",
-    commonMistakes: [
-      "ตรวจเร็วเกินไปจนพลาด field cut",
-      "สับสนระหว่าง visual field defect กับ neglect"
-    ],
-    localizationRelevance:
-      "Visual field defects can suggest optic radiation, occipital, PCA, or large MCA involvement.",
-    cautionNotes: ["Formal visual field testing may be needed later."],
-    reviewRequired: false
-  },
-  {
-    id: "facial-palsy",
-    order: 6,
-    titleThai: "กล้ามเนื้อใบหน้า",
-    titleEnglish: "Facial Palsy",
-    purpose: "ประเมิน facial asymmetry และ voluntary movement",
-    commonMistakes: [
-      "ไม่ดูใบหน้าขณะพักและขณะขยับ",
-      "ไม่บันทึก facial weakness ที่สัมพันธ์กับ dysarthria หรือ swallowing risk"
-    ],
-    localizationRelevance:
-      "Central facial weakness often accompanies hemispheric or corticobulbar pathway lesions.",
-    cautionNotes: ["Peripheral facial palsy has a different pattern and context."],
-    reviewRequired: false
-  },
-  {
-    id: "motor-arm",
-    order: 7,
-    titleThai: "กำลังแขน",
-    titleEnglish: "Motor Arm",
-    purpose: "ประเมิน drift หรือการตกของแขนตามเวลาที่กำหนด",
-    commonMistakes: [
-      "จับแขนผู้ป่วยค้างไว้นานเกินไปก่อนเริ่มนับ",
-      "ไม่แยก pain limitation จาก true weakness"
-    ],
-    localizationRelevance:
-      "Arm-predominant weakness is commonly emphasized in MCA localization teaching.",
-    cautionNotes: ["Use official NIHSS timing and scoring rules."],
-    reviewRequired: false
-  },
-  {
-    id: "motor-leg",
-    order: 8,
-    titleThai: "กำลังขา",
-    titleEnglish: "Motor Leg",
-    purpose: "ประเมิน drift หรือการตกของขาตามเวลาที่กำหนด",
-    commonMistakes: [
-      "ไม่จัดท่าเริ่มต้นให้ใกล้เคียงมาตรฐาน",
-      "มองข้าม leg-predominant pattern"
-    ],
-    localizationRelevance:
-      "Leg greater than arm weakness may suggest ACA territory in simplified localization teaching.",
-    cautionNotes: ["Pain, orthopedic limitation, and baseline disability can affect testing."],
-    reviewRequired: false
-  },
-  {
-    id: "ataxia",
-    order: 9,
-    titleThai: "การเสียการประสานงานของแขนขา",
-    titleEnglish: "Limb Ataxia",
-    purpose: "ประเมิน dysmetria ที่เกินกว่าความอ่อนแรง",
-    commonMistakes: [
-      "ให้คะแนน ataxia ทั้งที่อ่อนแรงมากจนทดสอบไม่ได้",
-      "ไม่ดูทั้งแขนและขาเมื่อทำได้"
-    ],
-    localizationRelevance:
-      "Ataxia may suggest cerebellar or brainstem pathway involvement, but can overlap with weakness and sensory loss.",
-    cautionNotes: ["Posterior circulation findings require careful review."],
-    reviewRequired: true
-  },
-  {
-    id: "sensory",
-    order: 10,
-    titleThai: "การรับความรู้สึก",
-    titleEnglish: "Sensory",
-    purpose: "ประเมิน sensory loss หรือ altered pinprick/light touch according to local teaching setup",
-    commonMistakes: [
-      "ถามนำจนคำตอบไม่ชัด",
-      "ไม่แยก neglect จาก sensory loss"
-    ],
-    localizationRelevance:
-      "Sensory loss can reflect cortical, thalamic, brainstem, or peripheral processes depending on pattern.",
-    cautionNotes: ["Use local equipment and official NIHSS guidance."],
-    reviewRequired: false
-  },
-  {
-    id: "language",
-    order: 11,
-    titleThai: "ภาษา",
-    titleEnglish: "Best Language",
-    purpose: "ประเมิน comprehension, naming, repetition, and expressive language using NIHSS materials",
-    commonMistakes: [
-      "เรียก dysarthria ว่า aphasia",
-      "ไม่ให้เวลาเพียงพอกับผู้ป่วยที่มี expressive difficulty"
-    ],
-    localizationRelevance:
-      "Aphasia supports dominant hemisphere language network involvement, commonly left MCA in standard teaching.",
-    cautionNotes: ["Use official picture/cards for certification-level assessment."],
-    reviewRequired: false
-  },
-  {
-    id: "dysarthria",
-    order: 12,
-    titleThai: "พูดไม่ชัด",
-    titleEnglish: "Dysarthria",
-    purpose: "ประเมิน articulation clarity without confusing it with language formulation",
-    commonMistakes: [
-      "สับสน dysarthria กับ aphasia",
-      "ไม่พิจารณา denture, intubation, or baseline speech"
-    ],
-    localizationRelevance:
-      "Dysarthria may occur in cortical, subcortical, brainstem, or cerebellar strokes and is not highly specific alone.",
-    cautionNotes: ["Document factors that limit assessment."],
-    reviewRequired: false
-  },
-  {
-    id: "extinction",
-    order: 13,
-    titleThai: "ละเลย/ไม่สนใจสิ่งกระตุ้น",
-    titleEnglish: "Extinction and Inattention",
-    purpose: "ประเมิน neglect หรือ extinction ต่อ visual, tactile, or other simultaneous stimuli",
-    commonMistakes: [
-      "สรุปว่าไม่มี neglect เพราะผู้ป่วยตอบคำถามได้ดี",
-      "ไม่ทดสอบ simultaneous stimulation เมื่อเหมาะสม"
-    ],
-    localizationRelevance:
-      "Neglect commonly supports right hemisphere cortical network involvement in stroke localization teaching.",
-    cautionNotes: ["Neglect testing can be affected by vision, attention, language, and cooperation."],
-    reviewRequired: true
-  }
+export interface NihssItem {
+  code: string; name: string; english: string;
+  /** วิธีตรวจ */
+  how: string;
+  scores: { value: string; meaning: string }[];
+  /** กติกาที่พลาดบ่อย */
+  rule: string;
+}
+const s = (...meanings: string[]) => meanings.map((meaning, value) => ({ value: String(value), meaning }));
+const motor = (limb: string, seconds: number) => [...s(`ค้างได้ครบ ${seconds} วินาที ไม่ตก`, `ตกลงมาบ้างก่อนครบ ${seconds} วินาที แต่ไม่ถึงเตียง`, `ออกแรงต้านแรงโน้มถ่วงได้บ้าง แต่ค้างไม่ได้และตกถึงเตียง`, `ต้านแรงโน้มถ่วงไม่ได้ ${limb}ตกทันที`, "ไม่ขยับเลย"), { value: "UN", meaning: "ตรวจไม่ได้ เพราะถูกตัดหรือข้อติดยึด ต้องเขียนเหตุผล" }];
+const armRule = "จับยกไปที่ท่าเริ่มต้นก่อนปล่อย เริ่มจากข้างที่ไม่อ่อนแรง ห้ามใช้ความเจ็บกระตุ้น";
+
+export const nihssItems: NihssItem[] = [
+  { code: "1a", name: "ระดับความรู้สึกตัว", english: "Level of consciousness", how: "ดูการตอบสนองเมื่อเข้าไปหา เรียก แตะ แล้วค่อยกระตุ้นแรงขึ้น",
+    scores: s("ตื่นดี ตอบสนองทันที", "ง่วง แต่กระตุ้นเล็กน้อยแล้วทำตาม ตอบ หรือตอบสนองได้", "ต้องกระตุ้นซ้ำ หรือกระตุ้นแรงหรือเจ็บจึงขยับ", "มีแต่ reflex หรือไม่ตอบสนองเลย"),
+    rule: "ต้องให้คะแนนเสมอ แม้ใส่ท่อช่วยหายใจหรือสื่อสารไม่ได้ ให้ 3 เฉพาะเมื่อไม่ขยับเลยนอกจาก reflex" },
+  { code: "1b", name: "ถามเดือนและอายุ", english: "LOC questions", how: "ถามว่าเดือนนี้เดือนอะไร และอายุเท่าไร",
+    scores: s("ตอบถูกทั้งสองข้อ", "ตอบถูกข้อเดียว", "ตอบไม่ถูกทั้งสองข้อ"),
+    rule: "นับคำตอบแรก ใกล้เคียงถือว่าผิด ห้ามใบ้ ผู้ป่วย aphasia ที่ไม่เข้าใจคำถามได้ 2 ส่วนผู้ป่วยที่พูดไม่ได้เพราะใส่ท่อหรือพูดไม่ชัดมาก และไม่ใช่จาก aphasia ได้ 1" },
+  { code: "1c", name: "ทำตามคำสั่ง", english: "LOC commands", how: "ให้ลืมตาและหลับตา แล้วให้กำมือและแบมือข้างที่ไม่อ่อนแรง",
+    scores: s("ทำถูกทั้งสองอย่าง", "ทำถูกอย่างเดียว", "ทำไม่ได้ทั้งสองอย่าง"),
+    rule: "ถ้าพยายามทำแล้วแต่แรงไม่พอ ให้ถือว่าทำได้ ถ้าไม่ตอบสนองต่อคำพูด ทำท่าให้ดูได้" },
+  { code: "2", name: "การกลอกตา", english: "Best gaze", how: "ให้มองตามในแนวซ้ายขวา",
+    scores: s("ปกติ", "กลอกได้ไม่สุด หรือมองไปทางหนึ่งแต่ยังแก้ได้", "ตามองค้างไปข้างเดียวและแก้ไม่ได้ด้วย oculocephalic maneuver"),
+    rule: "ตรวจเฉพาะแนวซ้ายขวา ถ้าเส้นประสาทกลอกตาเส้นเดียวเสีย (CN III, IV หรือ VI) ให้ 1" },
+  { code: "3", name: "ลานสายตา", english: "Visual", how: "ตรวจทีละส่วนบนและล่างของแต่ละข้าง โดยให้นับนิ้วหรือดูว่าสะดุ้งเมื่อมีของเข้าใกล้ตา",
+    scores: s("ปกติ", "เสียบางส่วน เช่น หนึ่งในสี่", "มองไม่เห็นครึ่งซีกทั้งหมด (complete hemianopia)", "มองไม่เห็นทั้งสองข้าง หรือตาบอดจากสาเหตุใดก็ตาม"),
+    rule: "ถ้ากระตุ้นพร้อมกันสองข้างแล้วเห็นข้างเดียว (extinction) ให้ 1 และนำไปใช้ให้คะแนนข้อ 11 ด้วย" },
+  { code: "4", name: "กล้ามเนื้อหน้า", english: "Facial palsy", how: "ให้ยิงฟัน เลิกคิ้ว และหลับตาแน่น",
+    scores: s("เท่ากันสองข้าง", "อ่อนแรงเล็กน้อย ร่องแก้มตื้นหรือยิ้มไม่เท่ากัน", "ครึ่งล่างของหน้าอ่อนแรงมากหรือไม่ขยับ", "ไม่ขยับทั้งครึ่งบนและล่าง ข้างเดียวหรือสองข้าง"),
+    rule: "ถ้าไม่ตอบสนองหรือไม่เข้าใจ ให้ดูความเท่ากันของหน้าตอนเจ็บ" },
+  { code: "5a", name: "แขนซ้าย", english: "Motor arm – left", how: "คว่ำมือ ยกแขน 90 องศาถ้านั่ง หรือ 45 องศาถ้านอน ค้าง 10 วินาที", scores: motor("แขน", 10), rule: armRule },
+  { code: "5b", name: "แขนขวา", english: "Motor arm – right", how: "คว่ำมือ ยกแขน 90 องศาถ้านั่ง หรือ 45 องศาถ้านอน ค้าง 10 วินาที", scores: motor("แขน", 10), rule: armRule },
+  { code: "6a", name: "ขาซ้าย", english: "Motor leg – left", how: "นอนหงาย ยกขา 30 องศา ค้าง 5 วินาที", scores: motor("ขา", 5), rule: "ตรวจท่านอนหงายเสมอ และนับ 5 วินาที ไม่ใช่ 10" },
+  { code: "6b", name: "ขาขวา", english: "Motor leg – right", how: "นอนหงาย ยกขา 30 องศา ค้าง 5 วินาที", scores: motor("ขา", 5), rule: "ตรวจท่านอนหงายเสมอ และนับ 5 วินาที ไม่ใช่ 10" },
+  { code: "7", name: "การประสานงานของแขนขา", english: "Limb ataxia", how: "ให้แตะจมูกตัวเองสลับกับนิ้วผู้ตรวจ และเลื่อนส้นเท้าไปตามหน้าแข้ง ทั้งสองข้าง",
+    scores: [...s("ไม่มี", "มีที่แขนหรือขาข้างเดียว", "มีสองรยางค์"), { value: "UN", meaning: "ตรวจไม่ได้ เพราะถูกตัดหรือข้อติดยึด ต้องเขียนเหตุผล" }],
+    rule: "ให้คะแนนเมื่อเสียการประสานงานมากเกินกว่าที่อธิบายด้วยความอ่อนแรง ถ้าไม่เข้าใจคำสั่งหรือขยับไม่ได้ให้ 0" },
+  { code: "8", name: "การรับความรู้สึก", english: "Sensory", how: "ใช้ปลายแหลมแตะหน้า แขน ลำตัว และขา เทียบสองข้าง",
+    scores: s("ปกติ", "รู้สึกลดลงหรือทื่อกว่าอีกข้าง แต่ยังรู้ว่าถูกแตะ", "ไม่รู้ว่าถูกแตะที่หน้า แขน และขา"),
+    rule: "นับเฉพาะอาการชาจาก stroke ให้ 2 เมื่อแสดงได้ชัดว่าไม่รู้สึกเลย ผู้ป่วยไม่รู้สึกตัว (1a = 3) ได้ 2" },
+  { code: "9", name: "ภาษา", english: "Best language", how: "ให้เล่าภาพ เรียกชื่อของในการ์ด และอ่านประโยค",
+    scores: s("ปกติ", "พูดหรือเข้าใจได้น้อยลง แต่ยังพอสื่อความได้", "สื่อได้เป็นส่วนๆ ผู้ฟังต้องเดาและถามซ้ำ", "ไม่พูดหรือไม่เข้าใจเลย (mute, global aphasia)"),
+    rule: "คนละเรื่องกับพูดไม่ชัด ถ้าใส่ท่อช่วยหายใจให้เขียนตอบ ผู้ป่วยไม่รู้สึกตัว (1a = 3) ได้ 3" },
+  { code: "10", name: "พูดไม่ชัด", english: "Dysarthria", how: "ให้อ่านหรือพูดตามรายการคำ",
+    scores: [...s("ชัดปกติ", "ไม่ชัดบางคำ แต่ยังฟังเข้าใจ", "ไม่ชัดจนฟังไม่เข้าใจ หรือไม่พูดเลย"), { value: "UN", meaning: "ใส่ท่อช่วยหายใจหรือมีสิ่งกีดขวางการพูด ต้องเขียนเหตุผล" }],
+    rule: "อย่าบอกผู้ป่วยว่ากำลังตรวจความชัดของการพูด" },
+  { code: "11", name: "การละเลย", english: "Extinction and inattention", how: "แตะหรือให้มองพร้อมกันสองข้าง แล้วถามว่าข้างไหน",
+    scores: s("ไม่มี", "ละเลยข้างหนึ่งในการรับรู้ชนิดเดียว เช่น การมองหรือการสัมผัส", "ละเลยมากกว่าหนึ่งชนิด หรือไม่รู้จักมือตัวเอง หรือสนใจเพียงข้างเดียว"),
+    rule: "ข้อนี้ไม่มีคำว่าตรวจไม่ได้ ให้คะแนนเฉพาะเมื่อพบความผิดปกติ" }
+];
+
+export const nihssRules = [
+  "ตรวจตามลำดับและลงคะแนนทันที ไม่ย้อนกลับไปแก้ข้อก่อน",
+  "ให้คะแนนตามที่ผู้ป่วยทำได้จริง ไม่ใช่ตามที่คิดว่าน่าจะทำได้",
+  "ไม่ช่วยใบ้และไม่ขอให้พยายามซ้ำ นอกจากแบบประเมินระบุไว้",
+  "UN ไม่นับรวมในคะแนน แต่ต้องเขียนเหตุผล"
+];
+export const NIHSS_MAX = 42;
+
+/** ผู้ป่วยสมมติ: MCA ซ้าย (M1) ใช้ฝึกให้คะแนนครบ 15 ข้อ */
+export interface PracticeStep { code: string; finding: string; answer: string; why: string }
+export const practicePatient: { intro: string; steps: PracticeStep[] } = {
+  intro: "ผู้ป่วยสมมติ อายุ 68 ปี แขนขาขวาอ่อนแรงและพูดไม่ออกทันทีเมื่อ 70 นาทีก่อน ไม่ได้ใส่ท่อช่วยหายใจ",
+  steps: [
+    { code: "1a", finding: "นอนหลับตา เมื่อเรียกชื่อและแตะไหล่เบาๆ จะลืมตามองและขยับมือซ้ายตาม แล้วค่อยๆ หลับไปอีก", answer: "1", why: "ง่วง แต่กระตุ้นเพียงเล็กน้อยก็ตอบสนอง ยังไม่ต้องกระตุ้นซ้ำหรือทำให้เจ็บ" },
+    { code: "1b", finding: "ถามเดือนและอายุ ผู้ป่วยมองหน้า ส่งเสียงเป็นคำที่ไม่มีความหมาย ดูไม่เข้าใจคำถาม", answer: "2", why: "ผู้ป่วย aphasia ที่ไม่เข้าใจคำถามได้ 2 ไม่ใช่ 1" },
+    { code: "1c", finding: "สั่งให้หลับตา ผู้ป่วยทำได้ สั่งให้กำมือซ้าย ผู้ป่วยไม่ทำ แม้ทำท่าให้ดูแล้ว", answer: "1", why: "ทำได้หนึ่งในสองคำสั่ง" },
+    { code: "2", finding: "ตาสองข้างเอนไปทางซ้าย แต่เมื่อเรียกจากทางขวา มองข้ามกึ่งกลางไปทางขวาได้เล็กน้อย", answer: "1", why: "ยังกลอกข้ามกึ่งกลางได้ จึงไม่ใช่ตามองค้างแบบแก้ไม่ได้" },
+    { code: "3", finding: "เมื่อยื่นมือเข้าใกล้ตาจากทางขวา ไม่กะพริบทั้งส่วนบนและล่าง จากทางซ้ายกะพริบปกติ", answer: "2", why: "ไม่เห็นครึ่งขวาทั้งบนและล่าง คือ complete hemianopia" },
+    { code: "4", finding: "ตอนยิงฟัน มุมปากขวาไม่ขยับเลย แต่เลิกคิ้วและหลับตาได้เท่ากัน", answer: "2", why: "ครึ่งล่างของหน้าไม่ขยับ ส่วนครึ่งบนยังดี จึงได้ 2 ไม่ใช่ 3" },
+    { code: "5a", finding: "แขนซ้ายค้างได้ครบ 10 วินาที", answer: "0", why: "ค้างครบเวลาและไม่ตก" },
+    { code: "5b", finding: "ยกแขนขวาแล้วปล่อย แขนตกทันที และไม่เห็นกล้ามเนื้อขยับเลยแม้วางบนเตียง", answer: "4", why: "ไม่มีการขยับใดๆ จึงได้ 4 ถ้ายังขยับบนเตียงได้จะได้ 3" },
+    { code: "6a", finding: "ขาซ้ายค้างได้ครบ 5 วินาที", answer: "0", why: "ขาใช้เวลา 5 วินาที" },
+    { code: "6b", finding: "ยกขาขวาแล้วปล่อย ขาตกทันที แต่ขยับไปมาบนเตียงได้เล็กน้อย", answer: "3", why: "ต้านแรงโน้มถ่วงไม่ได้ แต่ยังมีการขยับ" },
+    { code: "7", finding: "แขนขาซ้ายแตะเป้าได้ปกติ แขนขาขวาอ่อนแรงจนทำไม่ได้", answer: "0", why: "ข้างที่อ่อนแรงจนทำไม่ได้ให้ 0 ไม่ใช่ UN" },
+    { code: "8", finding: "ใช้ปลายแหลมแตะข้างขวา ผู้ป่วยขยับหนีและทำหน้าเบ้ แต่น้อยกว่าข้างซ้ายชัดเจน", answer: "1", why: "ยังรู้สึก แต่ลดลงเมื่อเทียบกับอีกข้าง" },
+    { code: "9", finding: "พูดได้เป็นคำสั้นๆ ที่จับความแทบไม่ได้ ผู้ตรวจต้องเดาและถามซ้ำตลอด ชี้ของบางอย่างถูก", answer: "2", why: "ยังสื่อได้เป็นส่วนๆ จึงเป็น severe aphasia ไม่ใช่ mute หรือ global" },
+    { code: "10", finding: "คำที่พูดออกมาไม่ชัดบางคำ แต่ยังฟังออกว่าเป็นคำอะไร", answer: "1", why: "ไม่ชัดแต่ยังฟังออก" },
+    { code: "11", finding: "แตะมือสองข้างพร้อมกัน ผู้ป่วยมองและขยับตอบทั้งสองข้าง ไม่พบการละเลย", answer: "0", why: "ให้คะแนนเฉพาะเมื่อพบความผิดปกติ" }
+  ]
+};
+export const practiceTotal = practicePatient.steps.reduce((sum, step) => sum + (Number(step.answer) || 0), 0);
+
+export const nihssQuestions: Question[] = [
+  { id: "coma-ataxia", prompt: "ผู้ป่วยไม่รู้สึกตัว (1a = 3) ข้อ 7 Limb ataxia ให้เท่าไร", options: ["2 เพราะอาการหนัก", "UN เพราะตรวจไม่ได้", "0 เพราะไม่พบ ataxia", "1"], answer: 2, explain: "ผู้ป่วยที่ไม่เข้าใจหรือขยับไม่ได้ ถือว่าไม่มี ataxia จึงได้ 0 ส่วน UN ใช้เฉพาะแขนขาถูกตัดหรือข้อติดยึด" },
+  { id: "tube-dysarthria", prompt: "ผู้ป่วยใส่ท่อช่วยหายใจ รู้ตัวดี ข้อ 10 Dysarthria ลงอย่างไร", options: ["UN และเขียนเหตุผล", "2", "0", "ข้ามข้อนี้"], answer: 0, explain: "ใส่ท่อช่วยหายใจให้ลง UN พร้อมเหตุผล ส่วนข้อ 9 ยังต้องตรวจโดยให้เขียนตอบ" },
+  { id: "tube-questions", prompt: "ผู้ป่วยใส่ท่อช่วยหายใจ พูดไม่ได้เพราะท่อ ไม่มี aphasia ข้อ 1b ให้เท่าไร", options: ["0", "UN", "2", "1"], answer: 3, explain: "พูดไม่ได้จากสาเหตุที่ไม่ใช่ aphasia ให้ 1" },
+  { id: "age-near", prompt: "ผู้ป่วยอายุ 71 ตอบว่า 70 แล้วแก้เป็น 71 ส่วนเดือนตอบถูก ข้อ 1b ให้เท่าไร", options: ["0 เพราะแก้ถูกแล้ว", "1 เพราะนับคำตอบแรก", "2", "UN"], answer: 1, explain: "นับคำตอบแรกเท่านั้น คำตอบที่ใกล้เคียงถือว่าผิด" },
+  { id: "amputee", prompt: "ขาซ้ายถูกตัดเหนือเข่ามาก่อน ข้อ 6a ลงอย่างไร", options: ["4 เพราะไม่ขยับ", "0", "UN และเขียนเหตุผล", "3"], answer: 2, explain: "แขนขาถูกตัดหรือข้อติดยึดลง UN ไม่นับรวมในคะแนน" },
+  { id: "neglect-un", prompt: "ผู้ป่วยมองไม่เห็นครึ่งซ้าย จึงตรวจการละเลยทางการมองไม่ได้ แต่รับรู้การแตะพร้อมกันสองข้างปกติ ข้อ 11 ให้เท่าไร", options: ["0", "1", "2", "UN"], answer: 0, explain: "ข้อนี้ไม่มี UN ถ้าตรวจการมองไม่ได้แต่การสัมผัสปกติ ให้ 0" },
+  { id: "leg-time", prompt: "ยกขาค้างได้ 4 วินาทีแล้วค่อยๆ ลดลง แต่ไม่ถึงเตียง ให้เท่าไร", options: ["0", "1", "2", "3"], answer: 1, explain: "ขาต้องค้าง 5 วินาที ตกก่อนครบแต่ไม่ถึงเตียงได้ 1" }
 ];

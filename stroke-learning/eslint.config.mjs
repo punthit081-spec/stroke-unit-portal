@@ -12,9 +12,7 @@ const config = [
       "coverage/**",
       "next-env.d.ts",
       "node_modules/**",
-      "CT for stroke learning/**",
       ".hermes/**",
-      "public/models/brainfacts/**",
     ],
   },
 ];

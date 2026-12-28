@@ -24,30 +24,20 @@ h1, h2, h3, h4, button, nav, label { font-family: "IBM Plex Sans Thai", ui-sans-
 button, a, input, select { outline-color: #004cff; }
 ::selection { background: #cdd9ff; color: #101114; }
 
-.glass-panel {
-  border: 1px solid #dde1e8;
-  background: #ffffff;
-}
-
 .focus-ring {
   @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-brand;
 }
-
-/* CT images and their controls retain a dark reading environment. */
-.ct-viewer { color-scheme: dark; }
-.ct-viewer .focus-ring { outline-color: #37d7ff; }
 
 .learning-progress { appearance: none; overflow: hidden; border: 0; border-radius: 999px; background: #dde1e8; }
 .learning-progress::-webkit-progress-bar { background: #dde1e8; border-radius: 999px; }
 .learning-progress::-webkit-progress-value { background: #004cff; border-radius: 999px; }
 .learning-progress::-moz-progress-bar { background: #004cff; border-radius: 999px; }
 
-.clinical-scrollbar { scrollbar-color: #94a8bf #eef1f6; }
-.clinical-scrollbar::-webkit-scrollbar { width: 10px; }
-.clinical-scrollbar::-webkit-scrollbar-track { background: #eef1f6; }
-.clinical-scrollbar::-webkit-scrollbar-thumb { border-radius: 999px; background: #94a8bf; }
+.soft-in { animation: soft-in 420ms ease-out both; }
+@keyframes soft-in { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
+  .soft-in { animation: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
