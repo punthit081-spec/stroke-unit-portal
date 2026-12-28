@@ -1,4 +1,4 @@
-// กติกาเรื่องเวร เวลา และ DTX ที่หน้า Order กับหน้า Member ใช้ร่วมกัน (ไม่แตะหน้าจอ จึงทดสอบด้วย node ได้)
+// กติกาเรื่องเวร เวลา และ DTX ที่ทุกหน้าของระบบ order ใช้ร่วมกัน (ไม่แตะหน้าจอ จึงทดสอบด้วย node ได้)
 const ShiftTasks = (() => {
   const SHIFT_LABELS = { night: 'ดึก', morning: 'เช้า', afternoon: 'บ่าย' };
   const SHIFT_START_HOUR = { night: 0, morning: 8, afternoon: 16 };
@@ -174,6 +174,62 @@ const ShiftTasks = (() => {
     return late >= -60 ? 'due' : 'later';
   }
 
+  /* ---------- ภาพรวมของเวร ---------- */
+
+  const timesOf = (order) => (order.scheduleTimes?.length ? order.scheduleTimes : ['done']);
+  const isFinished = (order) => order.status === 'cancelled' || order.status === 'confirmed';
+  const isOpenTime = (order, time, scope) => !isFinished(order) && isOpen({ order, time, kind: taskKind(time, scope.shift) });
+  const isAbnormalDtx = (order, time) => isDtx(order) && ['low', 'high'].includes(classifyDtx(splitDtx(order.completionNotes?.[time]).value));
+
+  // เรื่องที่ต้องดูของ 1 order ตัวเลขหน้าแรกกับตัวกรองบนกระดานมาจากที่นี่ จึงตรงกันเสมอ
+  function orderFlags(order, scope, now) {
+    const openTimes = timesOf(order).filter((time) => isOpenTime(order, time, scope));
+    return {
+      open: openTimes.length > 0,
+      late: openTimes.some((time) => taskState(order, time, scope, now) === 'late'),
+      urgent: order.priority === 'urgent' && openTimes.length > 0,
+      dtx: timesOf(order).some((time) => isAbnormalDtx(order, time)),
+      confirm: !order.isContinue && order.status === 'done'
+    };
+  }
+
+  // รวมรายการของผู้ป่วยคนเดียวกัน คนที่มีเรื่องสำคัญกว่าขึ้นก่อน
+  function byPatient(items) {
+    const patients = new Map();
+    for (const item of [...items].sort((a, b) => a.rank - b.rank)) {
+      const { bed, patientName } = item.order;
+      const key = JSON.stringify([bed, patientName]);
+      if (!patients.has(key)) patients.set(key, { bed, patientName, items: [] });
+      patients.get(key).items.push(item);
+    }
+    return [...patients.values()].sort((a, b) => a.items[0].rank - b.items[0].rank || byBed(a.bed, b.bed));
+  }
+
+  function shiftSummary(orders, scope, now) {
+    const counts = { open: 0, late: 0, urgent: 0, dtx: 0, confirm: 0 };
+    const attention = [];
+    const next = [];
+    let done = 0, open = 0;
+    for (const order of orders) {
+      const flags = orderFlags(order, scope, now);
+      for (const key of Object.keys(counts)) counts[key] += flags[key];
+      for (const time of timesOf(order)) {
+        const state = taskState(order, time, scope, now);
+        const isOpenNow = isOpenTime(order, time, scope);
+        if (isOpenNow) open += 1;
+        else if (state === 'done' && order.status !== 'cancelled') done += 1;
+
+        const urgent = isOpenNow && order.priority === 'urgent';
+        const item = { order, time, state, urgent };
+        if (urgent) attention.push({ ...item, rank: 0 });
+        else if (isOpenNow && state === 'late') attention.push({ ...item, rank: 1 });
+        else if (isAbnormalDtx(order, time)) attention.push({ ...item, rank: 2 });
+        else if (isOpenNow && state === 'due') next.push({ ...item, rank: 0 });
+      }
+    }
+    return { counts, done, total: done + open, attention: byPatient(attention), next: byPatient(next) };
+  }
+
   function sectionState(section, scope, now) {
     const remaining = section.tasks.filter(isOpen).length;
     if (remaining === 0) {
@@ -205,7 +261,8 @@ const ShiftTasks = (() => {
   return {
     esc, SHIFT_LABELS, currentScope, previousScope, sameScope, scopeLabel, hoursOf,
     DTX_LOW, DTX_HIGH, classifyDtx, splitDtx, joinDtx, isDtx, byBed,
-    normalizeTimes, timeWarnings, buildSections, isDone, isOpen, taskKind, taskState, lateText, sectionState, groupByPatient
+    normalizeTimes, timeWarnings, buildSections, isDone, isOpen, taskKind, taskState, lateText,
+    timesOf, isFinished, orderFlags, shiftSummary, sectionState, groupByPatient
   };
 })();
 

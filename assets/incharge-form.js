@@ -97,13 +97,15 @@ function refreshForm() {
 }
 const currentWarnings = () => lineNodes().flatMap(warningsOf).join('|');
 
+let shownPatients = '';
 function renderPatientChoices() {
   const patients = editing ? [] : knownPatients();
   $('patientChoices').hidden = patients.length === 0;
-  $('patientList').innerHTML = patients.map(({ bed, patientName }) => {
+  const html = patients.map(({ bed, patientName }) => {
     const chosen = form.bed.value.trim() === bed && form.patientName.value.trim() === patientName;
     return `<button class="btn" type="button" data-bed="${esc(bed)}" data-name="${esc(patientName)}" aria-pressed="${chosen}"><b>${esc(bed)}</b> ${esc(patientName)}</button>`;
   }).join('');
+  if (html !== shownPatients) $('patientList').innerHTML = shownPatients = html;
   const names = new Set(patients.filter(({ bed }) => bed === form.bed.value.trim()).map(({ patientName }) => patientName));
   const typed = form.patientName.value.trim();
   $('nameWarning').hidden = !typed || names.size === 0 || names.has(typed);
@@ -276,3 +278,5 @@ api('/api/order-templates').then((data) => {
   templates = data.templates;
   renderTemplates();
 }).catch((error) => console.error(error));
+
+if (asked.new) openCreateForm();

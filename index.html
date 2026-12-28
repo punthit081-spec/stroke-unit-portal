@@ -1,199 +1,90 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stroke Unit Portal | ศูนย์ข้อมูลหอผู้ป่วยโรคหลอดเลือดสมอง</title>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #f3f6fb;
-            --surface: #ffffff;
-            --border: #dfe7f3;
-            --text: #1f2a44;
-            --muted: #64748b;
-            --blue: #1d93e8;
-            --green: #22b573;
-            --orange: #f59e0b;
-            --purple: #8b5cf6;
-            --danger: #ef4444;
-            --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-        }
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เวรนี้ | Stroke Unit</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/assets/portal.css" rel="stylesheet">
+<style>
+.wrap { max-width: 1120px; margin: 0 auto; padding: 12px 16px 48px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.top p { margin: 0; color: var(--brand); font-size: 1.125rem; font-weight: 600; }
+.link-button { min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--brand); font-weight: 500; cursor: pointer; }
+.title-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin: 8px 0 20px; }
+.title-row h1 { font-size: 1.75rem; font-weight: 600; }
+.updated { margin: 0; color: var(--subtle); font-size: .875rem; }
+.main-actions { display: flex; gap: 8px; }
+.main-actions a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Prompt', sans-serif; background: var(--bg); color: var(--text); }
+ul { margin: 0; padding: 0; list-style: none; }
+.carry { min-height: var(--tap); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin: 0 0 16px; padding: 4px 16px; border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-weight: 500; }
+.carry a { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tiles a { display: block; height: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-weight: 500; text-decoration: none; }
+.tiles a:hover { border-color: var(--control); }
+.tiles strong { display: block; color: var(--heading); font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tiles [data-alert="true"] { border-color: var(--danger); }
+.tiles [data-alert="true"], .tiles [data-alert="true"] strong { color: var(--danger); }
+.progress { display: grid; gap: 6px; margin: 16px 0 28px; }
+progress { width: 100%; height: 10px; border: 0; border-radius: 5px; overflow: hidden; background: var(--border); accent-color: var(--ok); }
+progress::-webkit-progress-bar { background: var(--border); }
+progress::-webkit-progress-value { background: var(--ok); }
+progress::-moz-progress-bar { background: var(--ok); }
 
-        nav {
-            background: var(--surface); padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,.04); position: sticky; top: 0; z-index: 30;
-        }
-        .logo { font-size: 2rem; font-weight: 700; color: #0f6ab8; display: flex; gap: 10px; align-items: center; }
-        .logo-icon { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #1d93e8, #1fc6a4); color: #fff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; }
-        .nav-links { display:flex; gap:24px; align-items:center; }
-        .nav-links a { text-decoration:none; color:#334155; font-weight:500; }
-        .nav-links a:hover { color: var(--blue); }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; align-items: start; }
+.columns section { min-width: 0; }
+.wrap h2 { margin-bottom: 10px; font-size: 1.25rem; font-weight: 600; }
+.patients { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow-wrap: anywhere; }
+.patients > li { padding: 12px 16px; }
+.patients > li + li { border-top: 1px solid var(--border); }
+.patients h3 { font-size: 1rem; font-weight: 500; }
+.patients h3 strong { margin-right: 4px; font-weight: 700; }
+.patients ul li { margin-top: 4px; }
+.patients b { color: var(--heading); font-weight: 600; }
+.late { color: var(--danger); font-weight: 500; white-space: nowrap; }
+.empty { margin: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--subtle); }
 
-        .hero {
-            text-align: center; padding: 38px 20px;
-            background: linear-gradient(110deg, #dbeafe, #d1fae5);
-            border-bottom: 1px solid #e2e8f0;
-        }
-        .hero h1 { font-size: clamp(1.7rem, 3vw, 2.8rem); color: #0f6ab8; }
-        .hero p { max-width: 920px; margin: 10px auto 0; font-size: 1.2rem; color: #334155; }
-
-        .container { max-width: 1440px; margin: 28px auto; padding: 0 20px; }
-        .dashboard-layout { display: block; }
-        .section-title { font-size: 2rem; margin-bottom: 16px; padding-left: 12px; border-left: 6px solid var(--blue); }
-
-        .main-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
-        .main-card {
-            background: var(--surface); border:1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow);
-            padding: 28px 22px; min-height: 285px; text-align: center; position: relative;
-            display:flex; flex-direction:column; align-items:center;
-        }
-        .main-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:6px;border-radius:16px 16px 0 0;}
-        .main-card.fast::before{background:var(--danger);} .main-card.kpi::before{background:var(--blue);} .main-card.guide::before{background:var(--green);} .main-card.inno::before{background:var(--purple);}
-        .icon { width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:18px; }
-        .fast .icon{background:#fee2e2;color:var(--danger);} .kpi .icon{background:#dbeafe;color:var(--blue);} .guide .icon{background:#dcfce7;color:#16a34a;} .inno .icon{background:#ede9fe;color:var(--purple);}
-        .main-card h3{font-size:2rem;margin-bottom:10px;} .main-card p{font-size:1.35rem;color:var(--muted);line-height:1.45;flex-grow:1;}
-        .btn { margin-top: 16px; display:inline-block; padding:10px 20px; border-radius:999px; text-decoration:none; font-weight:600; }
-        .fast .btn{background:#fee2e2;color:var(--danger);} .kpi .btn{background:#dbeafe;color:#1d4ed8;} .guide .btn{background:#dcfce7;color:#15803d;} .inno .btn{background:#ede9fe;color:#6d28d9;}
-        .btn-disabled { opacity:0.45; cursor:not-allowed; pointer-events:none; }
-        .learning-entry{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:24px;padding:22px 26px;background:#fff;border:1px solid #bfdbfe;border-left:6px solid #0f6ab8;border-radius:16px;box-shadow:var(--shadow)}
-        .learning-entry h2{font-size:1.5rem;color:#0f6ab8;margin-bottom:6px}
-        .learning-entry p{color:#475569;line-height:1.7;max-width:760px}
-        .learning-entry .btn{margin-top:0;background:#0f6ab8;color:#fff;white-space:nowrap;flex-shrink:0;border-radius:12px}
-        .learning-entry .btn:hover{background:#084e8a}
-        .learning-entry a:focus-visible{outline:3px solid #0f6ab8;outline-offset:4px}
-        @media(max-width:768px){.learning-entry{align-items:flex-start;flex-direction:column;gap:16px}.learning-entry h2{font-size:1.25rem}}
-        .nqa-entry{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:24px;padding:22px 26px;background:#fff;border:1px solid #bbf7d0;border-left:6px solid #16a34a;border-radius:16px;box-shadow:var(--shadow)}
-        .nqa-entry h2{font-size:1.5rem;color:#166534;margin-bottom:6px}
-        .nqa-entry p{color:#475569;line-height:1.7;max-width:760px}
-        .nqa-entry .btn{margin-top:0;background:#15803d;color:#fff;white-space:nowrap;flex-shrink:0;border-radius:12px}
-        .nqa-entry .btn:hover{background:#166534}
-        .nqa-entry a:focus-visible{outline:3px solid #15803d;outline-offset:4px}
-        @media(max-width:768px){.nqa-entry{align-items:flex-start;flex-direction:column;gap:16px}.nqa-entry h2{font-size:1.25rem}}
-
-        .ward-wrap{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
-        .mini-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow);}
-        .mini-card h5{font-size:1.1rem;margin-bottom:8px;} .mini-card p{font-size:0.95rem;color:var(--muted);margin-bottom:10px;}
-
-        footer { margin-top:24px; padding:14px; text-align:center; color:#64748b; font-size:.88rem; border-top:1px solid #e2e8f0; background:#fff; }
-
-        @media (max-width: 768px){
-            .main-grid,.ward-wrap{grid-template-columns:1fr;}
-            .main-card h3{font-size:1.5rem;} .main-card p{font-size:1.05rem;}
-            .section-title{font-size:1.5rem;}
-        }
-    </style>
+.links { margin-top: 36px; }
+.links ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px 12px; }
+.links a { display: block; height: 100%; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--brand); font-weight: 500; text-decoration: none; }
+.links a:hover { border-color: var(--brand); }
+.links small { display: block; color: var(--subtle); font-size: .875rem; font-weight: 400; }
+@media (max-width: 759px) {
+  .tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .columns { grid-template-columns: 1fr; }
+  .main-actions { width: 100%; }
+  .main-actions a { flex: 1; }
+}
+</style>
 </head>
 <body>
-<script>
-    (async () => {
-        try {
-            const response = await fetch('/api/session', { credentials: 'same-origin' });
-            if (!response.ok) {
-                window.location.href = 'login.html';
-            }
-        } catch (err) {
-            window.location.href = 'login.html';
-        }
-    })();
-
-    async function logout() {
-        try {
-            await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
-        } finally {
-            window.location.href = 'login.html';
-        }
-    }
-</script>
-<nav>
-    <div class="logo"><div class="logo-icon">SU</div>Stroke Unit</div>
-    <div class="nav-links">
-        <a href="#">หน้าแรก</a>
-        <a href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer">Digital IPD</a>
-        <a href="#" onclick="logout(); return false;">ออกจากระบบ</a>
+<div class="notice" id="notice" role="alert" hidden></div>
+<div class="wrap">
+  <header>
+    <div class="top"><p>Stroke Unit</p><button class="link-button" id="logout" type="button">ออกจากระบบ</button></div>
+    <div class="title-row">
+      <div><h1 id="title">เวรนี้</h1><p class="updated" id="updated">กำลังโหลด</p></div>
+      <div class="main-actions"><a class="btn" href="order.html">กระดาน order</a><a class="btn btn-primary" href="order.html?new=1">รับ order</a></div>
     </div>
-</nav>
-
-<header class="hero">
-    <h1>ระบบข้อมูลสารสนเทศ หอผู้ป่วยโรคหลอดเลือดสมอง</h1>
-    <p>ศูนย์รวมแนวปฏิบัติ ข้อมูลตัวชี้วัด และผลงานนวัตกรรมทางการพยาบาล เพื่อการดูแลและยกระดับคุณภาพการพยาบาลอย่างต่อเนื่องและปลอดภัย</p>
-</header>
-
-<main class="container">
-    <section class="learning-entry" aria-labelledby="learning-title">
-        <div>
-            <h2 id="learning-title">สื่อการเรียนการสอน Stroke</h2>
-            <p>ทบทวนความรู้ผ่านโมเดลสมอง 3D แผนที่หลอดเลือด แบบจำลอง และกรณีศึกษา สำหรับการเรียนรู้ของบุคลากรในหน่วยงาน</p>
-        </div>
-        <a href="/learning/" class="btn">เข้าสู่บทเรียน →</a>
-    </section>
-    <section class="nqa-entry" aria-labelledby="nqa-title">
-        <div>
-            <h2 id="nqa-title">NQA · Nursing Quality Assessment</h2>
-            <p>เข้าสู่ระบบเพื่อทำแบบประเมินคุณภาพการพยาบาล</p>
-        </div>
-        <a class="btn" href="https://sites.google.com/view/strokecenter-spr/nqa" target="_blank" rel="noopener noreferrer">เข้าสู่ NQA →</a>
-    </section>
-    <div class="dashboard-layout">
-        <section>
-            <h2 class="section-title">เมนูหลักในการปฏิบัติงาน (Main Dashboard)</h2>
-            <div class="main-grid">
-                <div class="main-card fast">
-                    <div class="icon">⏱️</div><h3>Stroke Fast Track</h3>
-                    <p>บันทึกเวลา Door to Needle, Flow Chart การคัดกรอง, และการประสานงานฉุกเฉิน</p>
-                    <a href="sft.html" class="btn">เข้าสู่เมนู SFT</a>
-                    <a href="order.html" class="btn" style="margin-left:8px;">Order Dashboard</a>
-                </div>
-                <div class="main-card kpi">
-                    <div class="icon">📊</div><h3>สถิติและตัวชี้วัด (KPI)</h3>
-                    <p>ข้อมูล LOS, อัตรา Readmission ภายใน 28 วัน, Barthel Index และรายงานประจำเดือน</p>
-                    <a href="https://docs.google.com/spreadsheets/d/1FEceUZFfpBzSeHIPbbDbQ2nDwitZdLiBJXzKemVF5gQ/edit?usp=sharing" class="btn" target="_blank" rel="noopener noreferrer">ดูรายงานตัวชี้วัด</a>
-                </div>
-                <div class="main-card guide">
-                    <div class="icon">📘</div><h3>แนวปฏิบัติ / คู่มือ</h3>
-                    <p>แนวทางการดูแลผู้ป่วย, Clinical Practice Guideline และเอกสารที่เกี่ยวข้อง</p>
-                    <!-- ยังไม่มี URL: ซ่อนปุ่มไว้ก่อน -->
-                </div>
-                <div class="main-card inno">
-                    <div class="icon">💡</div><h3>นวัตกรรมและผลงาน</h3>
-                    <p>นวัตกรรมทางการพยาบาล งานวิจัย และ Best Practice ที่พัฒนาขึ้นในหน่วยงาน</p>
-                    <!-- ยังไม่มี URL: ซ่อนปุ่มไว้ก่อน -->
-                </div>
-            </div>
-        </section>
-
-    </div>
-
-    <h2 class="section-title" style="margin-top:24px;">หัวข้อเพิ่มเติมงาน Ward / IC</h2>
-    <div class="ward-wrap">
-        <div class="mini-card">
-            <h5>การเก็บข้อมูล VAP-CAP</h5><p>ระบบบันทึกและติดตามข้อมูลการติดเชื้อที่เกี่ยวข้องกับการรักษาในหอผู้ป่วย</p>
-            <a href="https://vap-cauti.onrender.com/cauti-vap/" class="btn guide" target="_blank" rel="noopener noreferrer">เปิดระบบ VAP-CAP</a>
-        </div>
-        <div class="mini-card">
-            <h5>ค้นหาเบอร์โทรหน่วยงาน</h5><p>ค้นหาเบอร์โทรศัพท์ภายในของหน่วยงานผ่านระบบ Phonebook ของโรงพยาบาล</p>
-            <a href="https://ict.spr.go.th/phonebook/" class="btn kpi" target="_blank" rel="noopener noreferrer">เปิด Phonebook</a>
-        </div>
-        <div class="mini-card">
-            <h5>เบิกยอดอาหาร</h5><p>เปิดเอกสารเบิกยอดอาหารเวอร์ชันล่าสุดผ่าน Google Docs</p>
-            <a href="https://docs.google.com/document/d/1RMFP_zMOCXywyYcGcCcUcbXMGHV7uLViN9dMUvo4YPI/edit?tab=t.rt75m8gxvjs4" class="btn inno" target="_blank" rel="noopener noreferrer">เปิดเอกสารยอดอาหาร</a>
-        </div>
-        <div class="mini-card">
-            <h5>Monitor Fall Score (PN)</h5><p>ตรวจสอบและติดตามคะแนนความเสี่ยงต่อการพลัดตกหกล้มของผู้ป่วยในวอร์ด</p>
-            <a href="https://punthit081-spec.github.io/stroke-fall-dashboard/" class="btn fast" target="_blank" rel="noopener noreferrer">เข้าสู่ระบบ Fall Score</a>
-        </div>
-        <div class="mini-card">
-            <h5>ทะเบียนผู้ป่วย Stroke Unit</h5><p>บันทึกและติดตามทะเบียนผู้ป่วยที่รับการดูแลใน Stroke Unit</p>
-            <a href="https://docs.google.com/spreadsheets/d/1dc_L7he2jDu64q8OBGbCEnf2gcrJ16nn7-NiwvbOXW4/edit?gid=1002501904#gid=1002501904" class="btn guide" target="_blank" rel="noopener noreferrer">เปิดทะเบียนผู้ป่วย</a>
-        </div>
-    </div>
-</main>
-
-<footer>
-    <p>&copy; 2026 Stroke Unit Portal | พัฒนาระบบโดย งานสารสนเทศและนวัตกรรม หอผู้ป่วยโรคหลอดเลือดสมอง</p>
-</footer>
+  </header>
+  <main>
+    <div id="overview"></div>
+    <nav class="links" aria-labelledby="linksTitle">
+      <h2 id="linksTitle">ลิงก์ที่ใช้ในวอร์ด</h2>
+      <ul>
+        <li><a href="https://digitalipd.spr.go.th/login" target="_blank" rel="noopener noreferrer">Digital IPD<small>เวชระเบียนผู้ป่วยใน</small></a></li>
+        <li><a href="https://docs.google.com/spreadsheets/d/1dc_L7he2jDu64q8OBGbCEnf2gcrJ16nn7-NiwvbOXW4/edit?gid=1002501904#gid=1002501904" target="_blank" rel="noopener noreferrer">ทะเบียนผู้ป่วย<small>ผู้ป่วยที่ดูแลใน Stroke Unit</small></a></li>
+        <li><a href="https://vap-cauti.onrender.com/cauti-vap/" target="_blank" rel="noopener noreferrer">VAP-CAP<small>บันทึกข้อมูลการติดเชื้อ</small></a></li>
+        <li><a href="https://punthit081-spec.github.io/stroke-fall-dashboard/" target="_blank" rel="noopener noreferrer">Fall Score (PN)<small>คะแนนเสี่ยงพลัดตกหกล้ม</small></a></li>
+        <li><a href="https://docs.google.com/document/d/1RMFP_zMOCXywyYcGcCcUcbXMGHV7uLViN9dMUvo4YPI/edit?tab=t.rt75m8gxvjs4" target="_blank" rel="noopener noreferrer">เบิกยอดอาหาร<small>เอกสาร Google Docs</small></a></li>
+        <li><a href="https://ict.spr.go.th/phonebook/" target="_blank" rel="noopener noreferrer">เบอร์โทรหน่วยงาน<small>Phonebook ของโรงพยาบาล</small></a></li>
+        <li><a href="https://sites.google.com/view/strokecenter-spr/nqa" target="_blank" rel="noopener noreferrer">NQA<small>แบบประเมินคุณภาพการพยาบาล</small></a></li>
+        <li><a href="/learning/">บทเรียน Stroke<small>โมเดลสมอง 3D และกรณีศึกษา</small></a></li>
+      </ul>
+    </nav>
+  </main>
+</div>
+<script src="/assets/shift-tasks.js"></script>
+<script src="/assets/home.js"></script>
 </body>
 </html>
