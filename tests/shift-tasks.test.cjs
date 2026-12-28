@@ -1,0 +1,76 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const tasks = require('../assets/shift-tasks.js');
+
+const scope = { date: '2026-01-10', shift: 'morning' };
+const at = (clock) => new Date(`2026-01-10T${clock}:00`);
+let nextId = 1;
+const order = (extra) => ({
+  id: String(nextId++), bed: '1', patientName: 'ทดสอบ', orderType: 'CBC', status: 'pending', priority: 'normal',
+  scheduleTimes: ['10:00'], completedTimes: [], isContinue: false, ...extra
+});
+const build = (...orders) => tasks.buildSections(orders, scope);
+
+test('work is ordered stat, by time, untimed, then times outside the shift', () => {
+  const sections = build(
+    order({ scheduleTimes: ['22:00'] }), order({ scheduleTimes: [] }), order({ scheduleTimes: ['14:00', '9.00'] }), order({ scheduleTimes: ['STAT'] })
+  );
+  assert.deepEqual(sections.map((s) => s.key), ['stat', '09:00', '14:00', 'untimed', 'outside']);
+});
+
+test('the same clock time written differently is one section and keeps the original key', () => {
+  const [section, ...rest] = build(order({ scheduleTimes: ['9:00'] }), order({ scheduleTimes: ['09.00'] }));
+  assert.equal(rest.length, 0);
+  assert.deepEqual(section.tasks.map((t) => t.time), ['9:00', '09.00']);
+});
+
+test('no order is ever dropped, whatever its time text says', () => {
+  const texts = ['24:00', '25:00', '10:75', 'prn', 'ก่อนนอน', '0800', '08:00 น.'];
+  const shown = build(...texts.map((t) => order({ scheduleTimes: [t] }))).flatMap((s) => s.tasks.map((t) => t.time));
+  assert.deepEqual(shown.sort(), [...texts].sort());
+});
+
+test('overdue, due soon and later are told apart', () => {
+  const [section] = build(order());
+  const text = (clock) => tasks.sectionState(section, scope, at(clock)).text;
+  assert.equal(text('08:30'), 'เหลือ 1');
+  assert.equal(text('09:15'), 'อีก 45 นาที');
+  assert.equal(text('10:00'), 'ถึงเวลาแล้ว');
+  assert.equal(text('11:05'), 'เลยเวลา 1 ชม. 5 นาที');
+  assert.equal(tasks.sectionState(section, scope, at('10:01')).overdue, true);
+});
+
+test('finished and cancelled work is not overdue', () => {
+  const late = at('15:00');
+  const [done] = build(order({ completedTimes: ['10:00'] }));
+  const [cancelled] = build(order({ status: 'cancelled' }));
+  assert.deepEqual(tasks.sectionState(done, scope, late), { remaining: 0, tone: 'ok', text: 'ครบแล้ว' });
+  assert.deepEqual(tasks.sectionState(cancelled, scope, late), { remaining: 0, tone: 'ok', text: 'ไม่มีงานค้าง' });
+});
+
+test('a continue order time belonging to another shift is not this shift\'s work, a one-off is', () => {
+  const open = (extra) => build(order({ scheduleTimes: ['22:00'], ...extra }))[0].tasks.filter(tasks.isOpen).length;
+  assert.equal(open({ isContinue: true }), 0);
+  assert.equal(open({ isContinue: false }), 1);
+});
+
+test('patients are grouped by bed number with urgent work first', () => {
+  const [section] = build(
+    order({ bed: '12' }), order({ bed: '3', orderType: 'DTX' }), order({ bed: '3' }),
+    order({ bed: '20', priority: 'urgent' }), order({ bed: '1', priority: 'urgent', status: 'cancelled' })
+  );
+  assert.deepEqual(tasks.groupByPatient(section.tasks).map((p) => [p.bed, p.tasks.length]), [['20', 1], ['1', 1], ['3', 2], ['12', 1]]);
+});
+
+test('DTX values are classified on the ward thresholds, including meter LO and HI', () => {
+  const expected = { 79: 'low', 80: 'normal', 180: 'normal', 181: 'high', LO: 'low', hi: 'high', '62 / 50% glucose': 'low', '': '', 'รอผล': '' };
+  for (const [value, level] of Object.entries(expected)) assert.equal(tasks.classifyDtx(value), level, value);
+});
+
+test('a DTX value and its care note survive being split and joined', () => {
+  for (const note of ['62 / 50% glucose', '245 / RI 4 u, NSS', '110', '- / NPO', '']) {
+    const { value, action } = tasks.splitDtx(note);
+    assert.equal(tasks.joinDtx(value, action), note);
+  }
+  assert.deepEqual(tasks.splitDtx('62, 50% glucose'), { value: '62', action: '50% glucose' });
+});

@@ -191,6 +191,9 @@ app.use(applySecurityHeaders);
 // Use the existing ward login for lessons and their exported assets.
 app.use('/learning', requireAuth, createLearningRouter(path.join(__dirname, 'stroke-learning', 'out')));
 
+// CSS/JS ที่หน้าเว็บใช้ร่วมกัน ไม่มีข้อมูลผู้ป่วย หน้าจากลิงก์แชร์จึงโหลดได้โดยไม่ต้องล็อกอิน
+app.use('/assets', express.static(path.join(__dirname, 'assets'), { index: false }));
+
 app.get('/', (req, res) => getSessionFromRequest(req) ? res.redirect('/index.html') : res.redirect('/login.html'));
 app.get('/login.html', (req, res) => getSessionFromRequest(req) ? res.redirect('/index.html') : res.sendFile(path.join(__dirname, 'login.html')));
 app.get('/index.html', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'index.html')));

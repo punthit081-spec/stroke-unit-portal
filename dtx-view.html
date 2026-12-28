@@ -55,6 +55,7 @@ tr:last-child td{border-bottom:none}
   <div class="update-bar"><span class="stale" id="stale" role="alert"></span>อัปเดตอัตโนมัติใน <span class="countdown" id="countdown">60</span> วินาที</div>
 </div>
 
+<script src="/assets/shift-tasks.js"></script>
 <script>
 const token = new URLSearchParams(location.search).get('token');
 const periodEl = document.getElementById('period');
@@ -63,14 +64,6 @@ const rowsEl = document.getElementById('rows');
 function shiftLabel(v){return v==='morning'?'เช้า':v==='afternoon'?'บ่าย':'ดึก';}
 function bedNum(b){const m=String(b).match(/\d+/);return m?parseInt(m[0],10):9999;}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-
-function valClass(v){
-  const n=parseFloat(v);
-  if(isNaN(n)) return '';
-  if(n<80) return 'low';
-  if(n>180) return 'high';
-  return 'normal';
-}
 
 async function load(){
   if(!token){rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>ไม่พบ token</td></tr>";return;}
@@ -122,7 +115,7 @@ async function load(){
       if(!note&&o.status==='cancelled') return `<td class="val">ยกเลิก</td>`;
       if(!note) return isDone?`<td class="val">ทำแล้ว<div class="unticked">ไม่ได้กรอกค่า</div></td>`:`<td class="val"><span class="dash" style="color:#64748b" role="img" aria-label="ยังไม่ได้ทำ">○</span></td>`;
 
-      const cls=valClass(note);
+      const cls=ShiftTasks.classifyDtx(note);
 
       let badge='';
       if(cls==='low') badge=`<div><span class="badge low">ต่ำ</span></div>`;
