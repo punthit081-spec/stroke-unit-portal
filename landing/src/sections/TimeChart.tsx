@@ -1,7 +1,7 @@
 import { scaleLinear } from 'd3-scale';
 import { area, line } from 'd3-shape';
 import { useState } from 'react';
-import { doiUrl, EVOLUTION_HOURS, NEURONS_PER_MINUTE, PUBLICATIONS, TRIAL_WINDOWS } from '../content';
+import { EVOLUTION_HOURS, NEURONS_PER_MINUTE, NEURONS_SOURCE, TRIAL_WINDOWS } from '../content';
 import { useWidth } from '../useWidth';
 
 const HEIGHT = 330, BAR = 26, PLOT_TOP = TRIAL_WINDOWS.length * BAR + 26, BOTTOM = 28;
@@ -19,11 +19,10 @@ export function TimeChart() {
   const edge = line<number>().x((h) => x(h)).y((h) => y(lost(h)));
   const until = [0, Math.min(hours, EVOLUTION_HOURS)];
   const open = TRIAL_WINDOWS.filter(({ from, to }) => hours >= from && hours <= to);
-  const saver = PUBLICATIONS.find(({ id }) => id === 'saver')!;
 
   return (
     <>
-      <h2>ทุกนาทีที่รอ นับเป็นเซลล์ประสาทได้</h2>
+      <h2>ทุกนาที เซลล์ประสาทเสียไป 1.9 ล้านเซลล์</h2>
       <p className="readout" aria-live="polite"><strong>{million(count)} ล้านเซลล์</strong>
         {beyond ? `ค่าเฉลี่ยที่เสียไปเมื่อครบ ${EVOLUTION_HOURS} ชั่วโมง หลังจากนั้นงานวิจัยไม่ได้ประมาณไว้` : `ค่าเฉลี่ยที่เสียไปเมื่อผ่านไป ${duration(minutes)} โดยไม่ได้รักษา`}</p>
       <label className="slider wide">เวลาตั้งแต่เริ่มมีอาการ
@@ -55,7 +54,7 @@ export function TimeChart() {
           </svg>
         )}
       </div>
-      <p className="source">แถบด้านบนคือช่วงเวลาที่แต่ละงานวิจัยศึกษา ไม่ใช่เกณฑ์ตัดสินการรักษา ตัวเลขเซลล์เป็นค่าเฉลี่ยของหลอดเลือดใหญ่อุดตัน จาก <a href={doiUrl(saver.doi)} target="_blank" rel="noopener noreferrer">Saver 2006</a></p>
+      <p className="source">แถบด้านบนคือช่วงเวลาที่แต่ละงานวิจัยศึกษา ไม่ใช่เกณฑ์ตัดสินการรักษา ตัวเลขเซลล์เป็นค่าเฉลี่ยของหลอดเลือดใหญ่อุดตัน จาก <a href={NEURONS_SOURCE} target="_blank" rel="noopener noreferrer">Saver 2006</a></p>
     </>
   );
 }

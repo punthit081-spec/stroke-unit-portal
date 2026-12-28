@@ -58,9 +58,17 @@ test('ข้อมูลหออยู่ใน HTML ก่อนล็อก�
   assert(!html.includes('/api/content'));
 });
 
-test('ลิงก์บทเรียนบนหน้าเปิดชี้ไปหน้าที่มีจริง', () => {
-  const source = fs.readFileSync(path.join(__dirname, '../landing/src/content.ts'), 'utf8') + fs.readFileSync(path.join(__dirname, '../landing/src/sections/Start.tsx'), 'utf8');
-  const links = [...new Set([...source.matchAll(/'?"?(\/learning\/[a-z-]+\/)/g)].map((match) => match[1]))];
-  assert(links.length >= 5);
-  for (const link of links) assert(fs.existsSync(path.join(__dirname, '../stroke-learning/app', link.replace('/learning/', ''), 'page.tsx')), link);
+test('หน้าเปิดมีทางไป Stroke E-learning และบทเรียนยังต้องล็อกอิน', async () => {
+  const source = fs.readFileSync(path.join(__dirname, '../landing/src/sections/Territories.tsx'), 'utf8');
+  assert.match(source, /href="\/learning\/"/);
+  const lesson = await get('/learning/');
+  assert.equal(lesson.status, 302);
+  assert.equal(lesson.headers.get('location'), '/login.html');
+});
+
+test('เมนูและลิงก์ในหน้าเปิดชี้ไปส่วนที่มีจริง', async () => {
+  const html = await (await get('/login.html')).text();
+  const chapters = [...fs.readFileSync(path.join(__dirname, '../landing/src/App.tsx'), 'utf8').matchAll(/\{ id: '([a-z]+)', side/g)].map((match) => match[1]);
+  const ids = new Set([...chapters, ...[...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1])]);
+  for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) assert(ids.has(target), target);
 });
