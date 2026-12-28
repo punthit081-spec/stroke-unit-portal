@@ -19,7 +19,7 @@ export function Home() {
         <Link href={resume.href} className="focus-ring mt-7 inline-flex min-h-12 items-center bg-ui-brand px-7 font-medium text-white hover:bg-ui-brandHover">{started ? "เรียนต่อ" : "เริ่มเรียน"}: {resume.short}</Link>
         <p className="mt-4 text-sm tabular-nums text-ui-subtle" aria-live="polite">{ready ? `ผ่านแล้ว ${passed} จาก ${lessons.length} บท` : "\u00a0"}</p>
       </div>
-      <LazyStage className="h-[320px] border border-ui-border sm:h-[440px]" mode="surface" view="oblique" />
+      <LazyStage className="h-[320px] border border-ui-border sm:h-[440px]" mode="surface" view="oblique" arteries={false} />
     </section>
     <section className="mt-14"><h2 className="text-2xl font-semibold tracking-tight">บทเรียน</h2>
       <ol className="mt-5 border-t border-ui-border">{lessons.map((lesson) => {

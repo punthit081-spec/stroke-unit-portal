@@ -28,21 +28,23 @@ export const partTitle = (part: string) => {
   return /_L$/.test(part) ? `${name} ซ้าย` : /_R$/.test(part) ? `${name} ขวา` : name;
 };
 
-/** จุดหยุดบนแถบเลื่อน "ถอดเนื้อสมอง" ระหว่างจุดเลื่อนค้างไว้ตรงไหนก็ได้ */
-export type PeelStage = "whole" | "apart" | "deep" | "vessels";
+/** จุดหยุดบนแถบเลื่อน "แยกชิ้นสมอง" ระหว่างจุดเลื่อนค้างไว้ตรงไหนก็ได้ */
+export type PeelStage = "whole" | "apart" | "deep";
 export const peelSteps: { id: PeelStage; at: number; label: string; title: string; about: string }[] = [
-  { id: "whole", at: 0, label: "ทั้งก้อน", title: "สมองทั้งก้อน", about: "ชี้หรือแตะส่วนใดก็ได้เพื่อดูชื่อและหน้าที่ แล้วเลื่อนแถบใต้ภาพเพื่อถอดเนื้อสมองออก" },
-  { id: "apart", at: 1 / 3, label: "แยกกลีบ", title: "แยกกลีบสมอง", about: "แต่ละกลีบเลื่อนออกจากกัน หน้าตัดสีเข้มที่ขอบคือเนื้อเทา ข้างในสีอ่อนคือเนื้อขาว หลอดเลือดอยู่ที่เดิมตรงกลาง" },
-  { id: "deep", at: 2 / 3, label: "ส่วนลึก", title: "โครงสร้างลึก", about: "ถอดสมองใหญ่ออกแล้ว เหลือโครงสร้างลึก ก้านสมอง และสมองน้อย เห็นว่าหลอดเลือดเส้นใดผ่านตรงไหน" },
-  { id: "vessels", at: 1, label: "หลอดเลือด", title: "เหลือแต่หลอดเลือด", about: "ถอดเนื้อสมองออกหมด หลอดเลือดอยู่ในตำแหน่งเดิม แตะเส้นบนภาพหรือกดชื่อด้านบนเพื่อดูทีละเส้น" }
+  { id: "whole", at: 0, label: "ทั้งก้อน", title: "สมองทั้งก้อน", about: "ชี้หรือแตะส่วนใดก็ได้เพื่อดูชื่อและหน้าที่ แล้วเลื่อนแถบใต้ภาพเพื่อแยกชิ้นสมองออก" },
+  { id: "apart", at: 0.5, label: "แยกกลีบ", title: "แยกกลีบสมอง", about: "แต่ละกลีบเลื่อนออกจากกัน หน้าตัดสีเข้มที่ขอบคือเนื้อเทา ข้างในสีอ่อนคือเนื้อขาว" },
+  { id: "deep", at: 1, label: "ส่วนลึก", title: "โครงสร้างลึก", about: "ถอดสมองใหญ่ออกแล้ว เหลือโครงสร้างลึก ก้านสมอง และสมองน้อย" }
 ];
-export const peelStage = (amount: number): PeelStage => (amount < 0.1 ? "whole" : amount < 0.52 ? "apart" : amount < 0.93 ? "deep" : "vessels");
+export const peelStage = (amount: number): PeelStage => (amount < 0.1 ? "whole" : amount < 0.8 ? "apart" : "deep");
 const ramp = (from: number, to: number, value: number) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
-/** สมองใหญ่เลื่อนออกแล้วจางหายก่อน ส่วนที่อยู่ลึกหายทีหลัง สุดแถบเหลือแต่หลอดเลือด */
+/** สมองใหญ่เลื่อนออกจากกันก่อน แล้วจางหาย เหลือส่วนที่อยู่ลึก */
 export function peelOf(mesh: string, amount: number): { apart: number; gone: number } {
-  if (/^(cortex_|corpus_callosum)/.test(mesh)) return { apart: ramp(0, 1 / 3, amount), gone: ramp(0.4, 0.62, amount) };
-  return { apart: 0, gone: ramp(0.72, 0.97, amount) };
+  return /^(cortex_|corpus_callosum)/.test(mesh) ? { apart: ramp(0, 0.5, amount), gone: ramp(0.6, 0.95, amount) } : { apart: 0, gone: 0 };
 }
+
+/** ความชัดของเนื้อสมองตอนดูหลอดเลือด */
+export const tissueSteps = [{ at: 0, label: "ไม่แสดง" }, { at: 0.5, label: "เงาจาง" }, { at: 1, label: "เต็ม" }];
+export const tissueClear = (amount: number) => (amount <= 0.5 ? 0.34 * amount : 0.17 + (amount - 0.5) * 1.66);
 
 /** ระยะที่ชิ้นเลื่อนออกตอนแยก หน่วยซม. (ซ้าย, บน, หน้า) ใช้ค่าเดียวกับไฟล์ Blender */
 export function explodeOffset(mesh: string): [number, number, number] | null {

@@ -6,7 +6,7 @@ import { bedsideQuestions, checksIn, checkTimes, monitoring, treatmentQuestions 
 import { caseStepTotal, strokeCases } from "@/data/cases";
 import { lessonIds, lessons } from "@/data/lessons";
 import { NIHSS_MAX, nihssItems, nihssQuestions, practicePatient, practiceTotal } from "@/data/nihss";
-import { brainParts, explodeOffset, partGroups, peelOf, peelStage, peelSteps } from "@/data/brainParts";
+import { brainParts, explodeOffset, partGroups, peelOf, peelStage, peelSteps, tissueClear, tissueSteps } from "@/data/brainParts";
 import { teachingFor } from "@/data/symptoms";
 import { focusOfPart, overviewLabels, segmentName, vesselFocuses } from "@/data/vessels";
 
@@ -51,13 +51,15 @@ describe("ถอดชิ้นสมอง", () => {
     for (const mesh of tissue) { const id = mesh.replace(/_[LR]$/, ""); expect(brainParts[id]?.role, mesh).toBeTruthy(); expect(listed, mesh).toContain(id); }
     for (const id of listed) expect(tissue.some((mesh) => mesh.replace(/_[LR]$/, "") === id), id).toBe(true);
   });
-  it("แถบเลื่อนถอดสมองใหญ่ก่อน แล้วส่วนลึก จนเหลือแต่หลอดเลือด", () => {
+  it("แถบเลื่อนแยกกลีบก่อน แล้วถอดสมองใหญ่จนเหลือส่วนลึก", () => {
     const left = (id: string) => tissue.filter((mesh) => peelOf(mesh, peelSteps.find((step) => step.id === id)!.at).gone < 0.98);
     expect(left("whole")).toEqual(tissue); expect(left("apart")).toEqual(tissue);
-    expect(tissue.every((mesh) => peelOf(mesh, 0).apart === 0)).toBe(true); expect(peelOf("cortex_frontal_L", 1 / 3).apart).toBe(1);
+    expect(tissue.every((mesh) => peelOf(mesh, 0).apart === 0)).toBe(true); expect(peelOf("cortex_frontal_L", 0.5).apart).toBe(1);
     expect(left("deep").some((mesh) => mesh.startsWith("cortex"))).toBe(false); expect(left("deep")).toContain("thalamus_L"); expect(left("deep")).toContain("cerebellum");
-    expect(left("vessels")).toEqual([]);
     for (const step of peelSteps) expect(peelStage(step.at)).toBe(step.id);
+  });
+  it("ตอนดูหลอดเลือด ซ่อนเนื้อสมองได้หมด หรือให้เป็นเงาจาง หรือให้เต็ม", () => {
+    expect(tissueSteps.map((step) => +tissueClear(step.at).toFixed(2))).toEqual([0, 0.17, 1]);
   });
   it("กลีบซ้ายขวาเลื่อนออกคนละทาง", () => {
     for (const lobe of partGroups[0].parts) expect(explodeOffset(`${lobe}_L`)![0]).toBe(-explodeOffset(`${lobe}_R`)![0]);

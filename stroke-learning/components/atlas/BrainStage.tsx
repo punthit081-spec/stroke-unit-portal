@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { assetPath } from "@/lib/assetPath";
 import { baseName, deepStructures, forSide, siteById, type Side, type SiteId } from "@/data/atlas";
-import { brainParts, explodeOffset, isPart, isRemoved, lobeSpots, partTitle, peelOf, peelStage } from "@/data/brainParts";
+import { brainParts, explodeOffset, isPart, isRemoved, lobeSpots, partTitle, peelOf, peelStage, tissueClear } from "@/data/brainParts";
 import { brainLabels, families, familyOf, focusById, overviewLabels, segmentName, type FocusId } from "@/data/vessels";
 import { LabelLayer, Motion, type LabelItem } from "./LabelLayer";
 import { Glide } from "@/lib/glide";
@@ -38,12 +38,14 @@ export interface StageProps {
   colors?: boolean;
   /** ชิ้นที่ถอดออกแล้ว ใช้กับภาพเนื้อสมอง */
   removed?: readonly string[];
-  /** ถอดเนื้อสมอง 0 = ทั้งก้อน 1 = เหลือแต่หลอดเลือด */
+  /** แยกชิ้นสมอง 0 = ทั้งก้อน 1 = เหลือส่วนลึก */
   peel?: number;
   /** ดันส่วนอื่นออกจากชิ้นที่เลือก 0 = อยู่ในสมอง 1 = เหลือชิ้นนั้นชิ้นเดียว */
   isolate?: number;
-  /** แสดงหลอดเลือด */
+  /** แสดงหลอดเลือดบนภาพเนื้อสมอง ภาพสำหรับดูกลีบและตำแหน่งไม่ใส่ */
   arteries?: boolean;
+  /** ใส่ค่าเมื่อดูหลอดเลือดเป็นหลัก: ความชัดของเนื้อสมอง 0 = ไม่แสดง 0.5 = เงาจาง 1 = เต็ม */
+  tissue?: number;
   /** ทำให้กลุ่มนี้เด่น ซูมเข้าไป และทำให้เส้นอื่นจางลง */
   focus?: FocusId | null;
   /** แตะหลอดเลือดแล้วได้ชื่อชิ้น */
@@ -79,8 +81,6 @@ const CORTEX = /^cortex_/;
 /** ส่วนที่ไม่เห็นจากภายนอกจนกว่าจะเปิดสมองใหญ่ */
 const INSIDE = /^(thalamus|caudate|putamen|globus_pallidus|internal_capsule|hippocampus|amygdala|ventricles)/;
 const NERVE = /^(optic|olfactory|cranial_nerves)$/;
-/** กลุ่มที่เห็นได้จากฐานสมองโดยไม่ต้องทำเนื้อสมองให้ใส */
-const OPEN_VIEW: FocusId[] = ["cow", "acom", "pcom", "vb"];
 /** ความทึบของชิ้น สลับโหมดโปร่งใสเฉพาะตอนจำเป็น */
 function setClear(material: THREE.Material, clear: number) { material.transparent = clear < 0.999; material.opacity = clear; }
 const isFine = (name: string) => /^(lsa|thalamoperf|pontine_perf)/.test(name);
@@ -172,7 +172,7 @@ function Rig({ view, viewKey, region, focus, part, wide: spread, context, wheel,
       const reach = (axis: THREE.Vector3) => Math.abs(axis.x) * half.x + Math.abs(axis.y) * half.y + Math.abs(axis.z) * half.z;
       const close = Math.max((reach(up) * 1.22) / tan, (reach(right) * 1.42) / (tan * aspect)) + reach(look) * 0.6;
       // ยังมีเนื้อสมองอยู่ ให้ถอยออกมาพอเห็นว่าอยู่ตรงไหนของสมอง
-      distance = part ? Math.min(distance, close * 2.6) : context ? Math.min(distance, close * 2.7) : close;
+      distance = part ? Math.min(distance, close * 2.6) : context ? Math.min(distance, close * 1.6) : close;
     }
     const arm = look.multiplyScalar(distance);
     if (first.current || calm()) {
@@ -318,7 +318,7 @@ function TissueHover({ list, homes, motion, onName }: { list: Part[]; homes: Map
 }
 
 function Model(props: StageProps & { motion: Motion; layer: RefObject<HTMLDivElement | null>; tip: RefObject<HTMLDivElement | null> }) {
-  const { mode, site: siteId, side = "L", showTerritory = true, labels, bones = true, part, onPart, onSite, region = "head", view, colors = false, focus = null, onVessel, onHover, layer, tip, motion, removed = NONE, peel = 0, isolate = 0, arteries = true } = props;
+  const { mode, site: siteId, side = "L", showTerritory = true, labels, bones = true, part, onPart, onSite, region = "head", view, colors = false, focus = null, onVessel, onHover, layer, tip, motion, removed = NONE, peel = 0, isolate = 0, arteries = true, tissue } = props;
   const stage = peelStage(peel);
   const brain = useGLTF(BRAIN, false, false), vessels = useGLTF(VESSELS, false, false);
   const { invalidate } = useThree();
@@ -382,8 +382,8 @@ function Model(props: StageProps & { motion: Motion; layer: RefObject<HTMLDivEle
   }, [kit]);
 
   const layered = mode === "surface" && !siteId;
-  /** ภาพรวมที่ยังไม่ได้เลือกอะไร หลอดเลือดใช้สีนุ่มกว่า สมองจึงเด่นและดูสบายตา แต่ทุกเส้นยังอยู่ครบ */
-  const quiet = layered && !focus && !part && stage !== "vessels";
+  /** กำลังดูหลอดเลือดเป็นหลัก เนื้อสมองเป็นแค่ฉากบอกตำแหน่ง */
+  const vascular = layered && tissue !== undefined;
   const last = useRef("");
   useEffect(() => {
     const spot = focus ? focusById(focus).match : null;
@@ -398,7 +398,7 @@ function Model(props: StageProps & { motion: Motion; layer: RefObject<HTMLDivEle
       mesh.material = flat ? kit.mip.get(name)! : kit.vessel.get(name)!;
       const neckOnly = /^(arch|brachio|subclav|cca|eca|ica_bulb|ica_cervical|va_v1|va_v2|va_v3)/.test(name) || bone;
       let show = bone ? (plain || focus === "neck") && bones && region !== "head" : plain ? !(flat && isFine(name)) && !(region === "head" && /^(arch|subclav|brachio|cca|ica_bulb|va_v1|va_v2|eca)/.test(name)) : !neckOnly || focus === "neck";
-      if (mode === "surface" && (!arteries || (isFine(name) && !open))) show = false;
+      if (mode === "surface" && (!arteries || (isFine(name) && !open && !vascular))) show = false;
       // ส่วนที่อยู่ในกระดูกฐานกะโหลก ไม่ติดมากับสมอง
       if (mode === "surface" && /^ica_petrous/.test(name) && focus !== "ica" && focus !== "neck") show = false;
       // โครงสร้างลึก: เก็บเฉพาะเส้นหลักกับเส้นเล็กที่เข้าเนื้อสมองส่วนลึก ไม่ให้แขนงผิวสมองบัง
@@ -418,12 +418,12 @@ function Model(props: StageProps & { motion: Motion; layer: RefObject<HTMLDivEle
       }
       const m = mesh.material as THREE.MeshStandardMaterial;
       if (bone) flow.tint.set("#e6dcc6");
-      else flow.tint.set(gone ? "#4b4f58" : weak ? "#a8645d" : colors ? (plain ? palette.dark : palette.light) : quiet ? (twig ? "#b8675c" : "#ad4a40") : "#b3271f");
+      else flow.tint.set(gone ? "#4b4f58" : weak ? "#a8645d" : colors ? (plain ? palette.dark : palette.light) : "#b3271f");
       // แขนงปลายอยู่ครบ แต่เข้มน้อยกว่าเส้นหลัก ตาจึงจับเส้นหลักก่อน
       if (!bone && colors && !spot && twig && plain) flow.tint.multiplyScalar(0.62);
       // สีของกลุ่มต้องอ่านออกแม้อยู่ในเงา
       m.emissiveIntensity = bone || !colors ? 0 : plain ? 0.22 : 0.1; m.envMapIntensity = plain ? 0.1 : 0.5; m.roughness = plain ? 0.6 : bone ? 0.8 : 0.5;
-      const clear = !show ? 0 : bone && spot && focus !== "neck" ? 0.12 : bone || lit ? (quiet && twig ? 0.6 : 1) : layered && part ? 0.08 : layered && spot && OPEN_VIEW.includes(focus!) ? 0.4 : /^(ica|va_|basilar|eca|cca)/.test(name) ? 0.1 : 0.2;
+      const clear = !show ? 0 : bone && spot && focus !== "neck" ? 0.12 : bone || lit ? 1 : /^(ica|va_|basilar|eca|cca)/.test(name) ? 0.1 : 0.2;
       flow.clear.to(clear, span); if (snap) m.color.copy(flow.tint);
     }
     for (const mesh of all(kit.flesh)) {
@@ -439,9 +439,8 @@ function Model(props: StageProps & { motion: Motion; layer: RefObject<HTMLDivEle
       else if (mode === "surface") {
         if (view === "inside" ? name.endsWith("_R") || name === "ventricles" : INSIDE.test(name) && !open && !own) clear = 0;
         else if (layered) {
-          // เลือกชิ้นหนึ่งแล้วชิ้นอื่นเป็นเงาจาง เลือกหลอดเลือดที่อยู่ลึกแล้วเนื้อสมองทั้งก้อนเป็นเงาจาง
-          const ghost = part ? !own : Boolean(focus && (OPEN_VIEW.includes(focus) ? NERVE.test(name) : true));
-          clear = ghost ? 0.17 : name === "ventricles" && !own ? 0.35 : 1;
+          // เลือกชิ้นหนึ่งแล้วชิ้นอื่นเป็นเงาจาง ถ้าดูหลอดเลือดอยู่ ความชัดของเนื้อสมองมาจากแถบเลื่อน
+          clear = tissue !== undefined ? Math.min(tissueClear(tissue), focus && NERVE.test(name) ? 0.17 : 1) : part && !own ? 0.17 : name === "ventricles" && !own ? 0.35 : 1;
         }
         if (!paint) home.tint.set(own ? brainParts[base].color : /^(midbrain|pons|medulla)$/.test(name) ? "#dca694" : name === "corpus_callosum" ? "#efdfcf" : brainParts[base]?.color ?? "#ccc");
       } else {
@@ -455,7 +454,7 @@ function Model(props: StageProps & { motion: Motion; layer: RefObject<HTMLDivEle
       if (snap && !paint) (mesh.material as THREE.MeshPhysicalMaterial).color.copy(home.tint);
     }
     invalidate();
-  }, [kit, site, side, mode, flat, plain, layered, quiet, view, bones, region, showTerritory, part, focus, colors, removed, stage, arteries, invalidate]);
+  }, [kit, site, side, mode, flat, plain, layered, vascular, tissue, view, bones, region, showTerritory, part, focus, colors, removed, stage, arteries, invalidate]);
 
   // ทุกอย่างค่อยๆ เปลี่ยนพร้อมกับกล้อง: ชิ้นเลื่อนออก ชิ้นที่ไม่ได้เลือกจางลง สีเปลี่ยน
   const flow = useRef({ peel: new Glide(peel), isolate: new Glide(0) });
@@ -520,7 +519,7 @@ function Model(props: StageProps & { motion: Motion; layer: RefObject<HTMLDivEle
       const own = brainParts[baseName(part)], mesh = anchors.has(part) ? part : anchors.has(`${part}_L`) ? `${part}_L` : null, spot = lobeSpots[baseName(part)], left = /_R$/.test(part) ? -1 : 1;
       const at = spot ? new THREE.Vector3(spot[0] * left, spot[1], spot[2]) : mesh ? anchors.get(mesh)!.clone() : null;
       if (own && at && !isRemoved(removed, mesh ?? part)) list.push({ key: part, text: partTitle(part), at, color: own.color, callout: true });
-    } else if (labels && mode === "surface" && !site && stage === "vessels") for (const l of overviewLabels) { const at = anchors.get(l.part); if (at && arteries) list.push({ key: l.part, text: l.text, at, color: hue(l.part) }); }
+    } else if (labels && mode === "surface" && !site && vascular) for (const l of overviewLabels) { const at = anchors.get(l.part); if (at) list.push({ key: l.part, text: l.text, at, color: hue(l.part) }); }
     else if (labels && mode === "surface" && !site && (stage === "apart" || (stage === "whole" && removed.some((name) => CORTEX.test(name))))) for (const [key, spot] of Object.entries(lobeSpots)) for (const end of ["_L", "_R"]) {
       if (isRemoved(removed, key + end)) continue;
       const move = explodeOffset(key + end)!.map((v) => v * peelOf(key, peel).apart), flip = end === "_L" ? 1 : -1;
@@ -543,7 +542,7 @@ function Model(props: StageProps & { motion: Motion; layer: RefObject<HTMLDivEle
       const at = anchors.get(key) ?? anchors.get(`${key}_L`); if (at) list.push({ key, text: look.name, at, color: look.color });
     }
     return list;
-  }, [site, cutAt, showTerritory, labels, focus, dark, region, mode, view, part, anchors, colors, removed, stage, peel, arteries, hover, layered, kit]);
+  }, [site, cutAt, showTerritory, labels, focus, dark, region, mode, view, part, anchors, colors, removed, stage, peel, vascular, hover, layered, kit]);
   const named = useCallback((name: string | null) => { setHover(name); onHover?.(name); }, [onHover]);
   return <>
     <primitive object={kit.tissue} onClick={(event: ThreeEvent<MouseEvent>) => {
@@ -563,12 +562,12 @@ function Model(props: StageProps & { motion: Motion; layer: RefObject<HTMLDivEle
       const found = siteOnTissue(event);
       if (found) { event.stopPropagation(); onSite?.(...found); }
     }} />
-    <primitive object={kit.tree} onClick={dark || (layered && stage === "vessels") ? undefined : (event: ThreeEvent<MouseEvent>) => {
+    <primitive object={kit.tree} onClick={dark || vascular ? undefined : (event: ThreeEvent<MouseEvent>) => {
       if (event.delta > 6 || !event.object.visible || (layered && part && isolate > 0.6)) return;
       event.stopPropagation(); vesselHit(event.object.name);
     }} />
-    <VesselPicker tree={kit.tree} enabled={(dark || (layered && stage === "vessels" && !part)) && Boolean(onVessel || onSite)} tip={tip} onVessel={vesselHit} />
-    {layered && onPart && stage !== "vessels" && <TissueHover list={kit.every} homes={kit.homes} motion={motion} onName={named} />}
+    <VesselPicker tree={kit.tree} enabled={(dark || vascular) && Boolean(onVessel || onSite)} tip={tip} onVessel={vesselHit} />
+    {layered && onPart && !vascular && <TissueHover list={kit.every} homes={kit.homes} motion={motion} onName={named} />}
     <LabelLayer layer={layer} items={items} dark={dark} motion={motion} />
   </>;
 }
@@ -589,7 +588,7 @@ export function BrainStage(props: StageProps) {
       <Studio dark={dark} />
       <Suspense fallback={<Html center><span className={`whitespace-nowrap text-sm ${dark ? "text-white" : "text-ui-text"}`}>กำลังโหลดโมเดล…</span></Html>}>
         <Model {...props} layer={layer} tip={tip} motion={motion} />
-        <Rig view={view} viewKey={viewKey} region={region} focus={focus} part={mode === "surface" && !props.site ? props.part : null} wide={mode === "surface" && !focus && !props.part && peelStage(props.peel ?? 0) === "apart"} wheel={wheel} motion={motion} context={mode === "surface" && peelStage(props.peel ?? 0) !== "vessels"} onReady={onReady} />
+        <Rig view={view} viewKey={viewKey} region={region} focus={focus} part={mode === "surface" && !props.site ? props.part : null} wide={mode === "surface" && !focus && !props.part && peelStage(props.peel ?? 0) === "apart"} wheel={wheel} motion={motion} context={mode === "surface"} onReady={onReady} />
       </Suspense>
       <OrbitControls makeDefault enableDamping enablePan={false} minDistance={5} maxDistance={110} rotateSpeed={0.75} />
     </Canvas>

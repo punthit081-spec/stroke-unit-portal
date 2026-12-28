@@ -4,7 +4,7 @@ export interface Lesson { id: LessonId; href: string; order: number; title: stri
 
 export const lessons: Lesson[] = [
   { id: "brain", href: "/brain", order: 1, title: "สมองและหลอดเลือด", short: "สมองและหลอดเลือด", minutes: 15,
-    summary: "แตะหลอดเลือดบนโมเดล 3D แล้วดูว่าถ้าเส้นนั้นตัน ผู้ป่วยจะมีอาการอะไร และต้องเฝ้าระวังอะไร" },
+    summary: "ดูกลีบสมองและหลอดเลือดบนโมเดล 3D แล้วดูว่าถ้าเส้นนั้นตัน ผู้ป่วยจะมีอาการอะไร และต้องเฝ้าระวังอะไร" },
   { id: "nihss", href: "/nihss", order: 2, title: "ฝึกให้คะแนน NIHSS", short: "NIHSS", minutes: 20,
     summary: "ให้คะแนนผู้ป่วยสมมติทีละข้อตามลำดับจริง แล้วดูเหตุผลของแต่ละคะแนน" },
   { id: "after-treatment", href: "/after-treatment", order: 3, title: "24 ชั่วโมงแรกหลังให้ยาละลายลิ่มเลือดและ EVT", short: "24 ชม. แรก", minutes: 10,
