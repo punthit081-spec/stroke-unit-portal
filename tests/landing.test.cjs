@@ -50,6 +50,14 @@ test('ไม่เสิร์ฟซอร์สของหน้าเปิ�
   assert.equal(admin.headers.get('location'), '/login.html');
 });
 
+test('ข้อมูลหออยู่ใน HTML ก่อนล็อกอิน และไม่มีเนื้อหาที่ตกลงกันว่าต้องล็อกอินก่อน', async () => {
+  const html = await (await get('/login.html')).text();
+  const ward = html.match(/<section class="ward"[\s\S]*?<\/section>/)[0];
+  assert.match(ward, /24121/);
+  for (const [, file] of ward.matchAll(/<img src="([^"]+)"/g)) assert.equal((await get(file)).status, 200, file);
+  assert(!html.includes('/api/content'));
+});
+
 test('ลิงก์บทเรียนบนหน้าเปิดชี้ไปหน้าที่มีจริง', () => {
   const source = fs.readFileSync(path.join(__dirname, '../landing/src/content.ts'), 'utf8') + fs.readFileSync(path.join(__dirname, '../landing/src/sections/Start.tsx'), 'utf8');
   const links = [...new Set([...source.matchAll(/'?"?(\/learning\/[a-z-]+\/)/g)].map((match) => match[1]))];

@@ -27,22 +27,34 @@ function matches(row, params) {
 }
 
 // Like the real project: row-level security is on with no policies, so only the server key can use these tables.
-const SERVER_ONLY_TABLES = ['orders', 'share_tokens', 'users'];
+const SERVER_ONLY_TABLES = ['orders', 'share_tokens', 'users', 'ward_content'];
 const SERVER_KEY = 'synthetic-secret';
 
 function createFakeSupabase() {
-  const db = { orders: [], share_tokens: [], order_presets: [], users: [] };
+  const db = { orders: [], share_tokens: [], order_presets: [], users: [], ward_content: [] };
+  const files = new Map();   // ที่เก็บรูปแบบไม่สาธารณะ: ชื่อไฟล์ -> Buffer
   // blockWritesFor / failNext let a test imitate row-level security and outages.
   const control = { blockWritesFor: null, failNext: null };
   const server = http.createServer((req, res) => {
-    let body = '';
-    req.on('data', (chunk) => { body += chunk; }).on('end', () => {
+    const chunks = [];
+    req.on('data', (chunk) => { chunks.push(chunk); }).on('end', () => {
+      const raw = Buffer.concat(chunks), body = raw.toString();
       const send = (status, data) => {
         res.writeHead(status, { 'content-type': 'application/json' });
         res.end(JSON.stringify(data));
       };
       const url = new URL(req.url, 'http://fake');
       const table = url.pathname.split('/').pop();
+      if (url.pathname.startsWith('/storage/v1/object/')) {
+        if (req.headers.apikey !== SERVER_KEY) return send(400, { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' });
+        if (req.method === 'POST') { files.set(table, raw); return send(200, { Key: `ward-media/${table}`, Id: crypto.randomUUID() }); }
+        if (req.method === 'DELETE') { JSON.parse(body).prefixes.forEach((name) => files.delete(name)); return send(200, []); }
+        if (!files.has(table)) return send(400, { statusCode: '404', error: 'not_found', message: 'Object not found' });
+        res.writeHead(200, { 'content-type': 'application/octet-stream' });
+        return res.end(files.get(table));
+      }
+      // ฐานข้อมูลที่ยังไม่ได้รัน database/ward-content.sql
+      if (control.missingTable === table) return send(404, { code: 'PGRST205', message: `Could not find the table 'public.${table}' in the schema cache` });
       const params = [...url.searchParams];
       if (!db[table]) return send(404, { message: `no table ${table}` });
       if (control.failNext === req.method) { control.failNext = null; return send(500, { message: 'synthetic outage' }); }
@@ -57,6 +69,9 @@ function createFakeSupabase() {
           : { id: crypto.randomUUID(), ...row }));
         if (table === 'users' && rows.some((row) => db.users.some((user) => user.username === row.username))) {
           return send(409, { code: '23505', message: 'duplicate key value violates unique constraint "users_username_key"' });
+        }
+        if (table === 'ward_content' && rows.some((row) => db.ward_content.some((old) => old.key === row.key))) {
+          return send(409, { code: '23505', message: 'duplicate key value violates unique constraint "ward_content_pkey"' });
         }
         db[table].push(...rows);
       } else if (req.method === 'PATCH') {
@@ -74,7 +89,7 @@ function createFakeSupabase() {
       return send(req.method === 'POST' ? 201 : 200, rows);
     });
   });
-  return { db, control, server };
+  return { db, files, control, server };
 }
 
 module.exports = { createFakeSupabase };

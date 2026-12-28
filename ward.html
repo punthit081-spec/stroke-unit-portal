@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ข้อมูลหอ | Stroke Unit</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/assets/portal.css" rel="stylesheet">
+<style>
+.wrap { max-width: 1440px; margin: 0 auto; padding: 28px 16px 72px; }
+.part + .part { margin-top: 48px; }
+.part-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 20px; padding-bottom: 8px; border-bottom: 1px solid var(--heading); }
+.part-head h3 { font-size: 1.125rem; font-weight: 600; }
+.part ul { margin: 0; padding: 0; list-style: none; }
+.tools { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.tools button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand); font: 500 .9375rem/1.3 var(--display); cursor: pointer; }
+.tools button:hover { color: var(--brand-hover); text-decoration: underline; }
+.tools button:disabled { color: var(--control); text-decoration: none; cursor: default; }
+.stamp { margin: 40px 0 0; color: var(--subtle); font-size: .9375rem; }
+
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 28px 24px; padding-top: 16px !important; }
+.shots button.open { display: block; width: 100%; padding: 0; border: 1px solid var(--border); background: var(--surface); cursor: zoom-in; }
+.shots button.open:hover { border-color: var(--brand); }
+.shots img { display: block; width: 100%; height: 300px; object-fit: contain; }
+.shots h4, .positions h4, .topic h4, .scores h4 { margin: 0; color: var(--heading); font: 600 1.0625rem/1.4 var(--display); }
+.shots h4 { margin-top: 10px; }
+.shots p, .linklist small, .scores p { margin: 2px 0 0; color: var(--subtle); font-size: .9375rem; }
+
+.linklist + h4 { margin-top: 30px; }
+.group { margin: 0; padding: 14px 0 6px; color: var(--subtle); font: 500 1rem/1.4 var(--display); }
+.linklist li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; border-bottom: 1px solid var(--border); }
+.linklist a { flex: 1 1 300px; min-width: 0; padding: 12px 0; color: var(--heading); font: 500 1.0625rem/1.4 var(--display); text-decoration: none; overflow-wrap: anywhere; }
+.linklist a:hover { color: var(--brand); }
+.linklist small { display: block; font-family: var(--reading); font-weight: 400; }
+
+/* แต่ละช่องเป็นทั้งตารางและกราฟแท่ง ตัวเลขอยู่ใต้แท่งเสมอ ความสูงเทียบกันได้เฉพาะในแถวเดียวกัน */
+.figure-note { max-width: 70ch; margin: 10px 0 0; color: var(--subtle); font-size: .9375rem; }
+.figures { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.figures th { color: var(--subtle); font: 500 .9375rem/1.3 var(--display); }
+.figures thead th { padding: 10px 6px; border-bottom: 1px solid var(--border); text-align: center; }
+.figures[data-single="true"] thead th:last-child { width: 130px; }
+.figures:not([data-single="true"]) thead th:first-child { width: 36%; }
+.figures thead th:first-child { padding-left: 0; text-align: left; }
+.figures tbody th { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--border); color: var(--heading); font-size: 1rem; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.figures tbody small { display: block; color: var(--subtle); font: 400 .875rem/1.4 var(--reading); }
+.figures td { padding: 14px 6px 12px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: bottom; color: var(--text); font: 500 1rem/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.figures td:last-child { color: var(--heading); font-weight: 700; }
+.bar { position: relative; display: block; height: 44px; margin-bottom: 6px; border-bottom: 1px solid var(--control); }
+.bar i { position: absolute; bottom: 0; left: 50%; width: 22px; height: calc(var(--h) * 100%); translate: -50% 0; background: #b9c0cd; }
+td:last-child .bar i { background: var(--heading); }
+.bar[style*="--t"]::after { content: ""; position: absolute; inset-inline: -6px; bottom: calc(var(--t) * 100%); border-top: 1.5px dashed var(--subtle); }
+
+.locks { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; padding-top: 16px; }
+.lock h4 { margin: 0 0 8px; color: var(--subtle); font: 500 1rem/1.4 var(--display); }
+.lock > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.bed { display: grid; align-content: center; justify-items: center; min-height: 68px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--heading); font: 600 1.25rem/1.2 var(--display); }
+.bed small { font: 500 .8125rem/1.2 var(--display); }
+.bed[data-zone="true"] { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+button.bed { border-color: var(--control); cursor: pointer; }
+button.bed:hover { border-color: var(--heading); }
+.zone-line { margin: 14px 0 0; color: var(--heading); font: 600 1.125rem/1.5 var(--display); }
+.zone-note { margin: 2px 0 0; white-space: pre-line; }
+.save-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; margin-top: 18px; }
+.save-bar label { flex: 1 1 280px; }
+.save-bar .input { width: 100%; }
+
+.scores { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0 32px; }
+.scores li { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.scores strong { display: block; color: var(--heading); font: 600 2.75rem/1.15 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+
+.positions { max-width: 880px; padding-top: 16px !important; }
+.positions li + li { position: relative; margin-top: 25px; }
+.positions > li + li::before { content: ""; position: absolute; top: -26px; left: 28px; height: 25px; border-left: 1px solid var(--heading); }
+.positions > li { padding: 14px 18px; border: 1px solid var(--heading); background: var(--surface); }
+.positions .names { columns: 3 210px; column-gap: 28px; margin-top: 4px; }
+.positions .names li { margin: 0; padding: 3px 0; break-inside: avoid; }
+
+.topic { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 2px 32px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.topic p { margin: 0; max-width: 70ch; }
+.topic ul { display: grid; gap: 6px; max-width: 70ch; }
+.topic .tools { grid-column: 2; }
+
+.viewer { width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; }
+.viewer > div { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+.viewer header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 12px; border-bottom: 1px solid var(--heading); }
+.viewer h2 { flex: 1 1 200px; font-size: 1.0625rem; }
+.viewer .canvas { overflow: auto; background: var(--muted); text-align: center; }
+.viewer img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; vertical-align: top; }
+.viewer[data-zoom="true"] img { width: max(125vw, 900px); height: auto; cursor: zoom-out; }
+
+.grid-scroll { overflow-x: auto; }
+.grid-edit { border-collapse: collapse; }
+.grid-edit th { padding: 0 4px 4px; font-weight: 500; text-align: left; vertical-align: bottom; }
+.grid-edit td { padding: 3px 4px 3px 0; }
+.grid-edit .input { width: 92px; padding: 6px 8px; }
+.grid-edit .input.name { width: 260px; }
+.grid-edit .btn { padding: 6px 10px; }
+.preview { max-width: 200px; max-height: 160px; border: 1px solid var(--border); }
+@media (max-width: 759px) {
+  .locks { grid-template-columns: minmax(0, 1fr); }
+  .topic { grid-template-columns: minmax(0, 1fr); }
+  .topic .tools { grid-column: 1; }
+  .figures thead { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
+  .figures tbody tr { display: flex; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .figures tbody th { flex: 1 0 100%; width: auto; padding: 0 0 10px; border: 0; }
+  .figures td { flex: 1 1 0; min-width: 0; padding: 0 2px; border: 0; font-size: .875rem; }
+  .figures td::after { content: attr(data-label); display: block; margin-top: 2px; color: var(--subtle); font: 400 .8125rem/1.25 var(--display); }
+  .bar i { width: 60%; max-width: 22px; }
+  .bar[style*="--t"]::after { inset-inline: 0; }
+  .viewer h2 { flex-basis: 100%; }
+  .viewer header .btn { flex: 1; padding-inline: 8px; }
+  .panel-head > .btn, .panel .search { width: 100%; }
+  .shots { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
+  .shots img { height: 210px; }
+}
+@media (min-width: 760px) {
+  .grid-edit tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+}
+@media (min-width: 700px) { .wrap { padding-left: 24px; padding-right: 24px; } }
+</style>
+</head>
+<body>
+<div class="notice" id="notice" role="alert" hidden></div>
+<header class="site-head"><div>
+  <a class="site-name" href="index.html">Stroke Unit</a>
+  <nav aria-label="เมนูหลัก"><a href="index.html">เวรนี้</a><a href="order.html">กระดาน order</a><a href="ward.html" aria-current="page">ข้อมูลหอ</a><a href="/learning/">บทเรียน</a><a id="adminLink" href="admin.html" hidden>ผู้ดูแลระบบ</a></nav>
+  <div class="site-user"><button class="link-button" id="changePassword" type="button" hidden>เปลี่ยนรหัสผ่าน</button><button class="link-button" id="logout" type="button">ออกจากระบบ</button></div>
+</div></header>
+<main class="wrap">
+  <h1>ข้อมูลหอ</h1>
+  <div class="admin">
+    <nav class="sections" id="sections" aria-label="หมวดข้อมูลหอ"></nav>
+    <section class="panel" id="panel"></section>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+<dialog id="viewer" class="viewer" aria-labelledby="viewerTitle"><div>
+  <header><h2 id="viewerTitle"></h2><button class="btn" type="button" id="viewerPrevious">ก่อนหน้า</button><button class="btn" type="button" id="viewerNext">ถัดไป</button><button class="btn" type="button" id="viewerZoom">ขยาย</button><button class="btn btn-primary" type="button" id="viewerClose">ปิด</button></header>
+  <div class="canvas" id="viewerCanvas" tabindex="0"><img id="viewerImage" alt=""></div>
+</div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/assets/site.js"></script>
+<script src="/assets/ui.js"></script>
+<script src="/assets/ward-schema.js"></script>
+<script src="/assets/ward.js"></script>
+</body>
+</html>
