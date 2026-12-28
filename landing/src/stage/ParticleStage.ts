@@ -280,8 +280,9 @@ export class ParticleStage {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     const slope = Math.tan((FIELD_OF_VIEW / 2) * Math.PI / 180);
-    // จอกว้างแบ่งครึ่งกับเนื้อหา ภาพจึงต้องพอดีครึ่งจอ จอแคบใช้ได้เต็มความกว้าง
-    this.camera.position.z = Math.max(1.55 / slope, (innerWidth < 900 ? 1.25 : 2.7) / (slope * this.camera.aspect));
+    // จอกว้างแบ่งครึ่งซ้ายขวากับเนื้อหา จอแคบแบ่งบนล่าง ภาพจึงต้องพอดีส่วนของตัวเอง
+    const [tall, wide] = innerWidth < 900 ? [2.2, 1.25] : [1.55, 2.7];
+    this.camera.position.z = Math.max(tall, wide / this.camera.aspect) / slope;
     this.camera.updateProjectionMatrix();
     this.size();
     const narrow = innerWidth < 900;
