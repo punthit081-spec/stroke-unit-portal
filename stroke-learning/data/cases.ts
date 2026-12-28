@@ -1,210 +1,91 @@
-import type { StrokeCase } from "@/types/stroke";
+import type { Side, SiteId } from "@/data/atlas";
+
+export interface CaseChoice { text: string; result: string }
+export interface CaseStep {
+  time: string; situation: string;
+  vitals: { label: string; value: string; alert?: boolean }[];
+  prompt: string; choices: CaseChoice[]; answer: number;
+}
+/** ผู้ป่วยสมมติทั้งหมด ไม่ได้มาจากผู้ป่วยจริง */
+export interface StrokeCase { id: string; title: string; intro: string; site: SiteId; side: Side; steps: CaseStep[]; lesson: string }
 
 export const strokeCases: StrokeCase[] = [
-  {
-    id: "case-left-mca-aphasia",
-    title: "Case 01: พูดไม่ออกและแขนขาขวาอ่อนแรง",
-    ageRange: "อายุประมาณ 60-70 ปี",
-    chiefComplaint: "ญาติพบว่าพูดลำบากและแขนขาขวาอ่อนแรงเฉียบพลัน",
-    lastKnownWell: "ประมาณ 90 นาที ก่อนมาถึง",
-    presentingSymptoms: [
-      "พูดออกเป็นคำสั้น ๆ เข้าใจคำสั่งง่าย ๆ ได้บางส่วน",
-      "มุมปากขวาตก",
-      "แขนขวาอ่อนแรงเด่นกว่าขาขวา",
-      "กลืนลำบากยังไม่ทราบ ต้องรอคัดกรอง"
+  { id: "after-lysis", title: "ซึมลงหลังได้ยาละลายลิ่มเลือด", site: "m1", side: "L",
+    intro: "ผู้ป่วยสมมติ อายุ 66 ปี MCA ซ้ายตัน กำลังได้ alteplase ทางหลอดเลือด NIHSS แรกรับ 14",
+    steps: [
+      { time: "30 นาทีหลังเริ่มยา", situation: "ผู้ป่วยขยับแขนขวาได้ดีขึ้น แต่บ่นปวดหัวเล็กน้อย",
+        vitals: [{ label: "BP", value: "172/96" }, { label: "NIHSS", value: "11" }, { label: "ระดับความรู้สึกตัว", value: "ตื่นดี" }],
+        prompt: "ทำอะไรต่อ", answer: 1, choices: [
+          { text: "อาการดีขึ้นแล้ว ลดรอบตรวจเป็นทุกชั่วโมง", result: "ยังเร็วไป สองชั่วโมงแรกต้องตรวจทุก 15 นาที แม้อาการดีขึ้น" },
+          { text: "ตรวจ neuro sign และ BP ทุก 15 นาทีต่อไป และจับตาอาการปวดหัว", result: "ถูกต้อง ปวดหัวเล็กน้อยยังไม่เข้าเกณฑ์หยุดยา แต่ต้องเฝ้าดูว่ารุนแรงขึ้นหรือไม่" },
+          { text: "ให้ aspirin แก้ปวด", result: "อันตราย ห้ามให้ยาต้านเกล็ดเลือดใน 24 ชั่วโมงแรกจนกว่าแพทย์จะสั่ง" }] },
+      { time: "45 นาทีหลังเริ่มยา", situation: "ผู้ป่วยร้องว่าปวดหัวมาก อาเจียน 1 ครั้ง แล้วเริ่มซึม ยายังหยดอยู่",
+        vitals: [{ label: "BP", value: "204/112", alert: true }, { label: "NIHSS", value: "17", alert: true }, { label: "ระดับความรู้สึกตัว", value: "ต้องกระตุ้นซ้ำ", alert: true }],
+        prompt: "ทำอะไรเป็นอย่างแรก", answer: 2, choices: [
+          { text: "โทรหาแพทย์ก่อน แล้วรอคำสั่งเรื่องยา", result: "ระหว่างรอ ยายังเข้าตัวผู้ป่วยอยู่ ต้องหยุดยาก่อนแล้วโทรทันที" },
+          { text: "ให้ยาแก้อาเจียนและวัด BP ซ้ำใน 15 นาที", result: "เสียเวลา อาการชุดนี้คือเลือดออกในสมองจนกว่าจะพิสูจน์ว่าไม่ใช่" },
+          { text: "หยุด alteplase แล้วตามแพทย์และทีม stroke ทันที", result: "ถูกต้อง หยุดยาก่อนเสมอ แล้วเรียกคนมาช่วย" }] },
+      { time: "50 นาทีหลังเริ่มยา", situation: "หยุดยาแล้ว แพทย์กำลังมา สั่งเตรียม CT brain ด่วน ผู้ป่วยอาเจียนอีกและมีเสียงน้ำลายในคอ",
+        vitals: [{ label: "BP", value: "198/108", alert: true }, { label: "SpO2", value: "91%", alert: true }, { label: "ระดับความรู้สึกตัว", value: "ต้องกระตุ้นแรง", alert: true }],
+        prompt: "ระหว่างรอไป CT ทำอะไรก่อน", answer: 0, choices: [
+          { text: "จัดท่าตะแคง ดูดเสมหะ เปิดทางเดินหายใจ และให้ออกซิเจน", result: "ถูกต้อง SpO2 ต่ำและซึมมาก ทางเดินหายใจต้องมาก่อน แล้วจึงเคลื่อนย้ายพร้อมทีม" },
+          { text: "รีบเข็นไป CT คนเดียวให้เร็วที่สุด", result: "เสี่ยงหยุดหายใจระหว่างทาง ต้องดูแลทางเดินหายใจและไปพร้อมทีม" },
+          { text: "ใส่สายสวนปัสสาวะและสายให้อาหารให้เสร็จก่อน", result: "ไม่เร่งด่วน และเสี่ยงเลือดออกเพิ่มหลังได้ยาละลายลิ่มเลือด" }] },
+      { time: "70 นาทีหลังเริ่มยา", situation: "CT พบเลือดออกในสมอง แพทย์กำลังสั่งการรักษา คุณต้องส่งต่อข้อมูล",
+        vitals: [{ label: "BP", value: "186/100", alert: true }, { label: "SpO2", value: "97%" }, { label: "NIHSS", value: "20", alert: true }],
+        prompt: "ข้อมูลชุดใดสำคัญที่สุดในการรายงาน", answer: 1, choices: [
+          { text: "ประวัติครอบครัวและอาหารมื้อล่าสุด", result: "มีประโยชน์บ้าง แต่ไม่ช่วยตัดสินใจตอนนี้" },
+          { text: "เวลาเริ่มและเวลาหยุดยา ขนาดยาที่ได้ไปแล้ว เวลาที่อาการเปลี่ยน และยาที่กินประจำ", result: "ถูกต้อง แพทย์ใช้ข้อมูลนี้เลือกวิธีแก้ฤทธิ์ยาและวางแผนต่อ" },
+          { text: "คะแนน NIHSS แรกรับอย่างเดียว", result: "ไม่พอ ต้องมีเวลา ขนาดยา และการเปลี่ยนแปลงของอาการ" }] }
     ],
-    vitalSigns: [
-      "BP สูงกว่าปกติ ต้องติดตามตาม stroke protocol",
-      "SpO2 อยู่ในเกณฑ์รับได้ขณะให้ออกซิเจนตามข้อบ่งชี้",
-      "Glucose bedside ไม่ต่ำ"
+    lesson: "ปวดหัวรุนแรง อาเจียน BP พุ่ง หรือซึมลงระหว่างให้ยา ให้หยุดยาก่อน แล้วตามทีมและส่ง CT ด่วน" },
+
+  { id: "swelling", title: "วันที่สามเริ่มปลุกยาก", site: "m1", side: "R",
+    intro: "ผู้ป่วยสมมติ อายุ 54 ปี MCA ขวาตันเป็นบริเวณกว้าง มาช้าเกินกว่าจะเปิดเส้นเลือดได้ แขนขาซ้ายไม่ขยับ",
+    steps: [
+      { time: "ชั่วโมงที่ 20", situation: "ผู้ป่วยหาวบ่อย ปลุกแล้วตื่นแต่หลับง่ายกว่าเมื่อเช้า ญาติบอกว่าคงเพลีย",
+        vitals: [{ label: "BP", value: "158/88" }, { label: "ข้อ 1a", value: "0 → 1", alert: true }, { label: "รูม่านตา", value: "3 / 3 mm" }],
+        prompt: "คิดอย่างไรกับการเปลี่ยนแปลงนี้", answer: 2, choices: [
+          { text: "ปล่อยให้พัก แล้วตรวจพรุ่งนี้เช้า", result: "อาจสายเกินไป สมองบวมจาก MCA ตันบริเวณกว้างแย่ลงได้ในไม่กี่ชั่วโมง" },
+          { text: "ให้ญาติช่วยปลุกคุยเรื่อยๆ", result: "ไม่ได้ช่วยหาสาเหตุ และทำให้รายงานช้า" },
+          { text: "รายงานแพทย์ว่าความรู้สึกตัวลดลง และขอเพิ่มรอบตรวจ", result: "ถูกต้อง ความรู้สึกตัวลดลงเป็นสัญญาณแรกของสมองบวม" }] },
+      { time: "ชั่วโมงที่ 24", situation: "เรียกแล้วลืมตาช้า ปวดหัว อาเจียน แพทย์สั่ง CT และปรึกษาศัลยแพทย์ระบบประสาท",
+        vitals: [{ label: "BP", value: "176/90" }, { label: "ข้อ 1a", value: "2", alert: true }, { label: "รูม่านตา", value: "ขวา 5 / ซ้าย 3 mm", alert: true }],
+        prompt: "รูม่านตาขวาใหญ่กว่าซ้าย หมายถึงอะไร", answer: 0, choices: [
+          { text: "สมองซีกขวาบวมและเริ่มกดก้านสมอง ต้องแจ้งทีมซ้ำทันที", result: "ถูกต้อง เป็นภาวะฉุกเฉิน ต้องเตรียมทางเดินหายใจและไปห้องผ่าตัดหรือ ICU ได้ทันที" },
+          { text: "ปกติของคนอายุมาก", result: "ไม่ใช่ ก่อนหน้านี้เท่ากัน การเปลี่ยนแปลงใหม่คือสัญญาณอันตราย" },
+          { text: "ผลจากแสงในห้อง รอตรวจใหม่ตอนเย็น", result: "ตรวจซ้ำได้ทันที แต่ห้ามรอ เพราะก้านสมองอาจถูกกด" }] },
+      { time: "ชั่วโมงที่ 25", situation: "ทีมกำลังตัดสินใจเรื่องผ่าตัดเปิดกะโหลกลดความดัน (decompressive hemicraniectomy) ซึ่งควรทำภายใน 48 ชั่วโมง",
+        vitals: [{ label: "SpO2", value: "93%", alert: true }, { label: "อุณหภูมิ", value: "38.1°C", alert: true }, { label: "DTX", value: "148 mg/dL" }],
+        prompt: "ระหว่างรอ ข้อใดช่วยผู้ป่วยได้มากที่สุด", answer: 1, choices: [
+          { text: "ให้น้ำหวานทางปาก เพราะยังไม่ได้กินอะไร", result: "อันตราย ผู้ป่วยซึมและอาจต้องผ่าตัด ต้องงดทางปาก" },
+          { text: "ดูทางเดินหายใจ ให้ออกซิเจน ลดไข้ งดอาหารและน้ำ และเฝ้ารูม่านตากับความรู้สึกตัวต่อเนื่อง", result: "ถูกต้อง ออกซิเจนต่ำและไข้ทำให้สมองเสียหายเพิ่ม" },
+          { text: "ให้ญาติทั้งหมดเข้าเยี่ยมก่อน แล้วค่อยตรวจต่อ", result: "ญาติควรได้คุยกับแพทย์ แต่การเฝ้าดูต้องไม่ขาดช่วง" }] }
     ],
-    neuroFindings: [
-      "Right facial droop",
-      "Right arm drift มากกว่า right leg drift",
-      "Expressive aphasia suspected",
-      "Possible right sensory change"
+    lesson: "MCA ตันบริเวณกว้าง ความรู้สึกตัวที่ลดลงแม้เพียงระดับเดียวต้องรายงาน เพราะการผ่าตัดมีช่วงเวลาจำกัด" },
+
+  { id: "cerebellum", title: "คะแนนต่ำแต่อาการหนัก", site: "vertebral", side: "R",
+    intro: "ผู้ป่วยสมมติ อายุ 59 ปี เวียนหัวบ้านหมุน อาเจียน เดินเซ NIHSS 2 แขนขาแรงดี",
+    steps: [
+      { time: "แรกรับที่หอ", situation: "ผู้ป่วยเสียงแหบ บอกว่าหิวน้ำ ญาติเตรียมน้ำและยาประจำมาให้",
+        vitals: [{ label: "BP", value: "164/92" }, { label: "NIHSS", value: "2" }, { label: "SpO2", value: "96%" }],
+        prompt: "ทำอะไรก่อน", answer: 1, choices: [
+          { text: "ให้ดื่มได้ เพราะ NIHSS แค่ 2", result: "เสี่ยงสำลัก NIHSS ไม่ได้วัดการกลืน และเสียงแหบบอกว่ากล้ามเนื้อในคออาจอ่อนแรง" },
+          { text: "งดทุกอย่างทางปาก และคัดกรองการกลืนก่อน", result: "ถูกต้อง เส้นเลือดบริเวณนี้เลี้ยงก้านสมองส่วนที่คุมการกลืน" },
+          { text: "ให้กินยาอย่างเดียว", result: "ยาก็สำลักได้เช่นเดียวกับน้ำ" }] },
+      { time: "วันที่ 2", situation: "ปวดท้ายทอยมากขึ้น อาเจียนอีก ตอบช้าลง แต่แขนขายังแรงดี",
+        vitals: [{ label: "BP", value: "182/94", alert: true }, { label: "NIHSS", value: "3" }, { label: "ข้อ 1a", value: "1", alert: true }],
+        prompt: "NIHSS เพิ่มแค่ 1 คะแนน ควรทำอย่างไร", answer: 2, choices: [
+          { text: "ยังไม่รายงาน เพราะเพิ่มไม่ถึง 4 คะแนน", result: "อย่ายึดตัวเลขอย่างเดียว อาการซึมร่วมกับปวดหัวและอาเจียนสำคัญกว่าคะแนนรวม" },
+          { text: "ให้ยาแก้เวียนหัวแล้วให้นอนพัก", result: "ยาอาจทำให้ซึมและบังอาการที่กำลังแย่ลง" },
+          { text: "รายงานทันที สงสัยสมองน้อยบวมกดทางน้ำไขสันหลัง", result: "ถูกต้อง ที่ว่างรอบสมองน้อยมีน้อย บวมเพียงเล็กน้อยก็ทำให้น้ำคั่งและกดก้านสมองได้" }] },
+      { time: "30 นาทีต่อมา", situation: "CT พบสมองน้อยบวมและโพรงน้ำในสมองโตขึ้น (hydrocephalus) ผู้ป่วยหายใจไม่สม่ำเสมอ",
+        vitals: [{ label: "หายใจ", value: "8 ครั้ง/นาที", alert: true }, { label: "SpO2", value: "90%", alert: true }, { label: "ข้อ 1a", value: "2", alert: true }],
+        prompt: "ทำอะไรเป็นอย่างแรก", answer: 0, choices: [
+          { text: "เรียกทีมช่วยชีวิต ช่วยหายใจ และเตรียมใส่ท่อช่วยหายใจ", result: "ถูกต้อง ก้านสมองที่คุมการหายใจกำลังถูกกด ต้องช่วยหายใจก่อน แล้วเตรียมไปผ่าตัด" },
+          { text: "ให้คะแนน NIHSS ใหม่ให้ครบ 15 ข้อ", result: "ไม่ใช่ตอนนี้ การหายใจล้มเหลวต้องมาก่อน" },
+          { text: "วัด BP ซ้ำอีกข้าง", result: "ไม่ช่วยแก้ปัญหาที่อันตรายที่สุด" }] }
     ],
-    ctSummary:
-      "Non-contrast CT: no obvious acute hemorrhage in this educational scenario. Early ischemic change is not emphasized.",
-    riskFactors: ["Hypertension", "Atrial fibrillation history", "Medication adherence unclear"],
-    likelyTerritory: "left-mca",
-    syndrome: "Dominant hemisphere MCA syndrome, educational localization only",
-    questions: [
-      {
-        id: "territory",
-        prompt: "ตำแหน่งหลอดเลือดที่เข้ากับภาพรวมมากที่สุดคือข้อใด?",
-        options: ["Left MCA", "Right MCA", "ACA", "Cerebellum"],
-        correctAnswer: "Left MCA",
-        feedback:
-          "Right face/arm-predominant weakness plus aphasia fits a dominant hemisphere MCA pattern. Exact localization still depends on complete examination and imaging."
-      },
-      {
-        id: "swallow",
-        prompt: "ควรให้รับประทานน้ำหรืออาหารทันทีหรือไม่?",
-        options: ["ได้ ถ้าคนไข้รู้สึกตัว", "ยังไม่ควร ต้อง dysphagia screen ตาม protocol", "ได้เฉพาะน้ำ", "ไม่เกี่ยวกับ stroke"],
-        correctAnswer: "ยังไม่ควร ต้อง dysphagia screen ตาม protocol",
-        feedback:
-          "Dysphagia screening is a core nursing safety step after suspected stroke before oral intake, following local protocol."
-      },
-      {
-        id: "discussion",
-        prompt: "rtPA/EVT ควรถูกมองอย่างไรในกรณีนี้?",
-        options: [
-          "ตัดสินใจโดยพยาบาลจากอาการอย่างเดียว",
-          "เป็นประเด็นเร่งด่วนสำหรับทีม stroke พิจารณาตาม protocol",
-          "ไม่ต้องแจ้งแพทย์ถ้า CT ไม่มีเลือดออก",
-          "ทำได้เสมอถ้ามาถึงเร็ว"
-        ],
-        correctAnswer: "เป็นประเด็นเร่งด่วนสำหรับทีม stroke พิจารณาตาม protocol",
-        feedback:
-          "This module can teach recognition and escalation, but eligibility for reperfusion therapy requires physician/team decision-making and local protocol."
-      }
-    ],
-    feedbackSummary:
-      "The localization is supported by right face/arm greater than leg weakness and language impairment. Nursing priorities include rapid escalation, monitoring, swallow safety, communication support, and protocol-based preparation.",
-    alternativeConsiderations: [
-      "Seizure with postictal deficit can mimic stroke in some contexts.",
-      "Hypoglycemia should be excluded early.",
-      "Large subcortical lesions can overlap with cortical-looking motor patterns, but aphasia supports dominant network involvement."
-    ],
-    nursingPriorities: [
-      "Activate/continue local stroke pathway.",
-      "Keep NPO until dysphagia screen is completed per protocol.",
-      "Monitor neurological status, BP, glucose, oxygenation, and aspiration risk.",
-      "Use aphasia-friendly communication: simple phrases, yes/no options, and enough response time."
-    ],
-    reviewRequired: true
-  },
-  {
-    id: "case-right-mca-neglect",
-    title: "Case 02: ชนของด้านซ้ายและไม่สนใจแขนซ้าย",
-    ageRange: "อายุประมาณ 70-80 ปี",
-    chiefComplaint: "ล้มตอนลุกเดิน ญาติสังเกตว่าไม่มองด้านซ้าย",
-    lastKnownWell: "ประมาณ 3 ชั่วโมง ก่อนมาถึง",
-    presentingSymptoms: [
-      "แขนซ้ายอ่อนแรงมากกว่าขาซ้าย",
-      "ไม่ค่อยหันมองด้านซ้าย",
-      "ตอบคำถามได้คล่องแต่ประเมินความรุนแรงตนเองต่ำ",
-      "เสี่ยงล้มสูง"
-    ],
-    vitalSigns: [
-      "BP ต้องติดตามต่อเนื่อง",
-      "Heart rhythm irregular in this educational case",
-      "Temperature normal"
-    ],
-    neuroFindings: [
-      "Left visual/tactile inattention",
-      "Left face and arm weakness",
-      "Possible left field deficit",
-      "No aphasia apparent"
-    ],
-    ctSummary:
-      "Non-contrast CT: no hemorrhage in this simplified case. Vessel imaging discussion is deferred to local stroke workflow.",
-    riskFactors: ["Hypertension", "Diabetes mellitus", "Possible atrial fibrillation"],
-    likelyTerritory: "right-mca",
-    syndrome: "Non-dominant hemisphere MCA syndrome with neglect features",
-    questions: [
-      {
-        id: "territory",
-        prompt: "อาการ neglect ด้านซ้ายชี้ไปที่ระบบใดมากที่สุด?",
-        options: ["Right MCA", "Left MCA", "PCA only", "Internal capsule only"],
-        correctAnswer: "Right MCA",
-        feedback:
-          "Left neglect commonly supports right hemisphere cortical network involvement, often taught with right MCA territory."
-      },
-      {
-        id: "priority",
-        prompt: "ข้อใดเป็น nursing priority ที่เหมาะสม?",
-        options: [
-          "ให้เดินเองเพื่อดูสมรรถภาพ",
-          "จัด fall precaution และ cue scanning ด้านซ้าย",
-          "งดการประเมิน swallowing เพราะพูดได้",
-          "ไม่ต้องประเมิน visual field"
-        ],
-        correctAnswer: "จัด fall precaution และ cue scanning ด้านซ้าย",
-        feedback:
-          "Neglect and possible visual field deficit make falls, limb injury, and missed objects clinically important."
-      }
-    ],
-    feedbackSummary:
-      "Left neglect with left face/arm-predominant weakness fits right MCA learning pattern. Safety risks are often high because awareness of deficits may be reduced.",
-    alternativeConsiderations: [
-      "Visual field defect without neglect can occur in PCA or optic radiation involvement.",
-      "Delirium, medication effects, or visual impairment can complicate attention testing.",
-      "Subcortical extension can influence motor severity."
-    ],
-    nursingPriorities: [
-      "Institute fall and injury prevention.",
-      "Place call bell and key items safely while actively training visual scanning.",
-      "Screen swallowing before oral intake.",
-      "Monitor neurological changes and communicate neglect clearly at handoff."
-    ],
-    reviewRequired: true
-  },
-  {
-    id: "case-cerebellar-deterioration",
-    title: "Case 03: เวียนศีรษะ เดินเซ และอาเจียน",
-    ageRange: "อายุประมาณ 50-65 ปี",
-    chiefComplaint: "เวียนศีรษะรุนแรง เดินไม่ได้ อาเจียนซ้ำ",
-    lastKnownWell: "ประมาณ 5 ชั่วโมง ก่อนมาถึง",
-    presentingSymptoms: [
-      "เดินเซมากแม้ไม่มีแขนขาอ่อนแรงชัดเจน",
-      "คลื่นไส้อาเจียน",
-      "พูดไม่ชัดเล็กน้อย",
-      "ปวดศีรษะท้ายทอย"
-    ],
-    vitalSigns: [
-      "BP elevated",
-      "SpO2 acceptable",
-      "Vomiting creates aspiration and hydration concern"
-    ],
-    neuroFindings: [
-      "Marked gait ataxia",
-      "Dysmetria on one side",
-      "Nystagmus possible",
-      "Strength relatively preserved"
-    ],
-    ctSummary:
-      "Initial CT may be less sensitive for early posterior fossa ischemia; this is an educational caution, not a diagnostic rule.",
-    riskFactors: ["Smoking history", "Hypertension", "Dyslipidemia"],
-    likelyTerritory: "cerebellum",
-    syndrome: "Cerebellar/posterior circulation syndrome, simplified educational scenario",
-    questions: [
-      {
-        id: "territory",
-        prompt: "ตำแหน่งที่ควรระวังจากอาการเดินเซ อาเจียน และ dysmetria คือข้อใด?",
-        options: ["Cerebellum", "ACA", "Left MCA", "Basal ganglia only"],
-        correctAnswer: "Cerebellum",
-        feedback:
-          "Severe ataxia, dysmetria, vertigo, and vomiting can fit cerebellar/posterior circulation involvement."
-      },
-      {
-        id: "warning",
-        prompt: "warning sign สำคัญที่ต้อง escalate คือข้อใด?",
-        options: [
-          "อยากนอนมากขึ้น ซึมลง หรืออาเจียนมากขึ้น",
-          "พูดคุยได้ดีขึ้น",
-          "เดินได้มั่นคงขึ้น",
-          "คลื่นไส้ลดลง"
-        ],
-        correctAnswer: "อยากนอนมากขึ้น ซึมลง หรืออาเจียนมากขึ้น",
-        feedback:
-          "Large cerebellar infarcts can swell in the posterior fossa; worsening consciousness, headache, vomiting, or cranial nerve findings need urgent escalation."
-      }
-    ],
-    feedbackSummary:
-      "This case teaches that posterior circulation stroke may present without dramatic hemiparesis. Nursing monitoring should emphasize falls, aspiration, vomiting, and deterioration signs.",
-    alternativeConsiderations: [
-      "Peripheral vestibular disorders can mimic dizziness presentations.",
-      "Brainstem involvement should be considered if cranial nerve, swallowing, or long-tract signs appear.",
-      "Metabolic or medication causes can contribute to imbalance."
-    ],
-    nursingPriorities: [
-      "Use assisted mobility and fall precautions.",
-      "Monitor vomiting, airway protection, and hydration.",
-      "Escalate worsening consciousness, severe headache, new dysphagia, or respiratory concern.",
-      "Follow local posterior circulation stroke pathway."
-    ],
-    reviewRequired: true
-  }
+    lesson: "Stroke ระบบหลังได้คะแนน NIHSS ต่ำได้ ให้ดูการกลืน ความรู้สึกตัว และการหายใจร่วมด้วยเสมอ" }
 ];
+export const caseStepTotal = strokeCases.reduce((sum, item) => sum + item.steps.length, 0);

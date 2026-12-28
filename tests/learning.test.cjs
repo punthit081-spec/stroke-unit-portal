@@ -22,7 +22,7 @@ after(() => new Promise(resolve => server.close(resolve)));
 const get = (url, authenticated = true) => fetch(base + url, { redirect: 'manual', headers: authenticated ? { Cookie: cookie } : {} });
 
 test('lessons, deep links and media require existing ward login', async () => {
-  for (const url of ['/learning/', '/learning/territories/', '/learning/models/brain.glb', '/learning/_next/static/missing.js']) {
+  for (const url of ['/learning/', '/learning/brain/', '/learning/models/su-brain.glb', '/learning/_next/static/missing.js']) {
     const r = await get(url, false);
     assert.equal(r.status, 302); assert.equal(r.headers.get('location'), '/login.html');
   }
@@ -34,7 +34,7 @@ test('portal entry and canonical learning URL work after login', async () => {
   assert.equal(redirect.status, 302); assert.equal(redirect.headers.get('location'), '/learning/');
 });
 test('all exported lesson routes and actual JS/CSS assets are served beneath learning', async () => {
-  for (const route of ['', 'territories/', 'simulator/', 'nihss/', 'nursing/', 'cases/', 'content-review/']) {
+  for (const route of ['', 'brain/', 'nihss/', 'after-treatment/', 'bedside/', 'cases/']) {
     const r = await get('/learning/' + route);
     assert.equal(r.status, 200, route);
     const html = await r.text();
@@ -48,10 +48,15 @@ test('all exported lesson routes and actual JS/CSS assets are served beneath lea
     }
   }
 });
-test('3D models, textures and CT teaching image load from the mounted export', async () => {
-  for (const url of ['/models/brain_anatomy.glb', '/models/brainfacts-original/textures/cerebral_left_tex.jpg', '/ct-learning/axial/brain/001.webp']) {
+test('our own 3D brain and vessel models load from the mounted export', async () => {
+  for (const url of ['/models/su-brain.glb', '/models/su-vessels.glb']) {
     const r = await get('/learning' + url);
     assert.equal(r.status, 200, url); assert((await r.arrayBuffer()).byteLength > 100);
+  }
+});
+test('the simulator, old third-party models and CT slices are gone from the export', async () => {
+  for (const url of ['/simulator/', '/content-review/', '/models/brain_anatomy.glb', '/models/brainfacts/manifest.json', '/ct-learning/manifest.json']) {
+    assert.equal((await get('/learning' + url)).status, 404, url);
   }
 });
 test('static mount does not expose source or environment files; unknown lessons return 404', async () => {
