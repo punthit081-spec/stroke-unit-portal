@@ -16,7 +16,7 @@ function belowLogin(): [number, number] {
   return [0, -Math.min(login, innerHeight) / innerHeight];
 }
 const CHAPTERS = [
-  { id: 'brain', side: 'left', figure: 'ภาพที่ 2 สมองแบบนามธรรม' }
+  { id: 'brain', side: 'left' }
 ] as const;
 const MOTION_KEY = 'stroke-landing-motion';
 
@@ -91,10 +91,9 @@ export function App() {
     <>
       {createPortal(<button type="button" className="link-button" onClick={toggle} hidden={!stage}>{paused ? 'เล่นภาพ' : 'หยุดภาพ'}</button>, document.getElementById('motion')!)}
       <div ref={root}>
-        {CHAPTERS.map(({ id, side, figure }, i) => (
+        {CHAPTERS.map(({ id, side }, i) => (
           <section className={`chapter ${side}`} id={id} key={id} data-stage>
             <div className="chapter-body">{bodies[i]}</div>
-            <p className="figure-caption" data-stage>{figure}</p>
           </section>
         ))}
       </div>
