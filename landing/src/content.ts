@@ -9,13 +9,3 @@ export const TERRITORIES: Territory[] = [
   { id: 'vb', short: 'VB', name: 'ระบบเวอร์ทีโบรเบซิลาร์', english: 'Vertebrobasilar system', signs: ['เห็นภาพซ้อน พูดไม่ชัด หรือหน้าเบี้ยว', 'เดินเซ เสียการทรงตัว', 'กลืนลำบาก', 'ระดับความรู้สึกตัวลดลงในรายรุนแรง'] }
 ];
 
-// ค่าเฉลี่ยของหลอดเลือดใหญ่อุดตันที่ไม่ได้รักษา จากบทคัดย่อของ Saver 2006 ตรวจเมื่อ 28 ธันวาคม 2569
-export const NEURONS_PER_MINUTE = 1.9e6;
-export const NEURONS_SOURCE = 'https://doi.org/10.1161/01.STR.0000196957.55928.ab';
-export const EVOLUTION_HOURS = 10;
-export const TRIAL_WINDOWS = [
-  { id: 'ninds', label: 'NINDS', treatment: 'rt-PA', from: 0, to: 3 },
-  { id: 'ecass3', label: 'ECASS III', treatment: 'alteplase', from: 3, to: 4.5 },
-  { id: 'defuse3', label: 'DEFUSE 3', treatment: 'ลากลิ่มเลือด', from: 6, to: 16 },
-  { id: 'dawn', label: 'DAWN', treatment: 'ลากลิ่มเลือด', from: 6, to: 24 }
-];

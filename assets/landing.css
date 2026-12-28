@@ -35,7 +35,6 @@ main a:not(.btn):hover { color: var(--brand-hover); }
 
 .chapter { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; gap: 0 24px; min-height: 145svh; padding-block: 18svh; }
 .chapter-body { grid-column: 1 / span 6; min-width: 0; }
-.chapter.right .chapter-body { grid-column: 7 / span 6; }
 .chapter h2 { margin-bottom: 14px; font-size: clamp(1.875rem, 3.3vw, 3.125rem); font-weight: 700; line-height: 1.22; }
 .chapter .lead { max-width: 46ch; }
 
@@ -54,27 +53,6 @@ main a:not(.btn):hover { color: var(--brand-hover); }
 .elearning p { margin: 4px 0 16px; font-size: 1.0625rem; }
 .elearning .btn { display: inline-flex; align-items: center; margin-right: 16px; text-decoration: none; }
 .elearning small { color: var(--subtle); font-size: .9375rem; }
-
-.readout { margin: 0; font-size: 1.0625rem; }
-.readout strong { display: block; color: var(--brand); font: 700 clamp(2.25rem, 4.6vw, 4rem)/1.2 var(--display); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
-.slider { display: grid; gap: 4px; color: var(--heading); font: 500 1rem/1.4 var(--display); }
-.slider.wide { margin: 20px 0 12px; }
-input[type="range"] { appearance: none; width: 100%; height: 36px; margin: 0; background: linear-gradient(var(--heading), var(--heading)) center / 100% 1px no-repeat; cursor: pointer; }
-input[type="range"]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--brand); }
-input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--brand); }
-
-.chart svg { display: block; overflow: visible; }
-.chart text { fill: var(--text); font: 400 .875rem/1 var(--display); }
-.trial rect { fill: #cfd5e0; }
-.trial text { fill: var(--heading); font-weight: 500; }
-.trial[data-on="true"] rect { fill: var(--brand); }
-.trial[data-on="true"] text[data-inside="true"] { fill: #fff; }
-.loss { fill: var(--border); }
-.loss-now { fill: var(--brand); opacity: .28; }
-.loss-edge { fill: none; stroke: var(--heading); stroke-width: 1.5; }
-.chart .axis { stroke: var(--heading); }
-.chart .cursor { stroke: var(--brand); stroke-width: 2; }
-.chart .tick { fill: var(--subtle); }
 
 /* ส่วนข้อมูลหออยู่ใน HTML เอง อ่านเบอร์โทรได้แม้ bundle ของภาพโหลดไม่ขึ้น พื้นทึบเต็มจอเพื่อบังภาพ */
 .ward { position: relative; scroll-margin-top: -16px; margin: 0 auto; padding: 72px max(32px, calc((100vw - 1536px) / 2)) 96px; border-top: 1px solid var(--heading); background: var(--canvas); }

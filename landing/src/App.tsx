@@ -3,13 +3,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Territories } from './sections/Territories';
-import { TimeChart } from './sections/TimeChart';
 import type { ParticleStage } from './stage/ParticleStage';
 
 gsap.registerPlugin(ScrollTrigger);
 
 // ตำแหน่งของโครงสร้างในแต่ละตอน [แนวนอน, แนวตั้ง] จอกว้างอยู่ฝั่งตรงข้ามเนื้อหา จอแคบอยู่เหนือเนื้อหา
-const WIDE: [number, number][] = [[0.44, 0], [0.44, 0], [-0.5, 0]];
+const WIDE: [number, number][] = [[0.44, 0], [0.44, 0]];
 const NARROW: [number, number] = [0, 0.42];
 // จอแคบ: ชื่อหออยู่กลางช่องว่างใต้ช่องล็อกอิน ไม่ว่าจอจะสูงเท่าไร
 function belowLogin(): [number, number] {
@@ -17,8 +16,7 @@ function belowLogin(): [number, number] {
   return [0, -Math.min(login, innerHeight) / innerHeight];
 }
 const CHAPTERS = [
-  { id: 'brain', side: 'left', figure: 'ภาพที่ 2 สมองแบบนามธรรม' },
-  { id: 'time', side: 'right', figure: 'ภาพที่ 3 ปมทอรัส เส้นเดียวที่วนไม่มีจุดจบ' }
+  { id: 'brain', side: 'left', figure: 'ภาพที่ 2 สมองแบบนามธรรม' }
 ] as const;
 const MOTION_KEY = 'stroke-landing-motion';
 
@@ -55,7 +53,7 @@ export function App() {
   useEffect(() => {
     if (!stage) return;
     const query = matchMedia('(min-width: 900px)');
-    const apply = () => stage.setShifts(query.matches ? WIDE : [belowLogin(), NARROW, NARROW]);
+    const apply = () => stage.setShifts(query.matches ? WIDE : [belowLogin(), NARROW]);
     apply();
     addEventListener('resize', apply);
     return () => removeEventListener('resize', apply);
@@ -78,7 +76,7 @@ export function App() {
         });
       });
     }, root);
-    // กราฟและรายการเปลี่ยนความสูงได้ ตำแหน่งของตอนถัดไปต้องคิดใหม่
+    // รายการเปลี่ยนความสูงได้ ตำแหน่งของตอนถัดไปต้องคิดใหม่
     const observer = new ResizeObserver(() => ScrollTrigger.refresh());
     root.current!.querySelectorAll('.chapter-body').forEach((body) => observer.observe(body));
     return () => { observer.disconnect(); context.revert(); glide.tween.kill(); };
@@ -88,7 +86,7 @@ export function App() {
     try { localStorage.setItem(MOTION_KEY, paused ? 'on' : 'off'); } catch { /* ใช้ได้เฉพาะครั้งนี้ */ }
     setPaused(!paused);
   };
-  const bodies = [<Territories stage={stage} active={active === 1} />, <TimeChart />];
+  const bodies = [<Territories stage={stage} active={active === 1} />];
   return (
     <>
       {createPortal(<button type="button" className="link-button" onClick={toggle} hidden={!stage}>{paused ? 'เล่นภาพ' : 'หยุดภาพ'}</button>, document.getElementById('motion')!)}

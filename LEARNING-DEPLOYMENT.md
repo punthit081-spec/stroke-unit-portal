@@ -31,7 +31,7 @@ Existing educational labels and review limitations remain in the lessons. Techni
 
 ## Public page (`landing/`)
 
-`login.html` is plain HTML: the login form works without the bundle or WebGL. `landing/` (React, TypeScript, Three.js, D3, GSAP) adds the particle structure and the sections below the form. Express serves only `landing/out` at `/landing`, without login, so nothing in it may contain ward or patient data.
+`login.html` is plain HTML: the login form works without the bundle or WebGL. `landing/` (React, TypeScript, Three.js, GSAP) adds the particle structure and the sections below the form. Express serves only `landing/out` at `/landing`, without login, so nothing in it may contain ward or patient data.
 
 ```powershell
 npm.cmd ci --prefix landing
