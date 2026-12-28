@@ -14,8 +14,6 @@ body { overflow-x: clip; }
 
 h1, h2 { letter-spacing: -.025em; }
 .lead { max-width: 34ch; margin: 0; font-size: 1.1875rem; line-height: 1.65; }
-.figure-caption { position: absolute; bottom: 28px; margin: 0; padding: 2px 8px; background: var(--canvas); color: var(--subtle); font-size: .9375rem; }
-#stage[hidden] ~ main .figure-caption { display: none; }
 .source, .help { max-width: 60ch; margin: 20px 0 0; color: var(--subtle); font-size: .9375rem; }
 main a:not(.btn) { color: var(--brand); text-underline-offset: 3px; }
 main a:not(.btn):hover { color: var(--brand-hover); }
@@ -27,7 +25,6 @@ main a:not(.btn):hover { color: var(--brand-hover); }
 .hero .lead { margin-top: 12px; }
 .hero form { max-width: 380px; margin-top: 28px; }
 .hero .help { max-width: 380px; margin-top: 14px; }
-.hero .figure-caption, .chapter.left .figure-caption { right: 32px; }
 .login-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
 .login-foot .btn { flex: 1; }
 .stack .toggle { display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap); font-weight: 400; cursor: pointer; }
@@ -88,7 +85,6 @@ main a:not(.btn):hover { color: var(--brand-hover); }
   .hero { align-items: start; min-height: 0; padding-block: 0 46svh; }
   .hero-body { width: auto; margin: 0 -20px; padding: 20px 20px 18px; border-bottom: 1px solid var(--heading); background: var(--canvas); }
   .hero form, .hero .help { max-width: 560px; }
-  .figure-caption { display: none; }
   /* ช่องว่างด้านบนคือที่ของภาพ เนื้อหามีพื้นทึบเลื่อนทับภาพขึ้นไป */
   .chapter { display: block; min-height: 0; padding-block: 62svh 0; }
   .chapter-body { margin: 0 -20px; padding: 28px 20px 40px; border-top: 1px solid var(--heading); background: var(--canvas); }
