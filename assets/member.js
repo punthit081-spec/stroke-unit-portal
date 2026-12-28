@@ -1,7 +1,7 @@
 // หน้างานของ Member (order-view.html)
 const {
-  SHIFT_LABELS, DTX_LOW, DTX_HIGH, classifyDtx, splitDtx, joinDtx, isDtx, byBed,
-  buildSections, isOpen, sectionState, groupByPatient
+  esc, scopeLabel, DTX_LOW, DTX_HIGH, classifyDtx, splitDtx, joinDtx, isDtx, byBed,
+  buildSections, isDone, isOpen, sectionState, groupByPatient
 } = ShiftTasks;
 
 const token = new URLSearchParams(location.search).get('token') || '';
@@ -9,9 +9,6 @@ const el = Object.fromEntries(
   ['notice', 'title', 'updated', 'tools', 'bedButton', 'overdueButton', 'progress', 'bedPanel', 'bedList', 'list', 'status']
     .map((id) => [id, document.getElementById(id)]));
 
-function esc(value) {
-  return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
 function showNotice(message) { el.notice.textContent = message; el.notice.hidden = false; }
 function hideNotice() { el.notice.hidden = true; }
 function timeLabel(time) { return time === 'done' ? 'ไม่ระบุเวลา' : time; }
@@ -40,7 +37,6 @@ const SAVED_VALUE = {
 const keyOf = (kind, id, time) => JSON.stringify([kind, id, time]);
 const findOrder = (id) => shiftData?.orders.find((order) => order.id === id);
 const taskOf = (node) => node.closest('.task').dataset;
-const isDone = (order, time) => (order.completedTimes || []).includes(time);
 const currentValue = (kind, order, time) => unsaved.get(keyOf(kind, order.id, time)) ?? SAVED_VALUE[kind](order, time);
 
 // ส่งทีละคำสั่งตามลำดับที่กด ค่าที่แก้ทีหลังจึงไม่โดนค่าเก่าทับ
@@ -437,8 +433,7 @@ async function load() {
   shiftData = data;
   if (isFirst) {
     restoreBeds();
-    const date = new Date(`${data.date}T00:00:00`).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
-    el.title.textContent = `เวร${SHIFT_LABELS[data.shift]} ${date}`;
+    el.title.textContent = scopeLabel(data);
     el.tools.hidden = false;
   }
   el.updated.textContent = `อัปเดต ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
