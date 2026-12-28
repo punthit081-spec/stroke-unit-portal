@@ -35,7 +35,6 @@ main a:not(.btn):hover { color: var(--brand-hover); }
 
 .chapter { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; gap: 0 24px; min-height: 145svh; padding-block: 18svh; }
 .chapter-body { grid-column: 1 / span 6; min-width: 0; }
-.chapter.right .chapter-body { grid-column: 7 / span 6; }
 .chapter h2 { margin-bottom: 14px; font-size: clamp(1.875rem, 3.3vw, 3.125rem); font-weight: 700; line-height: 1.22; }
 .chapter .lead { max-width: 46ch; }
 

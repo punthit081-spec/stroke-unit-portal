@@ -8,7 +8,7 @@ import { linkFragment, linkVertex, pointFragment, pointVertex, quadVertex, simul
 
 // มุมมองของแต่ละตอน: [หมุนต่อวินาที, มุมเงย, ความเข้มของเส้นเชื่อม, ระยะที่จุดลอยเอง]
 const VIEWS: Record<Formation, [number, number, number, number]> = {
-  wordmark: [0, 0, 0.03, 0.01], brain: [0.24, 0.16, 0.03, 0.03], knot: [0.3, -0.35, 0.02, 0.04]
+  wordmark: [0, 0, 0.03, 0.01], brain: [0.24, 0.16, 0.03, 0.03]
 };
 const MAX_COUNT = 50000, MIN_COUNT = 2000;
 const LINK_NODES = 1300, LINK_NEIGHBOURS = 3, FIELD_OF_VIEW = 35;

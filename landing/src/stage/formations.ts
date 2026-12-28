@@ -1,6 +1,6 @@
 // จุดเป้าหมายของแต่ละรูปทรง: Float32Array แบบ [x, y, z, ส่วน] ต่ออนุภาค
 // ลำดับของจุดสุ่มเสมอ แสดงแค่ส่วนแรกของรายการก็ยังเห็นรูปครบ
-export const FORMATIONS = ['wordmark', 'brain', 'knot'] as const;
+export const FORMATIONS = ['wordmark', 'brain'] as const;
 export type Formation = (typeof FORMATIONS)[number];
 export const REGIONS = { mca: 1, aca: 2, pca: 3, vb: 4 } as const;
 
@@ -75,18 +75,6 @@ function brain(random: Random): Point {
   }
 }
 
-function knot(random: Random): Point {
-  const t = random() * Math.PI * 2, angle = random() * Math.PI * 2;
-  const curve = (s: number) => { const r = 0.78 + 0.3 * Math.cos(3 * s); return [r * Math.cos(2 * s), r * Math.sin(2 * s), 0.42 * Math.sin(3 * s)]; };
-  const at = curve(t), ahead = curve(t + 0.01);
-  const tangent = at.map((v, k) => ahead[k] - v), length = Math.hypot(...tangent);
-  const [a, b, c] = tangent.map((v) => v / length);
-  const flat = Math.hypot(a, b) || 1, u = [-b / flat, a / flat, 0], v = [-c * u[1], c * u[0], a * u[1] - b * u[0]];
-  // เส้นใยเรียงตามผิวท่อ แทนการกระจายสุ่ม
-  const strand = Math.round(angle / (Math.PI * 2) * 22) / 22 * Math.PI * 2 + t * 3, radius = 0.17 + gaussian(random) * 0.004;
-  return at.map((value, k) => value + (u[k] * Math.cos(strand) + v[k] * Math.sin(strand)) * radius) as Point;
-}
-
 function wordmark(random: Random, narrow: boolean): () => Point {
   const canvas = document.createElement('canvas');
   const lines = ['STROKE', 'UNIT'], fontSize = 200, width = 860, height = lines.length * 200 + 40;
@@ -108,8 +96,7 @@ function wordmark(random: Random, narrow: boolean): () => Point {
 export function createFormation(name: Formation, count: number, narrow: boolean): Float32Array {
   const random = seeded(FORMATIONS.indexOf(name) + 11);
   const next: () => Point = {
-    wordmark: () => wordmark(random, narrow), brain: () => () => brain(random),
-    knot: () => () => knot(random)
+    wordmark: () => wordmark(random, narrow), brain: () => () => brain(random)
   }[name]();
   const data = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {
