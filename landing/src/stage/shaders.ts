@@ -35,7 +35,7 @@ precision highp sampler2D;
 layout(location = 0) out vec4 outPosition;
 layout(location = 1) out vec4 outVelocity;
 uniform sampler2D uPosition, uVelocity, uFrom, uTo;
-uniform float uMix, uTime, uDelta, uAttraction, uNoise, uPointer, uWaveAge;
+uniform float uMix, uTime, uDelta, uAttraction, uNoise, uDrift, uPointer, uWaveAge;
 uniform bool uSnap;
 uniform vec3 uRayOrigin, uRayDirection, uWaveOrigin;
 ${NOISE}
@@ -52,9 +52,9 @@ void main() {
   if (uSnap) { outPosition = vec4(target, 0.0); outVelocity = vec4(0.0); return; }
 
   float transit = 4.0 * travel * (1.0 - travel);
-  vec3 p = target * 1.15 + vec3(0.0, 0.0, uTime * 0.13);
+  vec3 p = target * 1.15 + vec3(0.0, 0.0, uTime * 0.3);
   vec3 field = vec3(snoise(p), snoise(p + 31.4), snoise(p + 67.9));
-  target += field * (uNoise + transit * 0.28);
+  target += field * (uNoise + uDrift + transit * 0.28);
 
   vec3 force = (target - position) * uAttraction;
 

@@ -4,14 +4,13 @@ import {
   WebGLRenderer, WebGLRenderTarget, type IUniform
 } from 'three';
 import { createFormation, createLinks, FORMATIONS, REGIONS, type Formation } from './formations';
-import { DEFAULTS, MAX_COUNT, MIN_COUNT, type Settings } from './settings';
 import { linkFragment, linkVertex, pointFragment, pointVertex, quadVertex, simulationFragment } from './shaders';
 
-// มุมมองของแต่ละตอน: [หมุนต่อวินาที, มุมเงย, ความเข้มของเส้นเชื่อม]
-const VIEWS: Record<Formation, [number, number, number]> = {
-  random: [0.05, 0.1, 0.1], network: [0.09, 0.12, 0.34], brain: [0.1, 0.16, 0.03], knot: [0.14, -0.35, 0.02],
-  helix: [0.3, 0.08, 0.04], cube: [0.12, 0.46, 0.05], wordmark: [0, 0, 0.03]
+// มุมมองของแต่ละตอน: [หมุนต่อวินาที, มุมเงย, ความเข้มของเส้นเชื่อม, ระยะที่จุดลอยเอง]
+const VIEWS: Record<Formation, [number, number, number, number]> = {
+  wordmark: [0, 0, 0.03, 0.01], brain: [0.24, 0.16, 0.03, 0.03], knot: [0.3, -0.35, 0.02, 0.04]
 };
+const MAX_COUNT = 50000, MIN_COUNT = 2000;
 const LINK_NODES = 1300, LINK_NEIGHBOURS = 3, FIELD_OF_VIEW = 35;
 type Uniforms = Record<string, IUniform>;
 
@@ -33,8 +32,7 @@ export class ParticleStage {
   private side: number;
   private narrow: boolean;
 
-  private settings: Settings = { ...DEFAULTS };
-  private adaptiveCount: number;
+  private count: number;
   private progress = 0;
   private shifts: [number, number][] = [[0, 0]];
   private opacity = 1;
@@ -51,7 +49,6 @@ export class ParticleStage {
   private last = 0;
   private slowness: number[] = [];
   private raycaster = new Raycaster();
-  private listeners = new Set<(count: number) => void>();
   private cleanup: (() => void)[] = [];
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -67,7 +64,7 @@ export class ParticleStage {
     this.narrow = innerWidth < 900;
     const light = this.narrow || (navigator.hardwareConcurrency || 8) <= 4;
     this.side = Math.ceil(Math.sqrt(MAX_COUNT));
-    this.adaptiveCount = light ? 18000 : MAX_COUNT;
+    this.count = light ? 18000 : MAX_COUNT;
 
     const makeTarget = () => new WebGLRenderTarget(this.side, this.side, {
       count: 2, type, format: RGBAFormat, minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: false
@@ -82,7 +79,7 @@ export class ParticleStage {
     this.simulationMaterial = new ShaderMaterial({
       glslVersion: GLSL3, vertexShader: quadVertex, fragmentShader: simulationFragment, depthTest: false, depthWrite: false,
       uniforms: {
-        ...shared, uVelocity: { value: null }, uTime: { value: 0 }, uDelta: { value: 0 }, uAttraction: { value: 0 }, uNoise: { value: 0 },
+        ...shared, uVelocity: { value: null }, uTime: { value: 0 }, uDelta: { value: 0 }, uAttraction: { value: 20 }, uNoise: { value: 0.05 }, uDrift: { value: 0 },
         uWaveAge: { value: -1 }, uWaveOrigin: { value: new Vector3() }, uSnap: { value: true }
       }
     });
@@ -121,27 +118,11 @@ export class ParticleStage {
   setRegion(region: keyof typeof REGIONS | null) { if (region) this.region = REGIONS[region]; this.focusWanted = region ? 1 : 0; this.wake(); }
   private focusWanted = 0;
 
-  setSettings(settings: Settings) {
-    if (settings.count !== this.settings.count) { this.adaptiveCount = MAX_COUNT; this.slowness = []; }
-    this.settings = settings;
-    this.report();
-    this.wake();
-  }
-
   setPaused(paused: boolean) {
     this.paused = paused;
     this.last = 0;
     this.wake();
   }
-
-  onCount(listener: (count: number) => void) {
-    this.listeners.add(listener);
-    listener(this.count);
-    return () => { this.listeners.delete(listener); };
-  }
-
-  private get count() { return Math.round(Math.min(this.settings.count, this.adaptiveCount)); }
-  private report() { this.listeners.forEach((listener) => listener(this.count)); }
 
   // หยุดภาพแล้วยังต้องวาดใหม่เมื่อเลื่อนหน้า แต่ไม่วาดต่อเนื่อง
   private wake() { if (!this.frame && !document.hidden) this.frame = requestAnimationFrame(this.tick); }
@@ -191,15 +172,15 @@ export class ParticleStage {
     if (!this.paused) this.adapt(elapsed * 1000);
 
     const from = Math.min(FORMATIONS.length - 2, Math.floor(this.progress)), blend = this.progress - from;
-    const chosen = this.settings.formation;
-    const nearest = chosen ?? FORMATIONS[Math.round(this.progress)];
+    const nearest = FORMATIONS[Math.round(this.progress)];
     const uniforms = this.simulationMaterial.uniforms;
-    uniforms.uFrom.value = this.texture(chosen ?? FORMATIONS[from]);
-    uniforms.uTo.value = this.texture(chosen ?? FORMATIONS[from + 1]);
-    uniforms.uMix.value = chosen ? 1 : blend;
+    uniforms.uFrom.value = this.texture(FORMATIONS[from]);
+    uniforms.uTo.value = this.texture(FORMATIONS[from + 1]);
+    uniforms.uMix.value = blend;
+    uniforms.uDrift.value = VIEWS[FORMATIONS[from]][3] * (1 - blend) + VIEWS[FORMATIONS[from + 1]][3] * blend;
     this.connect(nearest);
 
-    this.turn(delta, chosen, from, blend);
+    this.turn(delta, from, blend);
     this.aim(delta);
 
     const visual = this.pointMaterial.uniforms, link = this.linkMaterial.uniforms;
@@ -213,10 +194,9 @@ export class ParticleStage {
     visual.uFocus.value = this.focus;
     const wantedLinks = VIEWS[nearest][2];
     link.uLinkBase.value += (wantedLinks - link.uLinkBase.value) * (this.paused ? 1 : 1 - Math.exp(-3 * delta));
-    link.uLink.value = this.settings.link;
 
     this.points.geometry.setDrawRange(0, this.count);
-    this.simulate(delta * this.settings.speed);
+    this.simulate(delta);
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.scene, this.camera);
 
@@ -233,8 +213,6 @@ export class ParticleStage {
     uniforms.uSnap.value = this.paused || !this.started;
     uniforms.uDelta.value = delta;
     uniforms.uTime.value += delta;
-    uniforms.uAttraction.value = this.settings.attraction;
-    uniforms.uNoise.value = this.settings.noise;
     if (this.wave.age >= 0) { this.wave.age += delta; if (this.wave.age > 3.5) this.wave.age = -1; }
     uniforms.uWaveAge.value = this.wave.age;
     this.renderer.setRenderTarget(write);
@@ -244,17 +222,18 @@ export class ParticleStage {
     this.started = true;
   }
 
-  private turn(delta: number, chosen: Formation | null, from: number, blend: number) {
-    const a = VIEWS[chosen ?? FORMATIONS[from]], b = VIEWS[chosen ?? FORMATIONS[from + 1]];
-    if (!this.paused) this.yaw += (a[0] + (b[0] - a[0]) * blend) * delta * this.settings.speed + this.spin.x * delta;
+  private turn(delta: number, from: number, blend: number) {
+    const a = VIEWS[FORMATIONS[from]], b = VIEWS[FORMATIONS[from + 1]];
+    if (!this.paused) this.yaw += (a[0] + (b[0] - a[0]) * blend) * delta + this.spin.x * delta;
     this.pitch = (this.pitch + this.spin.y * delta) * (this.dragging ? 1 : Math.exp(-0.5 * delta));
     this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch));
     if (!this.dragging) this.spin.multiplyScalar(Math.exp(-2.6 * delta));
     this.yaw = Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw));
-    // ชื่อหอผู้ป่วยต้องหันหน้าเข้าหาคนอ่าน
-    const facing = chosen ? (chosen === 'wordmark' ? 1 : 0) : from === FORMATIONS.length - 2 ? Math.min(1, blend * 1.25) : 0;
+    // ชื่อหอผู้ป่วยต้องหันหน้าเข้าหาคนอ่าน จึงแกว่งช้า ๆ แทนการหมุนรอบตัว
+    const facing = from === 0 ? Math.max(0, 1 - blend * 1.25) : 0, clock = this.simulationMaterial.uniforms.uTime.value;
     if (facing === 1 && !this.dragging) this.yaw *= Math.exp(-3 * delta);
-    this.group.rotation.set(a[1] + (b[1] - a[1]) * blend + this.pitch, this.yaw * (1 - facing * (this.dragging ? 0 : 0.85)), 0);
+    this.group.rotation.set(a[1] + (b[1] - a[1]) * blend + this.pitch + facing * Math.sin(clock * 0.7) * 0.1,
+      this.yaw * (1 - facing * (this.dragging ? 0 : 0.85)) + facing * Math.sin(clock * 0.9) * 0.38, 0);
     this.group.updateMatrixWorld();
   }
 
@@ -280,10 +259,9 @@ export class ParticleStage {
     if (average <= 24) return;
     const ratio = this.renderer.getPixelRatio();
     if (ratio > 1) this.renderer.setPixelRatio(Math.max(1, ratio * 0.75));
-    this.adaptiveCount = Math.max(MIN_COUNT, Math.round(this.count * (average > 50 ? 0.4 : 0.7)));
+    this.count = Math.max(MIN_COUNT, Math.round(this.count * (average > 50 ? 0.4 : 0.7)));
     this.size();
-    this.report();
-    if (this.adaptiveCount === MIN_COUNT && average > 90) this.setPaused(true);
+    if (this.count === MIN_COUNT && average > 90) this.setPaused(true);
   }
 
   private size() {
@@ -302,7 +280,9 @@ export class ParticleStage {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     const slope = Math.tan((FIELD_OF_VIEW / 2) * Math.PI / 180);
-    this.camera.position.z = Math.max(1.55 / slope, 1.25 / (slope * this.camera.aspect));
+    // จอกว้างแบ่งครึ่งซ้ายขวากับเนื้อหา จอแคบแบ่งบนล่าง ภาพจึงต้องพอดีส่วนของตัวเอง
+    const [tall, wide] = innerWidth < 900 ? [2.2, 1.25] : [1.55, 2.7];
+    this.camera.position.z = Math.max(tall, wide / this.camera.aspect) / slope;
     this.camera.updateProjectionMatrix();
     this.size();
     const narrow = innerWidth < 900;

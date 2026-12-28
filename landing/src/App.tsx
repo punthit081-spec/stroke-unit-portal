@@ -2,10 +2,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Evidence } from './sections/Evidence';
-import { Library } from './sections/Library';
-import { Playground } from './sections/Playground';
-import { Start } from './sections/Start';
 import { Territories } from './sections/Territories';
 import { TimeChart } from './sections/TimeChart';
 import type { ParticleStage } from './stage/ParticleStage';
@@ -13,15 +9,16 @@ import type { ParticleStage } from './stage/ParticleStage';
 gsap.registerPlugin(ScrollTrigger);
 
 // ตำแหน่งของโครงสร้างในแต่ละตอน [แนวนอน, แนวตั้ง] จอกว้างอยู่ฝั่งตรงข้ามเนื้อหา จอแคบอยู่เหนือเนื้อหา
-const WIDE: [number, number][] = [[0.4, 0], [-0.46, 0], [0.44, 0], [-0.5, 0], [0.74, 0], [0.42, 0], [0, 0.36]];
-const NARROW: [number, number][] = [[0, -0.86], ...Array.from({ length: 6 }, (): [number, number] => [0, 0.42])];
+const WIDE: [number, number][] = [[0.44, 0], [0.44, 0], [-0.5, 0]];
+const NARROW: [number, number] = [0, 0.42];
+// จอแคบ: ชื่อหออยู่กลางช่องว่างใต้ช่องล็อกอิน ไม่ว่าจอจะสูงเท่าไร
+function belowLogin(): [number, number] {
+  const login = document.querySelector('.hero-body')!.getBoundingClientRect().bottom + scrollY;
+  return [0, -Math.min(login, innerHeight) / innerHeight];
+}
 const CHAPTERS = [
-  { id: 'evidence', side: 'right', figure: 'ภาพที่ 2 เครือข่ายประสาท' },
-  { id: 'brain', side: 'left', figure: 'ภาพที่ 3 สมองแบบนามธรรม' },
-  { id: 'time', side: 'right', figure: 'ภาพที่ 4 ปมทอรัส เส้นเดียวที่วนไม่มีจุดจบ' },
-  { id: 'library', side: 'wide', figure: 'ภาพที่ 5 เกลียวคู่' },
-  { id: 'playground', side: 'left', figure: 'ภาพที่ 6 ลูกบาศก์ข้อมูล' },
-  { id: 'start', side: 'below', figure: '' }
+  { id: 'brain', side: 'left', figure: 'ภาพที่ 2 สมองแบบนามธรรม' },
+  { id: 'time', side: 'right', figure: 'ภาพที่ 3 ปมทอรัส เส้นเดียวที่วนไม่มีจุดจบ' }
 ] as const;
 const MOTION_KEY = 'stroke-landing-motion';
 
@@ -58,10 +55,10 @@ export function App() {
   useEffect(() => {
     if (!stage) return;
     const query = matchMedia('(min-width: 900px)');
-    const apply = () => stage.setShifts(query.matches ? WIDE : NARROW);
+    const apply = () => stage.setShifts(query.matches ? WIDE : [belowLogin(), NARROW, NARROW]);
     apply();
-    query.addEventListener('change', apply);
-    return () => query.removeEventListener('change', apply);
+    addEventListener('resize', apply);
+    return () => removeEventListener('resize', apply);
   }, [stage]);
 
   useLayoutEffect(() => {
@@ -91,10 +88,7 @@ export function App() {
     try { localStorage.setItem(MOTION_KEY, paused ? 'on' : 'off'); } catch { /* ใช้ได้เฉพาะครั้งนี้ */ }
     setPaused(!paused);
   };
-  const bodies = [
-    <Evidence />, <Territories stage={stage} active={active === 2} />, <TimeChart />, <Library />,
-    <Playground stage={stage} active={active === 5} paused={paused} />, <Start />
-  ];
+  const bodies = [<Territories stage={stage} active={active === 1} />, <TimeChart />];
   return (
     <>
       {createPortal(<button type="button" className="link-button" onClick={toggle} hidden={!stage}>{paused ? 'เล่นภาพ' : 'หยุดภาพ'}</button>, document.getElementById('motion')!)}
@@ -102,7 +96,7 @@ export function App() {
         {CHAPTERS.map(({ id, side, figure }, i) => (
           <section className={`chapter ${side}`} id={id} key={id} data-stage>
             <div className="chapter-body">{bodies[i]}</div>
-            {figure && <p className="figure-caption" data-stage>{figure}</p>}
+            <p className="figure-caption" data-stage>{figure}</p>
           </section>
         ))}
       </div>

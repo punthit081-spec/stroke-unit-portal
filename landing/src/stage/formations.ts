@@ -1,6 +1,6 @@
 // จุดเป้าหมายของแต่ละรูปทรง: Float32Array แบบ [x, y, z, ส่วน] ต่ออนุภาค
 // ลำดับของจุดสุ่มเสมอ แสดงแค่ส่วนแรกของรายการก็ยังเห็นรูปครบ
-export const FORMATIONS = ['random', 'network', 'brain', 'knot', 'helix', 'cube', 'wordmark'] as const;
+export const FORMATIONS = ['wordmark', 'brain', 'knot'] as const;
 export type Formation = (typeof FORMATIONS)[number];
 export const REGIONS = { mca: 1, aca: 2, pca: 3, vb: 4 } as const;
 
@@ -39,34 +39,6 @@ function noise(x: number, y: number, z: number) {
     mix(hash(xi, yi, k), hash(xi + 1, yi, k), u),
     mix(hash(xi, yi + 1, k), hash(xi + 1, yi + 1, k), u), v);
   return mix(layer(zi), layer(zi + 1), w) * 2 - 1;
-}
-
-// กระจายสุ่ม แต่หนาแน่นตรงที่ noise สองสนามตัดกัน จึงเห็นเป็นเส้นใยจาง ๆ ก่อนรวมเป็นเครือข่าย
-function randomCloud(random: Random): Point {
-  for (;;) {
-    const [x, y, z] = direction(random), r = 1.7 * Math.cbrt(random());
-    if (random() > 1 - smooth(1, 1.7, r)) continue;
-    const p: Point = [x * r * 1.12, y * r, z * r];
-    if (random() < 0.012) return p;
-    const a = noise(p[0] * 1.55, p[1] * 1.55, p[2] * 1.55), b = noise(p[0] * 1.55 + 40, p[1] * 1.55 + 17, p[2] * 1.55);
-    if (random() < Math.exp(-(a * a + b * b) * 260)) return p;
-  }
-}
-
-function network(random: Random): () => Point {
-  const nodes = Array.from({ length: 84 }, () => { const [x, y, z] = direction(random), r = 1.2 * Math.cbrt(random()); return [x * r, y * r, z * r]; });
-  const edges = nodes.flatMap((node, i) => nodes
-    .map((other, j) => ({ j, d: Math.hypot(node[0] - other[0], node[1] - other[1], node[2] - other[2]) }))
-    .filter(({ j }) => j !== i).sort((a, b) => a.d - b.d).slice(0, 4).map(({ j }) => [i, j]));
-  return () => {
-    if (random() < 0.42) {
-      const index = Math.floor(random() * nodes.length), node = nodes[index], size = 0.02 + 0.05 * hash(index, 7, 1);
-      return [node[0] + gaussian(random) * size, node[1] + gaussian(random) * size, node[2] + gaussian(random) * size];
-    }
-    const [a, b] = edges[Math.floor(random() * edges.length)], t = random(), bow = Math.sin(t * Math.PI) * 0.07 * (hash(a, b, 3) - 0.5);
-    const jitter = 0.007;
-    return [0, 1, 2].map((k) => mix(nodes[a][k], nodes[b][k], t) + bow + gaussian(random) * jitter) as Point;
-  };
 }
 
 // สมองแบบนามธรรม: สองซีก ร่องสมอง สมองน้อย และก้านสมอง  x = ข้าง, y = บน, z = หน้า
@@ -115,33 +87,9 @@ function knot(random: Random): Point {
   return at.map((value, k) => value + (u[k] * Math.cos(strand) + v[k] * Math.sin(strand)) * radius) as Point;
 }
 
-function helix(random: Random): Point {
-  const turns = 2.6, height = 2.7, radius = 0.44, blur = 0.022;
-  if (random() < 0.66) {
-    const strand = random() < 0.5 ? 0 : Math.PI * 0.86, t = random(), angle = t * turns * Math.PI * 2 + strand;
-    return [Math.cos(angle) * radius + gaussian(random) * blur, (t - 0.5) * height + gaussian(random) * blur, Math.sin(angle) * radius + gaussian(random) * blur];
-  }
-  const rungs = 30, t = (Math.floor(random() * rungs) + 0.5) / rungs, angle = t * turns * Math.PI * 2, along = random();
-  const a = [Math.cos(angle), Math.sin(angle)], b = [Math.cos(angle + Math.PI * 0.86), Math.sin(angle + Math.PI * 0.86)];
-  return [mix(a[0], b[0], along) * radius, (t - 0.5) * height + gaussian(random) * 0.007, mix(a[1], b[1], along) * radius];
-}
-
-function cube(random: Random): Point {
-  const cells = 15, size = 1.55;
-  for (;;) {
-    const cell = [0, 1, 2].map(() => Math.floor(random() * cells));
-    // ค่าของแต่ละช่องต่างกัน จึงเห็นเป็นข้อมูลที่มีโครงสร้าง ไม่ใช่ตารางทึบ
-    const value = noise(cell[0] * 0.31 + 4, cell[1] * 0.31, cell[2] * 0.31) * 0.5 + 0.5;
-    if (random() > value * value * 2.4) continue;
-    const spread = 0.004 + 0.016 * value;
-    return cell.map((k) => ((k + 0.5) / cells - 0.5) * size + (random() - 0.5) * 2 * spread) as Point;
-  }
-}
-
 function wordmark(random: Random, narrow: boolean): () => Point {
   const canvas = document.createElement('canvas');
-  const lines = narrow ? ['STROKE', 'UNIT'] : ['STROKE UNIT'];
-  const fontSize = 200, width = narrow ? 860 : 1360, height = lines.length * 200 + 40;
+  const lines = ['STROKE', 'UNIT'], fontSize = 200, width = 860, height = lines.length * 200 + 40;
   canvas.width = width; canvas.height = height;
   const context = canvas.getContext('2d', { willReadFrequently: true })!;
   context.font = `700 ${fontSize}px "IBM Plex Sans Thai", "Leelawadee UI", sans-serif`;
@@ -150,7 +98,7 @@ function wordmark(random: Random, narrow: boolean): () => Point {
   const { data } = context.getImageData(0, 0, width, height);
   const filled: number[] = [];
   for (let i = 3; i < data.length; i += 4) if (data[i] > 128) filled.push((i - 3) / 4);
-  const scale = (narrow ? 2.1 : 3.5) / width;
+  const scale = (narrow ? 2.1 : 2.75) / width;
   return () => {
     const pixel = filled[Math.floor(random() * filled.length)];
     return [((pixel % width) + random() - width / 2) * scale, (height / 2 - Math.floor(pixel / width) - random()) * scale, gaussian(random) * 0.02];
@@ -160,9 +108,8 @@ function wordmark(random: Random, narrow: boolean): () => Point {
 export function createFormation(name: Formation, count: number, narrow: boolean): Float32Array {
   const random = seeded(FORMATIONS.indexOf(name) + 11);
   const next: () => Point = {
-    random: () => () => randomCloud(random), network: () => network(random), brain: () => () => brain(random),
-    knot: () => () => knot(random), helix: () => () => helix(random), cube: () => () => cube(random),
-    wordmark: () => wordmark(random, narrow)
+    wordmark: () => wordmark(random, narrow), brain: () => () => brain(random),
+    knot: () => () => knot(random)
   }[name]();
   const data = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {

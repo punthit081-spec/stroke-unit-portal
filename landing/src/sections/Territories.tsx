@@ -30,9 +30,14 @@ export function Territories({ stage, active }: { stage: ParticleStage | null; ac
         <h3>{territory.name}</h3>
         <p className="english" lang="en">{territory.english}</p>
         <ul>{territory.signs.map((sign) => <li key={sign}>{sign}</li>)}</ul>
-        <p><strong>งานพยาบาล</strong> {territory.watch}</p>
       </div>
-      <p className="source">แบบย่อเพื่อการเรียนรู้ อาการจริงต่างกันไปในแต่ละคน <a href="/learning/territories/">เปิดบทเรียนฉบับเต็ม</a></p>
+      <p className="source">แบบย่อเพื่อการเรียนรู้ อาการจริงต่างกันไปในแต่ละคน</p>
+      <div className="elearning">
+        <h3 lang="en">Stroke E-learning</h3>
+        <p>แผนที่หลอดเลือด จำลองสมองขาดเลือด NIHSS การพยาบาล stroke และฝึกเคส</p>
+        <a className="btn btn-primary" href="/learning/">เข้าเรียน</a>
+        <small>เข้าสู่ระบบก่อนเข้าเรียน</small>
+      </div>
     </>
   );
 }
