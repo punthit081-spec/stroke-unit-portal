@@ -3,23 +3,21 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Order | Stroke Unit</title>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="/assets/portal.css" rel="stylesheet">
 <style>
-.wrap { max-width: 1440px; margin: 0 auto; padding: 0 12px; }
-.top { padding-top: 12px; padding-bottom: 12px; }
-.top nav { display: flex; justify-content: space-between; align-items: center; }
-.top nav a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--brand); font-weight: 500; }
-.link-button { min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--brand); font-weight: 500; cursor: pointer; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 16px; }
+.top { padding-top: 24px; padding-bottom: 16px; }
+.top .link-button, .line .link-button { color: var(--brand); }
 .title-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 24px; }
-.title-row h1 { font-size: 1.5rem; font-weight: 600; }
+.title-row h1 { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; }
 .updated { margin: 0; color: var(--subtle); font-size: .875rem; }
 .scope { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .scope label { display: grid; font-size: .875rem; color: var(--subtle); }
 .scope .input { font-size: 1rem; color: var(--heading); }
 .scope-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; padding: 8px 16px; border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-weight: 500; }
 
-.bar { position: sticky; top: 0; z-index: 10; background: var(--surface); border-block: 1px solid var(--border); }
+.bar { position: sticky; top: 0; z-index: 10; background: var(--canvas); border-block: 1px solid var(--heading); }
 .bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 320px; }
 .filter { padding: 6px 12px; }
@@ -28,10 +26,10 @@
 .main-actions { display: flex; gap: 8px; }
 
 .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); align-items: start; gap: 16px; padding-top: 16px; padding-bottom: 88px; }
-.patient { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-.patient > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 16px; background: var(--muted); }
-.patient h2 { min-width: 0; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; }
-.patient h2 strong { margin-right: 6px; font-size: 1.125rem; font-weight: 700; white-space: nowrap; }
+.patient { background: var(--surface); border: 1px solid var(--border); border-top-color: var(--heading); }
+.patient > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--border); }
+.patient h2 { min-width: 0; font-size: 1.0625rem; font-weight: 500; overflow-wrap: anywhere; }
+.patient h2 strong { margin-right: 6px; font-size: 1.25rem; font-weight: 700; white-space: nowrap; }
 .patient > header .btn { flex: none; padding: 6px 12px; }
 .bed-warning { margin: 0; padding: 8px 16px; background: var(--warn-soft); color: var(--warn); font-size: .9375rem; }
 
@@ -45,7 +43,7 @@
 .order-actions { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; }
 .order-actions .btn { padding: 6px 12px; }
 .times { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-.times li { padding: 3px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: .9375rem; overflow-wrap: anywhere; }
+.times li { padding: 3px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: .9375rem; overflow-wrap: anywhere; }
 .times .clock { font-weight: 600; font-variant-numeric: tabular-nums; }
 .times .result { color: var(--heading); font-size: 1.0625rem; font-weight: 700; }
 .times [data-state="done"] { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
@@ -58,9 +56,6 @@
 .empty { grid-column: 1 / -1; margin: 40px 0; text-align: center; }
 .empty h2 { font-size: 1.125rem; font-weight: 600; }
 
-dialog { width: min(100% - 24px, 480px); max-height: calc(100dvh - 24px); padding: 20px; border: 0; border-radius: 16px; color: var(--text); background: var(--surface); }
-dialog::backdrop { background: rgb(31 42 68 / .5); }
-dialog h2 { font-size: 1.25rem; font-weight: 600; }
 .choices { display: grid; gap: 8px; }
 .choices .btn { text-align: left; }
 .choices small { display: block; font-weight: 400; }
@@ -71,7 +66,7 @@ dialog h2 { font-size: 1.25rem; font-weight: 600; }
 .share-item .input { min-width: 0; width: 100%; font-size: .875rem; }
 .share-item a { display: inline-flex; align-items: center; text-decoration: none; }
 
-#formDialog { width: min(100%, 600px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border-radius: 0; }
+#formDialog { width: min(100%, 600px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border-width: 0 0 0 1px; border-radius: 0; }
 #orderForm { display: flex; flex-direction: column; height: 100%; }
 .form-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .form-head p { margin: 0; color: var(--subtle); }
@@ -92,8 +87,8 @@ dialog h2 { font-size: 1.25rem; font-weight: 600; }
 .time-chips .btn { min-width: 62px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
 .btn[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
 .line-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
-.warning { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: .9375rem; }
-.error { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-weight: 500; }
+.warning { margin: 0; padding: 8px 12px; border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-size: .9375rem; }
+.error { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius); background: var(--danger-soft); color: var(--danger); font-weight: 500; }
 .error a { color: inherit; }
 
 .toast { position: fixed; z-index: 20; left: 50%; bottom: 16px; translate: -50% 0; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 24px); padding: 6px 8px 6px 20px; border-radius: var(--radius); background: var(--heading); color: #fff; }
@@ -104,7 +99,7 @@ dialog h2 { font-size: 1.25rem; font-weight: 600; }
   .main-actions, .main-actions .btn { flex: 1; }
   .scope { display: grid; grid-template-columns: 1fr 1fr; margin-left: 0; width: 100%; }
   .scope .input { width: 100%; min-width: 0; padding-left: 10px; padding-right: 6px; }
-  .filters { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 3px 12px; }
+  .filters { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 3px 16px; scrollbar-width: none; }
   .filter { flex: none; }
   .order-actions { flex: 1 1 100%; }
 }
@@ -112,8 +107,12 @@ dialog h2 { font-size: 1.25rem; font-weight: 600; }
 </head>
 <body>
 <div class="notice" id="notice" role="alert" hidden></div>
-<header class="wrap top">
-  <nav aria-label="เมนู"><a href="index.html">กลับหน้าแรก</a><button class="link-button" id="logout" type="button">ออกจากระบบ</button></nav>
+<header class="site-head"><div>
+  <a class="site-name" href="index.html">Stroke Unit</a>
+  <nav aria-label="เมนูหลัก"><a href="index.html">เวรนี้</a><a href="order.html" aria-current="page">กระดาน order</a><a href="/learning/">บทเรียน</a><a id="adminLink" href="admin.html" hidden>ผู้ดูแลระบบ</a></nav>
+  <div class="site-user"><button class="link-button" id="changePassword" type="button" hidden>เปลี่ยนรหัสผ่าน</button><button class="link-button" id="logout" type="button">ออกจากระบบ</button></div>
+</div></header>
+<div class="wrap top">
   <div class="title-row">
     <div><h1 id="title">Order</h1><p class="updated" id="updated">กำลังโหลด</p></div>
     <div class="scope">
@@ -124,7 +123,7 @@ dialog h2 { font-size: 1.25rem; font-weight: 600; }
     </div>
   </div>
   <div class="scope-hint" id="scopeHint" role="status" hidden><span id="scopeHintText"></span><button class="btn" id="goCurrent" type="button"></button></div>
-</header>
+</div>
 <div class="bar"><div class="wrap">
   <div class="filters" id="filters" role="group" aria-label="กรองรายการ"></div>
   <div class="main-actions">
@@ -184,6 +183,7 @@ dialog h2 { font-size: 1.25rem; font-weight: 600; }
 </dialog>
 <div class="toast" id="toast" role="status" hidden><p id="toastText"></p><button class="btn" id="toastUndo" type="button">เลิกทำ</button></div>
 
+<script src="/assets/site.js"></script>
 <script src="/assets/shift-tasks.js"></script>
 <script src="/assets/incharge.js"></script>
 <script src="/assets/incharge-form.js"></script>

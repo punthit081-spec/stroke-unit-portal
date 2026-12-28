@@ -3,36 +3,29 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ผล DTX</title>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/assets/portal.css" rel="stylesheet">
 <style>
-body{font-family:Prompt,sans-serif;margin:0;background:#f0f6ff;color:#0f172a}
-.wrap{max-width:1000px;margin:20px auto;padding:0 16px}
-.top{background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:16px 20px;margin-bottom:14px;box-shadow:0 4px 16px rgba(15,23,42,.06)}
-h1{margin:0 0 4px;font-size:1.6rem;color:#1d4ed8}
-.period{font-size:1rem;font-weight:500;color:#334155}
-.card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,.05);overflow-x:auto}
-table{width:100%;border-collapse:collapse}
-th{background:#f8faff;padding:14px 16px;text-align:center;font-size:1rem;font-weight:600;color:#334155;border-bottom:1px solid #e2e8f0}
-th.left{text-align:left}
-td{padding:16px;border-bottom:1px solid #f1f5f9;vertical-align:middle;font-size:1rem}
-td.bed{font-size:1.2rem;font-weight:700;color:#1e3a8a;text-align:center;width:70px}
-td.name{font-size:1.1rem;font-weight:500}
-td.val{text-align:center;min-width:90px}
-.num{font-size:1.5rem;font-weight:700;line-height:1.2}
-.num.normal{color:var(--color-text-primary, #0f172a)}
-.num.low{color:#dc2626}
-.num.high{color:#d97706}
-.badge{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;margin-top:2px}
-.badge.low{background:#fee2e2;color:#dc2626}
-.badge.high{background:#fef3c7;color:#d97706}
-.action{font-size:.82rem;color:#475569;margin-top:4px;font-style:italic}
-.dash{color:#cbd5e1;font-size:1.2rem}
-.update-bar{text-align:center;margin-top:12px;font-size:.85rem;color:#64748b}
-.update-bar .stale{display:block;color:#991b1b;font-weight:600}
-.unticked{font-size:.75rem;color:#475569}
-.urgent-badge{background:#b91c1c;color:#fff;font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:4px}
-.countdown{font-weight:600;color:#2563eb}
-tr:last-child td{border-bottom:none}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+.wrap h1 { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; }
+.period { margin-bottom: 16px; }
+.card { overflow-x: auto; border-top: 1px solid var(--heading); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--heading); color: var(--heading); font: 600 1rem/1.3 var(--display); text-align: left; }
+td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--border); }
+td.bed { width: 70px; color: var(--heading); font: 700 1.25rem/1.3 var(--display); }
+td.name { font-size: 1.0625rem; font-weight: 500; min-width: 104px; overflow-wrap: break-word; }
+.message { padding: 28px 0; color: var(--subtle); }
+.message.error { color: var(--danger); font-weight: 500; }
+.update-bar { margin-top: 14px; color: var(--subtle); font-size: .9375rem; }
+.update-bar .stale { display: block; color: var(--danger); font-weight: 600; }
+.countdown { font-variant-numeric: tabular-nums; }
+th:nth-child(n+3), td.val { min-width: 96px; text-align: center; }
+.num { color: var(--heading); font: 600 1.625rem/1.2 var(--display); }
+.num.low { color: var(--danger); }
+.num.high { color: var(--warn); }
+.action, .unticked { margin-top: 4px; color: var(--subtle); font-size: .875rem; }
+.dash { color: var(--control); font-size: 1.2rem; }
 </style>
 </head>
 <body>
@@ -45,8 +38,8 @@ tr:last-child td{border-bottom:none}
     <table>
       <thead>
         <tr>
-          <th class="left" style="width:70px">เตียง</th>
-          <th class="left">ชื่อ</th>
+          <th>เตียง</th>
+          <th>ชื่อ</th>
         </tr>
       </thead>
       <tbody id="rows"></tbody>
@@ -66,10 +59,10 @@ function bedNum(b){const m=String(b).match(/\d+/);return m?parseInt(m[0],10):999
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
 async function load(){
-  if(!token){rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>ไม่พบ token</td></tr>";return;}
+  if(!token){rowsEl.innerHTML="<tr><td colspan='10' class='message error'>ไม่พบ token</td></tr>";return;}
   const r=await fetch(`/api/orders/shared/${encodeURIComponent(token)}/dtx`);
   if(!r.ok&&r.status!==401) throw new Error(`HTTP ${r.status}`);
-  if(r.status===401){rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>ลิงก์หมดอายุหรือไม่ถูกต้อง</td></tr>";return;}
+  if(r.status===401){rowsEl.innerHTML="<tr><td colspan='10' class='message error'>ลิงก์หมดอายุหรือไม่ถูกต้อง</td></tr>";return;}
   const d=await r.json();
 
   periodEl.textContent=`วันที่ ${d.date} | เวร${shiftLabel(d.shift)}`;
@@ -87,8 +80,8 @@ async function load(){
   /* อัปเดต header */
   const thead=document.querySelector('thead tr');
   thead.innerHTML=`
-    <th class="left" style="width:70px">เตียง</th>
-    <th class="left">ชื่อ</th>
+    <th>เตียง</th>
+    <th>ชื่อ</th>
     ${times.map(t=>`<th>${t==='done'?'ไม่ระบุเวลา':esc(t)}</th>`).join('')}
   `;
 
@@ -97,7 +90,7 @@ async function load(){
 
   rowsEl.innerHTML='';
   if(!sorted.length){
-    rowsEl.innerHTML=`<tr><td colspan="${2+times.length}" style="text-align:center;color:#64748b;padding:24px">ไม่มี order DTX ในเวรนี้</td></tr>`;
+    rowsEl.innerHTML=`<tr><td colspan="${2+times.length}" class="message">ไม่มี order DTX ในเวรนี้</td></tr>`;
     return;
   }
 
@@ -113,13 +106,13 @@ async function load(){
 
       if(!isScheduled) return `<td class="val"><span class="dash">—</span></td>`;
       if(!note&&o.status==='cancelled') return `<td class="val">ยกเลิก</td>`;
-      if(!note) return isDone?`<td class="val">ทำแล้ว<div class="unticked">ไม่ได้กรอกค่า</div></td>`:`<td class="val"><span class="dash" style="color:#64748b" role="img" aria-label="ยังไม่ได้ทำ">○</span></td>`;
+      if(!note) return isDone?`<td class="val">ทำแล้ว<div class="unticked">ไม่ได้กรอกค่า</div></td>`:`<td class="val"><span class="dash" role="img" aria-label="ยังไม่ได้ทำ">○</span></td>`;
 
       const cls=ShiftTasks.classifyDtx(note);
 
       let badge='';
-      if(cls==='low') badge=`<div><span class="badge low">ต่ำ</span></div>`;
-      if(cls==='high') badge=`<div><span class="badge high">สูง</span></div>`;
+      if(cls==='low') badge=`<div><span class="badge badge-low">ต่ำ</span></div>`;
+      if(cls==='high') badge=`<div><span class="badge badge-high">สูง</span></div>`;
 
       /* แยกค่าตัวเลขกับ action ออกจากกัน */
       const parts=String(note).split(/\s*[\/,]\s*/);
@@ -136,7 +129,7 @@ async function load(){
 
     rowsEl.innerHTML+=`<tr>
       <td class="bed">${esc(o.bed)}</td>
-      <td class="name">${o.priority==='urgent'?'<span class="urgent-badge">ด่วน</span> ':''}${esc(o.patientName)}</td>
+      <td class="name">${o.priority==='urgent'?'<span class="badge badge-urgent">ด่วน</span> ':''}${esc(o.patientName)}</td>
       ${cells}
     </tr>`;
   });
@@ -162,7 +155,7 @@ async function refresh(){
   }catch(e){
     console.error(e);
     if(lastLoaded) staleEl.textContent=`โหลดข้อมูลใหม่ไม่ได้ ตารางนี้เป็นข้อมูลเมื่อ ${lastLoaded}`;
-    else rowsEl.innerHTML="<tr><td colspan='10' style='text-align:center;color:#dc2626;padding:20px'>โหลดข้อมูลไม่สำเร็จ</td></tr>";
+    else rowsEl.innerHTML="<tr><td colspan='10' class='message error'>โหลดข้อมูลไม่สำเร็จ</td></tr>";
   }
 }
 refresh();

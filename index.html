@@ -3,71 +3,100 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>เวรนี้ | Stroke Unit</title>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="/assets/portal.css" rel="stylesheet">
 <style>
-.wrap { max-width: 1120px; margin: 0 auto; padding: 12px 16px 48px; }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.top p { margin: 0; color: var(--brand); font-size: 1.125rem; font-weight: 600; }
-.link-button { min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--brand); font-weight: 500; cursor: pointer; }
-.title-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin: 8px 0 20px; }
-.title-row h1 { font-size: 1.75rem; font-weight: 600; }
-.updated { margin: 0; color: var(--subtle); font-size: .875rem; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 28px 16px 72px; }
+.title-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; margin-bottom: 24px; }
+.title-row h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
+.updated { margin: 4px 0 0; color: var(--subtle); font-size: .9375rem; }
 .main-actions { display: flex; gap: 8px; }
 .main-actions a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 
 ul { margin: 0; padding: 0; list-style: none; }
-.carry { min-height: var(--tap); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin: 0 0 16px; padding: 4px 16px; border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-weight: 500; }
+.carry { min-height: var(--tap); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin: 0 0 20px; padding: 4px 16px; background: var(--warn-soft); color: var(--warn); font-weight: 500; }
 .carry a { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; }
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.tiles a { display: block; height: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-weight: 500; text-decoration: none; }
-.tiles a:hover { border-color: var(--control); }
-.tiles strong { display: block; color: var(--heading); font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.tiles [data-alert="true"] { border-color: var(--danger); }
-.tiles [data-alert="true"], .tiles [data-alert="true"] strong { color: var(--danger); }
-.progress { display: grid; gap: 6px; margin: 16px 0 28px; }
-progress { width: 100%; height: 10px; border: 0; border-radius: 5px; overflow: hidden; background: var(--border); accent-color: var(--ok); }
-progress::-webkit-progress-bar { background: var(--border); }
-progress::-webkit-progress-value { background: var(--ok); }
-progress::-moz-progress-bar { background: var(--ok); }
 
-.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; align-items: start; }
+/* แกนเวลา: 1 จุด = งาน 1 อย่าง วางตามเวลาที่ต้องทำ */
+.timeline { margin: 0 0 32px; }
+.plot { position: relative; display: flex; gap: 20px; padding-top: 24px; }
+.untimed { flex: none; max-width: 84px; }
+.axis { position: relative; flex: 1; min-width: 0; margin-right: 18px; }
+.slots { position: relative; height: 104px; border-bottom: 1px solid var(--heading); }
+.slot { position: absolute; bottom: 5px; height: 98px; translate: -5px 0; }
+.slot, .untimed .slots { display: flex; flex-flow: column-reverse wrap; align-content: start; gap: 3px; }
+.untimed .slots { padding-bottom: 5px; }
+.dot { width: 11px; height: 11px; border: 1.5px solid var(--control); border-radius: 50%; background: var(--surface); }
+.dot[data-state="done"] { border-color: var(--heading); background: var(--heading); }
+.dot[data-state="due"] { border-color: var(--brand); background: var(--brand); }
+.dot[data-state="late"] { border-color: var(--danger); background: var(--danger); }
+.hours { position: relative; height: 28px; color: var(--subtle); font: 400 .875rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.hours span { position: absolute; top: 9px; translate: -50% 0; }
+.hours span:first-child { translate: 0 0; }
+.hours span::before { content: ""; position: absolute; top: -9px; left: 50%; height: 5px; border-left: 1px solid var(--heading); }
+.hours span:first-child::before { left: 0; }
+.untimed p { margin: 9px 0 0; color: var(--subtle); font: 400 .875rem/1.2 var(--display); }
+.now { position: absolute; top: -24px; bottom: 0; border-left: 1.5px solid var(--brand); }
+.now span { position: absolute; top: -2px; left: 6px; color: var(--brand); font: 600 .875rem/1 var(--display); white-space: nowrap; }
+.now[data-flip="true"] span { left: auto; right: 6px; }
+.timeline figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 8px; font-size: .9375rem; }
+.timeline figcaption b { margin-right: auto; color: var(--heading); font: 600 1.0625rem/1.4 var(--display); }
+.key { display: inline-flex; align-items: center; gap: 7px; color: var(--subtle); }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--heading); }
+.tiles li + li { border-left: 1px solid var(--border); }
+.tiles a { display: block; height: 100%; padding: 12px 16px 14px; color: var(--text); font: 500 1rem/1.4 var(--display); text-decoration: none; }
+.tiles li:first-child a { padding-left: 0; }
+.tiles a:hover { color: var(--brand); }
+.tiles strong { display: block; color: var(--heading); font-size: 2.75rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tiles a:hover strong { color: inherit; }
+.tiles [data-alert="true"], .tiles [data-alert="true"] strong { color: var(--danger); }
+
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 40px; align-items: start; margin-top: 36px; }
 .columns section { min-width: 0; }
-.wrap h2 { margin-bottom: 10px; font-size: 1.25rem; font-weight: 600; }
-.patients { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow-wrap: anywhere; }
-.patients > li { padding: 12px 16px; }
-.patients > li + li { border-top: 1px solid var(--border); }
-.patients h3 { font-size: 1rem; font-weight: 500; }
+.wrap h2 { padding-bottom: 10px; border-bottom: 1px solid var(--heading); font-size: 1.25rem; font-weight: 600; }
+.patients { overflow-wrap: anywhere; }
+.patients > li { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.patients h3 { font-size: 1.0625rem; font-weight: 500; }
 .patients h3 strong { margin-right: 4px; font-weight: 700; }
 .patients ul li { margin-top: 4px; }
 .patients b { color: var(--heading); font-weight: 600; }
 .late { color: var(--danger); font-weight: 500; white-space: nowrap; }
-.empty { margin: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--subtle); }
+.empty { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--border); color: var(--subtle); }
 
-.links { margin-top: 36px; }
-.links ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px 12px; }
-.links a { display: block; height: 100%; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--brand); font-weight: 500; text-decoration: none; }
-.links a:hover { border-color: var(--brand); }
-.links small { display: block; color: var(--subtle); font-size: .875rem; font-weight: 400; }
+.links { margin-top: 56px; }
+.links ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0 40px; }
+.links a { display: block; height: 100%; padding: 12px 0; border-bottom: 1px solid var(--border); color: var(--heading); font: 500 1.0625rem/1.4 var(--display); text-decoration: none; }
+.links a:hover { border-color: var(--brand); color: var(--brand); }
+.links small { display: block; color: var(--subtle); font: 400 .9375rem/1.4 var(--reading); }
 @media (max-width: 759px) {
-  .tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .tiles li:nth-child(3) { border-left: 0; }
+  .tiles li:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .tiles li:nth-child(3) a { padding-left: 0; }
   .columns { grid-template-columns: 1fr; }
   .main-actions { width: 100%; }
   .main-actions a { flex: 1; }
+  .hours span:nth-child(even) { visibility: hidden; }
+  .timeline figcaption b { flex: 1 1 100%; }
+  .plot { gap: 12px; }
 }
+@media (min-width: 700px) { .wrap { padding-left: 24px; padding-right: 24px; } }
 </style>
 </head>
 <body>
 <div class="notice" id="notice" role="alert" hidden></div>
+<header class="site-head"><div>
+  <a class="site-name" href="index.html">Stroke Unit</a>
+  <nav aria-label="เมนูหลัก"><a href="index.html" aria-current="page">เวรนี้</a><a href="order.html">กระดาน order</a><a href="/learning/">บทเรียน</a><a id="adminLink" href="admin.html" hidden>ผู้ดูแลระบบ</a></nav>
+  <div class="site-user"><button class="link-button" id="changePassword" type="button" hidden>เปลี่ยนรหัสผ่าน</button><button class="link-button" id="logout" type="button">ออกจากระบบ</button></div>
+</div></header>
 <div class="wrap">
-  <header>
-    <div class="top"><p>Stroke Unit</p><button class="link-button" id="logout" type="button">ออกจากระบบ</button></div>
+  <main>
     <div class="title-row">
       <div><h1 id="title">เวรนี้</h1><p class="updated" id="updated">กำลังโหลด</p></div>
       <div class="main-actions"><a class="btn" href="order.html">กระดาน order</a><a class="btn btn-primary" href="order.html?new=1">รับ order</a></div>
     </div>
-  </header>
-  <main>
     <div id="overview"></div>
     <nav class="links" aria-labelledby="linksTitle">
       <h2 id="linksTitle">ลิงก์ที่ใช้ในวอร์ด</h2>
@@ -84,6 +113,7 @@ progress::-moz-progress-bar { background: var(--ok); }
     </nav>
   </main>
 </div>
+<script src="/assets/site.js"></script>
 <script src="/assets/shift-tasks.js"></script>
 <script src="/assets/home.js"></script>
 </body>
