@@ -53,6 +53,7 @@ const saveErrorText = (error) => (error.unknown
 
 let scope = currentScope(new Date());   // เวรที่กำลังดู
 let orders = null;                      // null = ยังโหลดเวรนี้ไม่เสร็จ
+let previousOpen = 0;                   // จำนวนงานค้างของเวรก่อนหน้า, null = โหลดไม่สำเร็จ จึงไม่รู้
 let previousPatients = [];              // จากเวรก่อนหน้า ไว้เลือกแทนการพิมพ์ชื่อใหม่
 let filter = 'all';
 let shown = '';
@@ -83,15 +84,20 @@ async function loadOrders() {
 async function loadPreviousPatients() {
   const loading = scope;
   previousPatients = [];
+  previousOpen = 0;
   try {
     const { date, shift } = previousScope(loading);
     const data = await api(`/api/orders?date=${date}&shift=${shift}`);
-    if (sameScope(loading, scope)) previousPatients = data.orders;
+    if (!sameScope(loading, scope)) return;
+    previousPatients = data.orders;
+    previousOpen = data.orders.filter((order) => orderFlags(order, { date, shift }, new Date()).open).length;
     if ($('formDialog').open) renderPatientChoices();
   } catch (error) {
-    // แค่ตัวช่วยเลือกชื่อ พิมพ์เองได้ จึงไม่ต้องเตือน
+    // ชื่อผู้ป่วยพิมพ์เองได้ แต่ต้องบอกว่าไม่รู้เรื่องงานค้าง ไม่ให้เข้าใจว่าไม่มี
+    if (sameScope(loading, scope)) previousOpen = null;
     console.error(error);
   }
+  renderScopeHint(new Date());
 }
 
 function openScope(next, view = 'all') {
@@ -100,7 +106,6 @@ function openScope(next, view = 'all') {
   filter = view;
   $('orderDate').value = scope.date;
   $('shift').value = scope.shift;
-  $('title').textContent = `Order ${scopeLabel(scope)}`;
   render();
   loadOrders();
   loadPreviousPatients();
@@ -263,8 +268,14 @@ function renderScopeHint(now) {
   $('scopeHint').hidden = sameScope(scope, current);
   $('scopeHintText').textContent = `กำลังดู${scopeLabel(scope)} แต่ตอนนี้เป็น${scopeLabel(current)}`;
   $('goCurrent').textContent = `ไปเวร${SHIFT_LABELS[current.shift]}ปัจจุบัน`;
+  // งานค้างของเวรก่อน บอกเฉพาะตอนดูเวรปัจจุบัน
+  $('carry').hidden = previousOpen === 0 || !sameScope(scope, current);
+  $('carryText').textContent = previousOpen === null
+    ? `โหลดข้อมูล${scopeLabel(previousScope(scope))} ไม่สำเร็จ จึงยังไม่รู้ว่ามีงานค้างหรือไม่`
+    : `${scopeLabel(previousScope(scope))} มี ${previousOpen} รายการที่ยังไม่ได้ติ๊กว่าทำครบ`;
 }
 $('goCurrent').addEventListener('click', () => openScope(currentScope(new Date())));
+$('goPrevious').addEventListener('click', () => openScope(previousScope(scope), 'open'));
 
 /* ---------- กล่องถามและข้อความพร้อมเลิกทำ ---------- */
 
@@ -401,7 +412,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadOrders(); });
 setInterval(loadOrders, 10000);
 
-// หน้าแรกส่งมาพร้อมตัวกรองหรือเวรที่ต้องการดู ใช้ครั้งเดียว รีเฟรชแล้วกลับมาเวรปัจจุบัน
+// ลิงก์ที่ระบุตัวกรองหรือเวรที่ต้องการดู ใช้ครั้งเดียว รีเฟรชแล้วกลับมาเวรปัจจุบัน
 const asked = Object.fromEntries(new URLSearchParams(location.search));
 history.replaceState(null, '', location.pathname);
 const askedScope = /^\d{4}-\d{2}-\d{2}$/.test(asked.date) && Object.hasOwn(SHIFT_LABELS, asked.shift || '');

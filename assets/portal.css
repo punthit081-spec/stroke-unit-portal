@@ -80,21 +80,31 @@ button, summary, .btn, .badge { font-family: var(--display); }
 .notice { padding: 10px 16px; background: var(--danger); color: #fff; font-weight: 500; }
 
 /* หัวเว็บของหน้าที่ต้องล็อกอิน */
-.site-head { background: var(--surface); border-bottom: 1px solid var(--heading); }
+.site-head { position: relative; background: var(--surface); border-bottom: 1px solid var(--heading); }
 .site-head > div { display: flex; align-items: center; gap: 0 28px; max-width: 1440px; margin: 0 auto; padding: 0 16px; }
 .site-name { flex: none; color: var(--heading); font: 700 1.125rem/1 var(--display); letter-spacing: -.01em; text-decoration: none; }
 .site-head nav { display: flex; flex: 1; gap: 0 22px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.site-head nav a, .link-button {
+.site-head nav a, .menu-button, .link-button {
   display: inline-flex; flex: none; align-items: center; min-height: var(--tap); padding: 0;
   border: 0; background: none; color: var(--text); font: 500 1rem/1.3 var(--display); text-decoration: none; cursor: pointer;
 }
-.site-head nav a { border-block: 3px solid transparent; }
-.site-head nav a:hover, .link-button:hover { color: var(--brand); }
-.site-head nav a[aria-current] { color: var(--brand); border-bottom-color: var(--brand); }
+.site-head nav a, .menu-button { border-block: 3px solid transparent; }
+.menu-button::after { content: ""; width: 7px; height: 7px; margin: -4px 2px 0 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+.menu-button[aria-expanded="true"]::after { margin-top: 4px; rotate: 225deg; }
+.site-head nav a:hover, .menu-button:hover, .menu-button[aria-expanded="true"], .link-button:hover { color: var(--brand); }
+.site-head nav [aria-current] { color: var(--brand); border-bottom-color: var(--brand); }
+/* เมนูข้อมูลหอ แยกตามหมวดงาน เปิดได้จากทุกหน้า */
+.site-head > .site-menu { position: absolute; z-index: 30; inset: 100% 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 0 40px; max-width: none; margin-top: 1px; padding: 20px max(24px, calc((100% - 1392px) / 2)) 28px; background: var(--surface); border-bottom: 1px solid var(--heading); }
+.site-menu h2 { padding-bottom: 6px; border-bottom: 3px solid var(--brand); font-size: 1rem; font-weight: 600; }
+.site-menu section:nth-child(2) h2 { border-color: #1fbfa0; }
+.site-menu section:nth-child(3) h2 { border-color: #ff7a66; }
+.site-menu a { display: flex; align-items: center; min-height: var(--tap); border-bottom: 1px solid var(--border); color: var(--text); font: 500 1rem/1.3 var(--display); text-decoration: none; }
+.site-menu a:hover { border-color: var(--brand); color: var(--brand); }
 .site-head .site-user { display: flex; flex: none; gap: 0 20px; }
 @media (min-width: 700px) { .site-head > div { padding: 0 24px; } }
 @media (max-width: 699px) {
   .site-head > div { flex-wrap: wrap; justify-content: space-between; }
+  .site-head > .site-menu { grid-template-columns: minmax(0, 1fr); gap: 16px; max-height: calc(100dvh - 100px); padding: 16px; overflow-y: auto; }
   .site-head nav { order: 3; flex: 1 1 100%; margin: 0 -16px; padding: 0 16px; border-top: 1px solid var(--border); }
 }
 
@@ -129,3 +139,11 @@ dialog h2 { font-size: 1.25rem; font-weight: 600; }
   .sections a { flex: none; border-bottom: 0; }
 }
 dialog.wide { width: min(100% - 24px, 1080px); }
+
+/* สีประจำช่องและหมวด: --tint พื้น, --ink ตัวหนังสือ ใช้คู่กับภาพใน art.svg */
+.blue { --tint: #d8e8ff; --ink: #0a3fa8; }
+.coral { --tint: #ffdfd8; --ink: #a02a1b; }
+.teal { --tint: #cdf3e8; --ink: #075f4e; }
+.amber { --tint: #ffe9b8; --ink: #7a4300; }
+.violet { --tint: #e6deff; --ink: #4a2fa3; }
+.pink { --tint: #ffd9ea; --ink: #97195d; }

@@ -193,69 +193,6 @@ const ShiftTasks = (() => {
     };
   }
 
-  // รวมรายการของผู้ป่วยคนเดียวกัน คนที่มีเรื่องสำคัญกว่าขึ้นก่อน
-  function byPatient(items) {
-    const patients = new Map();
-    for (const item of [...items].sort((a, b) => a.rank - b.rank)) {
-      const { bed, patientName } = item.order;
-      const key = JSON.stringify([bed, patientName]);
-      if (!patients.has(key)) patients.set(key, { bed, patientName, items: [] });
-      patients.get(key).items.push(item);
-    }
-    return [...patients.values()].sort((a, b) => a.items[0].rank - b.items[0].rank || byBed(a.bed, b.bed));
-  }
-
-  function shiftSummary(orders, scope, now) {
-    const counts = { open: 0, late: 0, urgent: 0, dtx: 0, confirm: 0 };
-    const attention = [];
-    const next = [];
-    let done = 0, open = 0;
-    for (const order of orders) {
-      const flags = orderFlags(order, scope, now);
-      for (const key of Object.keys(counts)) counts[key] += flags[key];
-      for (const time of timesOf(order)) {
-        const state = taskState(order, time, scope, now);
-        const isOpenNow = isOpenTime(order, time, scope);
-        if (isOpenNow) open += 1;
-        else if (state === 'done' && order.status !== 'cancelled') done += 1;
-
-        const urgent = isOpenNow && order.priority === 'urgent';
-        const item = { order, time, state, urgent };
-        if (urgent) attention.push({ ...item, rank: 0 });
-        else if (isOpenNow && state === 'late') attention.push({ ...item, rank: 1 });
-        else if (isAbnormalDtx(order, time)) attention.push({ ...item, rank: 2 });
-        else if (isOpenNow && state === 'due') next.push({ ...item, rank: 0 });
-      }
-    }
-    return { counts, done, total: done + open, attention: byPatient(attention), next: byPatient(next) };
-  }
-
-  // งานทั้งหมดของเวรบนแกนเวลา: slots = มีเวลาในเวร (at = 0 ถึง 1 ของเวร), untimed = stat และไม่ระบุเวลา
-  function shiftTimeline(orders, scope, now) {
-    const start = SHIFT_START_HOUR[scope.shift];
-    const slots = new Map();
-    const untimed = [];
-    for (const order of orders) {
-      for (const time of timesOf(order)) {
-        const place = placeTime(time, scope.shift);
-        let state = taskState(order, time, scope, now);
-        if (state === 'cancelled' || state === 'elsewhere') continue;
-        if (order.status === 'confirmed') state = 'done';
-        if (place.kind !== 'timed') { untimed.push(state); continue; }
-        if (!slots.has(place.key)) slots.set(place.key, { time: place.key, at: (place.minutes - start * 60) / 480, states: [] });
-        slots.get(place.key).states.push(state);
-      }
-    }
-    const rank = { done: 0, late: 1, due: 2, later: 3 };
-    const sorted = (states) => states.sort((a, b) => rank[a] - rank[b]);
-    slots.forEach((slot) => sorted(slot.states));
-    const nowAt = (now - new Date(`${scope.date}T${clock(start * 60)}:00`)) / (480 * 60000);
-    return {
-      slots: [...slots.values()].sort((a, b) => a.at - b.at), untimed: sorted(untimed),
-      now: nowAt >= 0 && nowAt <= 1 ? nowAt : null, hours: Array.from({ length: 9 }, (_, i) => (start + i) % 24)
-    };
-  }
-
   function sectionState(section, scope, now) {
     const remaining = section.tasks.filter(isOpen).length;
     if (remaining === 0) {
@@ -288,7 +225,7 @@ const ShiftTasks = (() => {
     esc, SHIFT_LABELS, currentScope, previousScope, sameScope, scopeLabel, hoursOf,
     DTX_LOW, DTX_HIGH, classifyDtx, splitDtx, joinDtx, isDtx, byBed,
     normalizeTimes, timeWarnings, buildSections, isDone, isOpen, taskKind, taskState, lateText,
-    timesOf, isFinished, orderFlags, shiftSummary, shiftTimeline, sectionState, groupByPatient
+    timesOf, isFinished, orderFlags, sectionState, groupByPatient
   };
 })();
 

@@ -1,6 +1,8 @@
 // หน้าข้อมูลหอ: วาดเนื้อหาจาก /api/content ตามโครงใน ward-schema.js
 // ปุ่มแก้ไขทำงานใน ward-edit.js ซึ่งโหลดเฉพาะเมื่อผู้ใช้เป็น admin
 const ward = { sections: null, key: 'fasttrack', editing: false, admin: false, search: '', dirty: false };   // dirty = แตะเตียงแล้วยังไม่ได้บันทึก
+const COLOR = { fasttrack: 'amber', documents: 'violet', kpi: 'pink', ic: 'teal', quality: 'blue', risk: 'coral', voice: 'violet', team: 'teal', about: 'blue', news: 'pink' };
+const art = (key) => `<svg class="art" aria-hidden="true"><use href="/assets/art.svg#${key}"/></svg>`;
 const fileUrl = (name) => `/api/content/files/${encodeURIComponent(name)}`;
 const lines = (text) => String(text || '').split('\n').map((line) => line.trim()).filter(Boolean);
 const dataOf = (key) => ward.sections?.[key]?.data || {};
@@ -23,6 +25,17 @@ function grouped(items) {
   return [...groups];
 }
 
+// ไอคอนบอกชนิดของปลายทางจากที่อยู่ลิงก์
+const LINK_KINDS = [
+  [/docs\.google\.com\/spreadsheets/, 'teal', '<path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/>'],
+  [/docs\.google\.com\/forms|forms\.gle/, 'violet', '<path d="M5 3h14v18H5zM9 9l1.500 1.500L13 8M9 15l1.500 1.500L13 14M15.500 9.500h.1M15.500 15.500h.1"/>'],
+  [/lookerstudio/, 'pink', '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>'],
+  [/drive\.google\.com\/drive\/folders/, 'amber', '<path d="M3 19V5h6l2 3h10v11z"/>'],
+  [/drive\.google\.com|docs\.google\.com|\.pdf/, 'blue', '<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6"/>'],
+  [/./, 'coral', '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>']
+];
+const linkIcon = (url) => { const [, color, path] = LINK_KINDS.find(([test]) => test.test(url)) || LINK_KINDS.at(-1); return `<svg class="kind ${color}" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`; };
+
 const RENDER = {
   images: (images) => `<ul class="shots">${images.map((image, index) => `<li>
     <button class="open" type="button" data-image="${index}" aria-label="ดูรูป ${esc(image.title)} ขนาดเต็ม"><img src="${fileUrl(image.file)}" alt="" loading="lazy"></button>
@@ -33,10 +46,10 @@ const RENDER = {
     const groups = grouped(links).map(([name, entries]) => [name, entries.filter(({ item }) => !word || `${item.title} ${item.group} ${item.note}`.toLowerCase().includes(word))]).filter(([, entries]) => entries.length);
     if (!groups.length) return `<p class="empty" role="status">ไม่พบเอกสารที่มีคำว่า “${esc(ward.search.trim())}”</p>`;
     return groups.map(([name, entries]) => `${name ? `<h4 class="group">${esc(name)}</h4>` : ''}<ul class="linklist">${entries.map(({ item, index }) => `<li>
-      <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.title)}${item.note ? `<small>${esc(item.note)}</small>` : ''}</a>${tools('links', index, links.length, item.title)}</li>`).join('')}</ul>`).join('');
+      <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${linkIcon(item.url)}<span>${esc(item.title)}${item.note ? `<small>${esc(item.note)}</small>` : ''}</span></a>${tools('links', index, links.length, item.title)}</li>`).join('')}</ul>`).join('');
   },
 
-  scores: (scores) => `<ul class="scores">${scores.map((score, index) => `<li><h4>${esc(score.title)}</h4><strong>${score.score.toLocaleString('th-TH')}%</strong>${score.note ? `<p>${esc(score.note)}</p>` : ''}${tools('scores', index, scores.length, score.title)}</li>`).join('')}</ul>`,
+  scores: (scores) => `<ul class="scores">${scores.map((score, index) => `<li><h4>${esc(score.title)}</h4><strong>${score.score.toLocaleString('th-TH')}%</strong><span class="meter" aria-hidden="true"><i style="width:${score.score}%"></i></span>${score.note ? `<p>${esc(score.note)}</p>` : ''}${tools('scores', index, scores.length, score.title)}</li>`).join('')}</ul>`,
 
   positions: (positions) => `<ol class="positions" style="margin:0;list-style:none;padding-left:0">${positions.map((position, index) => {
     const names = lines(position.names);
@@ -49,25 +62,17 @@ const RENDER = {
     return `<div class="topic"><h4>${esc(item.title)}</h4>${text.length > 1 ? `<ul>${text.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>` : `<p>${esc(text[0])}</p>`}${tools('blocks', index, blocks.length, item.title)}</div>`;
   }).join('')}`).join(''),
 
-  tables: (tables) => tables.map((table, index) => `<div class="part"><div class="part-head"><h3>${esc(table.title)}</h3>${tools('tables', index, tables.length, table.title)}</div>
-    ${table.note ? `<p class="figure-note">${esc(table.note)}</p>` : ''}
-    <table class="figures" data-single="${table.columns.length === 1}"><thead><tr><th>ตัวชี้วัด</th>${table.columns.map((column) => `<th scope="col">${esc(column)}</th>`).join('')}</tr></thead>
-    <tbody>${table.rows.map((row) => renderRow(row, table.columns)).join('')}</tbody></table></div>`).join(''),
+  tables: (tables) => tables.map((table, index) => `<div class="part figures-part" data-hue="${index % 5}"><div class="part-head"><h3>${esc(table.title)}</h3>${tools('tables', index, tables.length, table.title)}</div>
+    ${table.note ? `<p class="figure-note">${esc(table.note)}</p>` : ''}${WardCharts.html(table, index)}
+    ${table.columns.length > 1 ? `<details class="as-table"><summary>ดูเป็นตาราง</summary><div><table class="figures"><thead><tr><th scope="col">ตัวชี้วัด</th>${table.columns.map((column) => `<th scope="col">${esc(column)}</th>`).join('')}</tr></thead>
+    <tbody>${table.rows.map(renderRow).join('')}</tbody></table></div></details>` : ''}</div>`).join(''),
 
   beds: (beds) => renderBeds(beds)
 };
 
-function renderRow(row, columns) {
-  const known = row.values.filter((value) => value !== null);
-  // ค่าเท่ากันทุกปีหรือมีปีเดียว แท่งไม่ได้บอกอะไรเพิ่มจากตัวเลข
-  const plotted = new Set(known).size > 1;
-  const target = WardSchema.targetNumber(row.target);
-  const top = Math.max(...known, target || 0) || 1;
+function renderRow(row) {
   const detail = [row.unit, row.target && `เป้าหมาย ${row.target}`].filter(Boolean).join(' · ');
-  return `<tr><th scope="row">${esc(row.name)}${detail ? `<small>${esc(detail)}</small>` : ''}</th>${row.values.map((value, i) => {
-    const bar = plotted ? `<span class="bar" style="--h:${((value || 0) / top).toFixed(3)}${target ? `;--t:${(target / top).toFixed(3)}` : ''}" aria-hidden="true"><i></i></span>` : '';
-    return `<td data-label="${esc(columns[i])}">${bar}${value === null ? '<span aria-label="ไม่มีข้อมูล">–</span>' : value.toLocaleString('th-TH')}</td>`;
-  }).join('')}</tr>`;
+  return `<tr><th scope="row">${esc(row.name)}${detail ? `<small>${esc(detail)}</small>` : ''}</th>${row.values.map((value) => `<td>${value === null ? '<span aria-label="ไม่มีข้อมูล">–</span>' : value.toLocaleString('th-TH')}</td>`).join('')}</tr>`;
 }
 
 // ผังตามห้องจริง: 4 ล็อก ล็อกละ 8 เตียง สองแถวหันหน้าเข้าหากัน
@@ -100,14 +105,17 @@ function renderContent() {
   const parts = section.parts.map(renderPart).join('');
   $('content').innerHTML = (saved || ward.editing ? parts : `<p class="empty">ยังไม่มีข้อมูลในหมวดนี้${ward.admin ? ' กด “แก้ไขหมวดนี้” เพื่อเริ่มใส่' : ''}</p>`)
     + (saved ? `<p class="stamp">แก้ล่าสุด ${new Date(saved.version).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })} โดย ${esc(saved.updatedBy)}</p>` : '');
+  if (section.parts.includes('tables')) WardCharts.mount($('content'), partOf(ward.key, 'tables'));
 }
 
 function render() {
   const section = WardSchema.SECTIONS[ward.key];
   document.title = `${section.label} | Stroke Unit`;
-  $('sections').innerHTML = Object.entries(WardSchema.SECTIONS).map(([key, { label }]) => `<a href="#${key}" ${key === ward.key ? 'aria-current="true"' : ''}>${label}</a>`).join('');
+  document.querySelector('.admin').className = `admin ${COLOR[ward.key]}`;
+  $('panel').dataset.section = ward.key;
+  $('sections').innerHTML = Object.entries(WardSchema.SECTIONS).map(([key, { label }]) => `<a href="#${key}" class="${COLOR[key]}" ${key === ward.key ? 'aria-current="true"' : ''}>${art(key)}<span>${label}</span></a>`).join('');
   $('sections').querySelector('[aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
-  $('panel').innerHTML = `<div class="panel-head"><div><h2>${section.label}</h2><p>${section.hint}</p></div>
+  $('panel').innerHTML = `<div class="panel-head">${art(ward.key)}<div><h2>${section.label}</h2><p>${section.hint}</p></div>
     ${ward.admin && ward.sections ? `<button class="btn" type="button" id="toggleEdit">${ward.editing ? 'เสร็จแล้ว' : 'แก้ไขหมวดนี้'}</button>` : ''}
     ${section.search ? `<input class="input search" type="search" id="search" placeholder="ค้นหาเอกสาร" aria-label="ค้นหาเอกสาร" value="${esc(ward.search)}">` : ''}</div><div id="content"><p class="empty">กำลังโหลด</p></div>`;
   $('search')?.addEventListener('input', () => { ward.search = $('search').value; renderContent(); });
@@ -164,7 +172,7 @@ function mayLeave() {
   ward.dirty = false;
   return true;
 }
-$('sections').addEventListener('click', (event) => { if (event.target.closest('a') && !mayLeave()) event.preventDefault(); });
+document.addEventListener('click', (event) => { if (event.target.closest('#sections a, #siteMenu a') && !mayLeave()) event.preventDefault(); });
 window.addEventListener('beforeunload', (event) => { if (ward.dirty) event.preventDefault(); });
 
 function openFromHash() {
