@@ -148,3 +148,45 @@ test('every part named by a section has a definition', () => {
   for (const { parts } of Object.values(SECTIONS)) for (const part of parts) assert(PARTS[part], part);
   for (const key of Object.keys(SECTIONS)) assert.doesNotThrow(() => cleanSection(key, {}));
 });
+
+test('the ward menu lists every section once with the same name as the ward page', () => {
+  const site = require('node:fs').readFileSync(require('node:path').join(__dirname, '../assets/site.js'), 'utf8');
+  const menu = require('node:vm').runInNewContext(site.match(/const WARD_MENU = (\[[\s\S]*?\n  \]);/)[1]);
+  const listed = Array.from(menu, ([, items]) => Object.entries(items)).flat();
+  assert.deepEqual(listed.map(([key]) => key).sort(), Object.keys(SECTIONS).sort());
+  for (const [key, label] of listed) assert.equal(label, SECTIONS[key].label, key);
+});
+
+test('home is a set of doors, with the order dashboard as one of them', async () => {
+  const html = String((await call('GET', '/index.html', undefined, nurse)).bytes);
+  const doors = html.match(/<ul class="doors inner">[\s\S]*?<\/ul>/)[0];
+  for (const href of ['order.html', '/learning/', 'ward.html#about', 'ward.html#fasttrack', 'ward.html#documents', 'ward.html#kpi']) assert(doors.includes(`href="${href}"`), href);
+  assert(!html.includes('เวรนี้'));
+});
+
+test('yearly figures pick a chart that fits the data', () => {
+  global.WardSchema = require('../assets/ward-schema.js');
+  const { plan, reached } = require('../assets/ward-charts.js');
+  const row = (values, over = {}) => ({ name: 'ทดสอบ', unit: 'ราย', target: '', values, ...over });
+  const table = (rows, columns = ['2566', '2567']) => ({ title: 'ทดสอบ', columns, rows });
+  assert.equal(plan(table([row([90])], ['2567'])).form, 'meters');
+  assert.equal(plan(table([row([1, 2]), row([3, 4])])).form, 'together');
+  assert.equal(plan(table([row([1, 2]), row([3, 4], { unit: 'ร้อยละ' })])).form, 'cards');
+  const mixed = plan(table([row([1, 2], { target: '≤ 5' }), row([100, 100]), row([null, 3])]));
+  assert.deepEqual([mixed.moving.length, mixed.steady.length], [1, 2]);
+  assert.deepEqual(['< 60', '≤ 10', '≥ 80', '> 80'].map((target) => reached(target, 60)), [false, false, false, false]);
+  assert.deepEqual([reached('≤ 60', 60), reached('≥ 60', 60), reached('< 60', 59.9)], [true, true, true]);
+  // ไม่มีเครื่องหมายบอกทิศทาง จึงไม่ตัดสินแทนหอ ยกเว้นเท่ากันพอดี
+  assert.deepEqual([reached('85', 88.4), reached('0', 0), reached('', 5), reached('≤ 5', null)], [null, true, null, null]);
+});
+
+test('every ward section has its own picture and colour', () => {
+  const read = (name) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', name), 'utf8');
+  const art = read('assets/art.svg'), css = read('assets/portal.css');
+  const colors = require('node:vm').runInNewContext(`(${read('assets/ward.js').match(/const COLOR = (\{.*?\});/)[1]})`);
+  for (const key of Object.keys(SECTIONS)) {
+    assert(art.includes(`<symbol id="${key}"`), key);
+    assert(css.includes(`.${colors[key]} { --tint`), key);
+  }
+  for (const [, key] of read('index.html').matchAll(/art\.svg#(\w+)/g)) assert(art.includes(`<symbol id="${key}"`), key);
+});

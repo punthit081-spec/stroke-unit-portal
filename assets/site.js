@@ -2,6 +2,25 @@
 (() => {
   const byId = (id) => document.getElementById(id);
 
+  // ชื่อหมวดต้องตรงกับ ward-schema.js (tests/content.test.cjs ตรวจให้)
+  const WARD_MENU = [
+    ['งานบริหาร', { about: 'วิสัยทัศน์และพันธกิจ', team: 'ผังตำแหน่ง', risk: 'ความเสี่ยง', news: 'ข่าวและสวัสดิการ' }],
+    ['งานบริการ', { fasttrack: 'Fast Track', ic: 'ควบคุมการติดเชื้อ', voice: 'ความพึงพอใจ' }],
+    ['งานวิชาการและคุณภาพ', { documents: 'คลังเอกสาร', kpi: 'ตัวชี้วัด', quality: 'คุณภาพการพยาบาล' }]
+  ];
+  const menuButton = byId('wardMenu');
+  if (menuButton) {
+    const menu = Object.assign(document.createElement('div'), { id: 'siteMenu', className: 'site-menu', hidden: true });
+    menu.innerHTML = WARD_MENU.map(([group, items]) => `<section><h2>${group}</h2>${Object.entries(items).map(([key, label]) => `<a href="ward.html#${key}">${label}</a>`).join('')}</section>`).join('');
+    menuButton.closest('.site-head').append(menu);
+    const toggle = (open) => { menu.hidden = !open; menuButton.setAttribute('aria-expanded', open); };
+    menuButton.addEventListener('click', () => toggle(menu.hidden));
+    document.addEventListener('click', (event) => { if (!menuButton.contains(event.target) && (!menu.contains(event.target) || event.target.closest('a'))) toggle(false); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !menu.hidden) { toggle(false); menuButton.focus(); } });
+    // Tab ออกจากเมนูแล้วเมนูต้องไม่ค้างบังหน้า
+    menu.addEventListener('focusout', (event) => { if (event.relatedTarget && !menu.contains(event.relatedTarget) && event.relatedTarget !== menuButton) toggle(false); });
+  }
+
   byId('logout')?.addEventListener('click', async () => {
     await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     location.href = 'login.html';

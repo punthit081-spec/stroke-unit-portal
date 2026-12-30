@@ -19,7 +19,7 @@ const WardSchema = (() => {
   const SECTIONS = {
     fasttrack: { label: 'Fast Track', hint: 'แตะที่รูปเพื่อดูขนาดเต็ม', parts: ['images', 'links'] },
     documents: { label: 'คลังเอกสาร', hint: 'CPG, WI, SP, มาตรฐาน HA จริยธรรม 5 ส. และรายงานการประชุม', parts: ['links'], search: true },
-    kpi: { label: 'ตัวชี้วัด', hint: 'แท่งสีดำคือปีล่าสุด เส้นประคือเป้าหมาย แต่ละแถวใช้มาตราส่วนของตัวเอง', parts: ['tables', 'links'] },
+    kpi: { label: 'ตัวชี้วัด', hint: 'เส้นประคือเป้าหมาย สีจางหรือจุดโปร่งคือปีที่ข้อมูลยังไม่ครบ แต่ละกราฟใช้มาตราส่วนของตัวเอง', parts: ['tables', 'links'] },
     ic: { label: 'ควบคุมการติดเชื้อ', hint: 'เตียงที่อยู่ในโซนเชื้อดื้อยาตอนนี้ และจำนวนการติดเชื้อรายปี', parts: ['beds', 'tables', 'images', 'links'] },
     quality: { label: 'คุณภาพการพยาบาล', hint: 'การบันทึกตาม ICD10-TM และ NQA', parts: ['tables', 'links'] },
     risk: { label: 'ความเสี่ยง', hint: 'Risk Profile ของหอ แตะที่รูปเพื่อดูขนาดเต็ม', parts: ['images', 'links'] },

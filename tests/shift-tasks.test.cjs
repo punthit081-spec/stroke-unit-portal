@@ -109,7 +109,7 @@ test('each time on the board has one clear state', () => {
   assert.equal(state({ isContinue: true }, '12:00', '22:00'), 'elsewhere');
   assert.equal(state({}, '12:00', '22:00'), 'later');
 });
-test('board filters and home counts come from the same flags', () => {
+test('board filters and their counts come from the same flags', () => {
   const flags = (extra, clock = '12:00') => tasks.orderFlags(order(extra), scope, at(clock));
   assert.deepEqual(flags({}), { open: true, late: true, urgent: false, dtx: false, confirm: false });
   assert.equal(flags({}, '09:30').late, false);
@@ -121,34 +121,4 @@ test('board filters and home counts come from the same flags', () => {
   assert.equal(flags({ isContinue: true, scheduleTimes: ['22:00'] }).open, false);
   assert.equal(flags({ orderType: 'DTX', completionNotes: { '10:00': '62 / 50% glucose' } }).dtx, true);
   assert.equal(flags({ orderType: 'DTX', completionNotes: { '10:00': '110' } }).dtx, false);
-});
-
-test('the shift overview puts urgent, late and abnormal work first and never lists a task twice', () => {
-  const summary = tasks.shiftSummary([
-    order({ bed: '1', orderType: 'DTX', completedTimes: ['10:00'], completionNotes: { '10:00': '245' }, status: 'done' }),
-    order({ bed: '2', scheduleTimes: ['10:00', '12:30', '15:00'] }),
-    order({ bed: '9', priority: 'urgent', scheduleTimes: ['stat'] }),
-    order({ bed: '4', status: 'cancelled' }),
-    order({ bed: '5', isContinue: true, scheduleTimes: ['12:30', '22:00'] })
-  ], scope, at('12:00'));
-  assert.deepEqual(summary.attention.map(({ bed }) => bed), ['9', '2', '1']);
-  assert.deepEqual(summary.attention[1].items.map(({ time }) => time), ['10:00']);
-  assert.deepEqual(summary.next.map(({ bed, items }) => [bed, items.map(({ time }) => time)]), [['2', ['12:30']], ['5', ['12:30']]]);
-  assert.deepEqual([summary.done, summary.total], [1, 6]);
-  assert.deepEqual(summary.counts, { open: 3, late: 1, urgent: 1, dtx: 1, confirm: 1 });
-});
-
-test('the shift timeline places each task once, with untimed work apart', () => {
-  const line = tasks.shiftTimeline([
-    order({ scheduleTimes: ['10:00', '14:00'], completedTimes: ['10:00'] }), order({ scheduleTimes: ['10.00'] }), order({ scheduleTimes: [] })
-  ], scope, at('12:00'));
-  assert.deepEqual(line.slots.map((slot) => [slot.time, slot.at, slot.states]), [['10:00', 0.25, ['done', 'late']], ['14:00', 0.75, ['later']]]);
-  assert.equal(line.untimed.length, 1);
-  assert.equal(line.now, 0.5);
-  assert.deepEqual([line.hours[0], line.hours.at(-1)], [8, 16]);
-});
-
-test('the shift timeline has no "now" outside its own shift', () => {
-  assert.equal(tasks.shiftTimeline([], scope, at('07:59')).now, null);
-  assert.equal(tasks.shiftTimeline([], scope, at('16:01')).now, null);
 });
